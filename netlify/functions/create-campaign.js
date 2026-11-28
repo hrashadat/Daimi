@@ -129,22 +129,22 @@ async function insertCompatible(url, key, table, logicalRows, fieldMap) {
 
 const boostFieldMap = {
   campaign_id: { columns: ['campaign_id'], required: false },
-  restaurant_id: { columns: ['restaurant_id'], required: true },
+  restaurant_id: { columns: ['restaurant_id'], required: false },
   customer_id: { columns: ['customer_id'], required: false },
-  multiplier: { columns: ['multiplier', 'boost_multiplier'], required: true },
+  multiplier: { columns: ['multiplier', 'boost_multiplier'], required: false },
   duration_hours: { columns: ['duration_hours'], required: false },
   starts_at: { columns: ['starts_at', 'starts_on'], required: false },
-  expires_at: { columns: ['expires_at', 'ends_at', 'valid_until'], required: true }
+  expires_at: { columns: ['expires_at', 'ends_at', 'valid_until'], required: false }
 };
 
 const logFieldMap = {
-  restaurant_id: { columns: ['restaurant_id'], required: true },
+  restaurant_id: { columns: ['restaurant_id'], required: false },
   campaign_id: { columns: ['campaign_id'], required: false },
   customer_id: { columns: ['customer_id'], required: false },
   channel: { columns: ['channel'], required: false },
-  message: { columns: ['message', 'message_text', 'message_body', 'body', 'text'], required: true },
+  message: { columns: ['message', 'message_text', 'message_body', 'body', 'text'], required: false },
   status: { columns: ['status'], required: false },
-  expires_at: { columns: ['expires_at', 'ends_at', 'valid_until'], required: true },
+  expires_at: { columns: ['expires_at', 'ends_at', 'valid_until'], required: false },
   offer_type: { columns: ['offer_type'], required: false },
   offer_name: { columns: ['offer_name'], required: false }
 };
