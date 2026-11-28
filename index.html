@@ -7,38 +7,50 @@
   <style>
     :root {
       color-scheme: light;
-      --page-bg: #F4F7F0;
-      --surface: #FFFFFF;
-      --surface-soft: #EDF4E8;
-      --border: #D9E5D5;
-      --text-main: #1D2B21;
-      --text-muted: #687B69;
-      --accent: #285C3D;
-      --accent-text: #FFFFFF;
-      --metallic: linear-gradient(155deg, #EEF5E8 0%, #DAE9D3 52%, #F7FAF3 100%);
-      --loyalty-panel: linear-gradient(145deg, #FFE9A8 0%, #F8C943 55%, #F5B832 100%);
-      --loyalty-ink: #30230A;
-      --shadow: 0 12px 32px rgba(39, 83, 49, 0.08);
+      --page-bg: #FAF5EB;
+      --surface: #FFFDFA;
+      --surface-soft: #F7F1E3;
+      --border: #E9DFC9;
+      --text-main: #18181B;
+      --text-muted: #6B6255;
+      --accent: #F59E0B;
+      --accent-text: #18181B;
+      --metallic: linear-gradient(155deg, #FFF9EC 0%, #F5E8CB 52%, #FFFCF6 100%);
+      --loyalty-panel: linear-gradient(145deg, #FBBF24 0%, #F59E0B 55%, #FCD34D 100%);
+      --loyalty-ink: #18181B;
+      --bonus-ink: #B45309;
+      --shadow: 0 12px 32px rgba(112, 73, 20, 0.10);
       --danger: #A33D32;
       --success: #3D6B4E;
-      --leaf: rgba(73, 133, 78, .11);
+      --leaf: rgba(245, 158, 11, .12);
+      --toggle-active: #18181B;
+      --toggle-active-text: #FFF9EC;
+      --stamp-empty: #FFFCF4;
+      --stamp-empty-border: #E9C875;
+      --stamp-empty-ink: #8A5A04;
     }
 
     body:not(.light-mode) {
       color-scheme: dark;
-      --page-bg: #111A14;
-      --surface: #1C2A20;
-      --surface-soft: #26372A;
-      --border: #3A5140;
-      --text-main: #F0F6ED;
-      --text-muted: #B0C0AE;
-      --accent: #A8D4A6;
-      --accent-text: #142218;
-      --metallic: linear-gradient(155deg, #294331 0%, #203428 52%, #2E4935 100%);
-      --loyalty-panel: linear-gradient(145deg, #493919 0%, #5C451A 55%, #3E3118 100%);
-      --loyalty-ink: #FFF2CB;
-      --shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
-      --leaf: rgba(105, 172, 111, .13);
+      --page-bg: #0F1115;
+      --surface: #1C2029;
+      --surface-soft: #242832;
+      --border: #373B45;
+      --text-main: #F6F3EC;
+      --text-muted: #B9B5AC;
+      --accent: #FBBF24;
+      --accent-text: #211808;
+      --metallic: linear-gradient(155deg, #302A1E 0%, #24221D 52%, #332A19 100%);
+      --loyalty-panel: linear-gradient(145deg, #705117 0%, #8D5B08 55%, #5B4014 100%);
+      --loyalty-ink: #FFF7E5;
+      --bonus-ink: #FBBF24;
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.34);
+      --leaf: rgba(251, 191, 36, .11);
+      --toggle-active: #FBBF24;
+      --toggle-active-text: #211808;
+      --stamp-empty: #29251D;
+      --stamp-empty-border: #725C2E;
+      --stamp-empty-ink: #F8D98A;
     }
 
     * {
@@ -51,7 +63,7 @@
     body {
       position: relative;
       isolation: isolate;
-      background: radial-gradient(ellipse at 50% -12%, rgba(239, 185, 54, .12), transparent 44%), var(--page-bg);
+      background: radial-gradient(ellipse at 50% -12%, rgba(251, 191, 36, .13), transparent 44%), var(--page-bg);
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
@@ -69,7 +81,7 @@
       height: 330px;
       pointer-events: none;
       opacity: .9;
-      background: linear-gradient(145deg, transparent 12%, var(--leaf) 48%, rgba(120, 170, 105, .025) 78%, transparent 92%);
+      background: linear-gradient(145deg, transparent 12%, var(--leaf) 48%, rgba(255, 232, 180, .04) 78%, transparent 92%);
       border-radius: 95% 0 95% 0;
       filter: blur(.2px);
     }
@@ -126,7 +138,7 @@
       font-weight: 700;
       line-height: 1.2;
       text-decoration: none;
-      box-shadow: 0 5px 15px rgba(39, 83, 49, 0.16);
+      box-shadow: 0 5px 15px rgba(185, 112, 4, 0.18);
       transition: background 0.2s ease, transform 0.15s ease;
     }
 
@@ -178,7 +190,7 @@
       border-radius: 13px;
       padding: 3px;
       gap: 3px;
-      box-shadow: 0 3px 12px rgba(24, 24, 22, 0.04);
+      box-shadow: 0 3px 12px rgba(112, 73, 20, 0.06);
     }
 
     .theme-btn {
@@ -194,9 +206,30 @@
     }
 
     .theme-btn.active {
-      background: var(--accent);
-      color: var(--accent-text);
+      background: var(--toggle-active);
+      color: var(--toggle-active-text);
     }
+
+    .venue-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      align-self: center;
+      margin: -7px 0 -5px;
+      padding: 7px 13px;
+      border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border));
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text-main);
+      box-shadow: 0 4px 12px rgba(112, 73, 20, .06);
+      font-size: 12px;
+      font-weight: 750;
+      max-width: 100%;
+    }
+
+    .venue-badge svg, .venue-pin svg { width: 16px; height: 16px; fill: currentColor; }
+    .venue-badge svg { color: #D97706; }
+    .venue-badge span { min-width: 0; overflow-wrap: anywhere; }
 
     .card {
       width: 100%;
@@ -213,10 +246,10 @@
       overflow: hidden;
       background: var(--loyalty-panel);
       border: 1px solid color-mix(in srgb, var(--loyalty-ink) 13%, transparent);
-      border-radius: 21px;
+      border-radius: 25px;
       padding: 19px 16px 17px;
       margin-bottom: 17px;
-      box-shadow: 0 10px 22px rgba(151, 105, 18, .12);
+      box-shadow: 0 10px 22px rgba(151, 105, 18, .16);
     }
 
     .loyalty-card-top .rest-name,
@@ -256,9 +289,9 @@
       width: fit-content;
       max-width: 65%;
       min-height: 27px;
-      background: var(--accent);
-      color: var(--accent-text);
-      border: 1px solid color-mix(in srgb, var(--accent) 80%, var(--loyalty-ink));
+      background: #18181B;
+      color: #FBBF24;
+      border: 1px solid rgba(24, 24, 27, .75);
       border-radius: 999px;
       padding: 6px 12px;
       font-size: 9px;
@@ -284,14 +317,15 @@
       width: 45px;
       height: 45px;
       border-radius: 50%;
-      border: 1.5px solid var(--border);
-      background: rgba(255, 255, 255, 0.62);
+      border: 1.5px solid var(--stamp-empty-border);
+      background: var(--stamp-empty);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 14px;
       font-weight: 800;
-      color: var(--text-muted);
+      color: var(--stamp-empty-ink);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.68), 0 3px 9px rgba(116,72,9,.10);
       transition: transform 0.2s ease, background 0.2s ease;
     }
 
@@ -304,7 +338,10 @@
     }
 
     body:not(.light-mode) .stamp-slot {
-      background: rgba(255, 255, 255, 0.04);
+      background: var(--stamp-empty);
+      border-color: var(--stamp-empty-border);
+      color: var(--stamp-empty-ink);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 3px 9px rgba(0,0,0,.2);
     }
 
     body:not(.light-mode) .stamp-slot.filled {
@@ -384,7 +421,7 @@
       display: block;
       min-width: 0;
       max-width: 100%;
-      color: var(--accent);
+      color: var(--bonus-ink);
       font-size: clamp(1.25rem, 2.2vw, 1.6rem);
       font-weight: 800;
       line-height: 1.15;
@@ -400,7 +437,7 @@
       padding: 3px 8px;
       border-radius: 999px;
       background: var(--surface-soft);
-      color: var(--accent);
+      color: var(--bonus-ink);
       font-size: 0.78rem;
       font-weight: 650;
       line-height: 1.3;
@@ -410,10 +447,7 @@
     }
 
     body:not(.light-mode) #bonusMainAmount { color: var(--accent); }
-    body:not(.light-mode) #bonusCarryoverText {
-      background: var(--surface-soft);
-      color: var(--text-main);
-    }
+    body:not(.light-mode) #bonusCarryoverText { background: var(--surface-soft); color: var(--bonus-ink); }
 
     .actions {
       display: flex;
@@ -431,7 +465,7 @@
       font-size: 14px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(39, 83, 49, 0.18);
+      box-shadow: 0 6px 16px rgba(185, 112, 4, 0.2);
       transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease;
     }
 
@@ -442,7 +476,7 @@
 
     .btn-primary:hover:not(:disabled) {
       transform: translateY(-1px);
-      box-shadow: 0 9px 20px rgba(39, 83, 49, 0.22);
+      box-shadow: 0 9px 20px rgba(185, 112, 4, 0.24);
     }
 
     .btn-secondary {
@@ -458,27 +492,27 @@
     }
 
     .btn-redeem {
-      background: #2E7047;
+      background: #D97706;
       color: #FFFFFF;
-      border: 1px solid #2E7047;
-      box-shadow: 0 6px 16px rgba(46, 112, 71, 0.24);
+      border: 1px solid #D97706;
+      box-shadow: 0 6px 16px rgba(217, 119, 6, 0.24);
     }
 
     .btn-redeem:hover:not(:disabled) {
-      background: #245B39;
-      border-color: #245B39;
+      background: #B45309;
+      border-color: #B45309;
     }
 
     body:not(.light-mode) .btn-redeem {
-      background: #A8D4A6;
-      color: #142218;
-      border-color: #A8D4A6;
-      box-shadow: 0 6px 16px rgba(105, 172, 111, 0.2);
+      background: #FBBF24;
+      color: #211808;
+      border-color: #FBBF24;
+      box-shadow: 0 6px 16px rgba(251, 191, 36, 0.2);
     }
 
     body:not(.light-mode) .btn-redeem:hover:not(:disabled) {
-      background: #BDE5B4;
-      border-color: #BDE5B4;
+      background: #FCD34D;
+      border-color: #FCD34D;
     }
 
     .btn-danger-ghost {
@@ -553,6 +587,7 @@
       color: var(--text-main);
       font-size: 16px;
       outline: none;
+      transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
     }
 
     input, textarea, select {
@@ -560,8 +595,11 @@
     }
 
     .input:focus {
-      border-color: var(--text-muted);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
     }
+
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
     .code-input-wrap {
       position: relative;
@@ -678,13 +716,100 @@
       padding: 16px 12px !important;
       border: 1px solid var(--border) !important;
       border-radius: 21px;
-      background: var(--surface-soft);
-      box-shadow: 0 8px 22px rgba(39, 83, 49, .055) !important;
+      background: var(--surface);
+      box-shadow: 0 8px 22px rgba(112, 73, 20, .075) !important;
     }
 
     #customerQr {
+      border: 0 !important;
+      box-shadow: none !important;
+    }
+
+    .qr-name-label { margin: 2px 0 4px; color: var(--text-muted); font-size: 11px; font-weight: 750; letter-spacing: .45px; text-transform: uppercase; }
+
+    .qr-frame {
+      position: relative;
+      display: inline-flex;
+      padding: 10px;
       border: 1px solid var(--border);
-      box-shadow: 0 6px 18px rgba(39, 83, 49, .1);
+      border-radius: 15px;
+      background: #fff;
+      box-shadow: 0 8px 20px rgba(112, 73, 20, .11);
+    }
+
+    .qr-corner {
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      border-color: #F59E0B;
+      border-style: solid;
+      pointer-events: none;
+    }
+
+    .qr-corner.tl { top: 4px; left: 4px; border-width: 3px 0 0 3px; border-top-left-radius: 4px; }
+    .qr-corner.tr { top: 4px; right: 4px; border-width: 3px 3px 0 0; border-top-right-radius: 4px; }
+    .qr-corner.bl { bottom: 4px; left: 4px; border-width: 0 0 3px 3px; border-bottom-left-radius: 4px; }
+    .qr-corner.br { bottom: 4px; right: 4px; border-width: 0 3px 3px 0; border-bottom-right-radius: 4px; }
+
+    .venue-about-card { padding: 0 !important; overflow: hidden; }
+    .venue-about-toggle {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 15px 16px;
+      border: 0;
+      background: transparent;
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+    }
+    .venue-about-toggle:focus-visible { outline: 2px solid #D97706; outline-offset: -3px; border-radius: 18px; }
+
+    .venue-pin {
+      display: grid;
+      flex: 0 0 36px;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border-radius: 12px;
+      background: #FFF1CC;
+      color: #B45309;
+    }
+
+    body:not(.light-mode) .venue-pin { background: #3B321F; color: #FBBF24; }
+    .venue-summary { display: grid; flex: 1; gap: 3px; min-width: 0; }
+    .venue-summary strong { font-size: 14px; }
+    .venue-summary small { color: var(--text-muted); font-size: 12px; overflow-wrap: anywhere; }
+    .venue-arrow { color: var(--text-muted); font-size: 25px; line-height: 1; transition: transform .18s ease; }
+    .venue-about-toggle[aria-expanded="false"] .venue-arrow { transform: rotate(90deg); }
+    .venue-details { padding: 0 16px 15px 64px; }
+    .venue-details[hidden] { display: none; }
+    .venue-details .about-desc { margin-bottom: 8px; }
+    #aboutText:empty { display: none; }
+    .venue-details .about-meta { gap: 6px; }
+    .venue-details .about-meta div { font-size: 12px; color: var(--text-muted); }
+
+    .venue-meta-line { display: flex; gap: 5px; }
+    .venue-meta-line strong { color: var(--text-main); }
+
+    body:not(.light-mode) .qr-frame { background: #fff; }
+    body:not(.light-mode) .qr-corner { border-color: #FBBF24; }
+
+    .top-bar { align-items: flex-start; }
+    .top-actions { gap: 6px; }
+    .theme-switch { border-radius: 999px; padding: 3px; }
+    .theme-btn { border-radius: 999px; white-space: nowrap; }
+
+    .venue-about-card .venue-meta-line + .venue-meta-line { margin-top: 6px; }
+
+    @media (max-width: 480px) {
+      .top-bar { align-items: center; gap: 8px; }
+      .brand-pill strong { font-size: 16px; }
+      .brand-pill span { font-size: 8px; letter-spacing: 1.15px; }
+      .top-actions { gap: 5px; }
+      .theme-btn { padding: 6px 9px; font-size: 11px; }
+      .cashier-link { min-height: 34px; padding: 7px 10px; font-size: 11px; }
     }
 
     .about-title {
@@ -760,11 +885,15 @@
           <button type="button" class="theme-btn" data-language="en" aria-pressed="false">EN</button>
         </div>
         <div class="theme-switch" role="group" aria-label="Tema seçimi">
-          <button id="lightThemeBtn" type="button" class="theme-btn active">İşıqlı</button>
-          <button id="darkThemeBtn" type="button" class="theme-btn">Qaranlıq</button>
+          <button id="lightThemeBtn" type="button" class="theme-btn active" aria-pressed="true">İşıqlı</button>
+          <button id="darkThemeBtn" type="button" class="theme-btn" aria-pressed="false">Qaranlıq</button>
         </div>
         <a id="cashierLink" class="cashier-link" href="kassir.html" aria-label="Personel/Admin girişi">Personel/Admin girişi</a>
       </div>
+    </div>
+    <div id="venueBadge" class="venue-badge hidden" aria-label="Aktiv məkan">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.1 7-13a7 7 0 1 0-14 0c0 6.9 7 13 7 13Zm0-9.5A3.5 3.5 0 1 1 12 5.5a3.5 3.5 0 0 1 0 7Z"/></svg>
+      <span id="venueBadgeName">Məkan</span>
     </div>
 
     <section id="authCard" class="card">
@@ -848,17 +977,28 @@
       </div>
       <div class="about-card" style="box-shadow:none;padding:14px 0 0;border:0;text-align:center">
         <div class="about-title">Şəxsi QR kodunuz</div>
+        <div class="qr-name-label">Ad Soyad</div>
         <div id="customerName" class="about-desc"></div>
-        <div id="customerQr" style="display:inline-block;background:#fff;padding:10px;border-radius:12px;min-width:180px;min-height:180px"></div>
+        <div class="qr-frame" aria-label="Şəxsi QR kod">
+          <span class="qr-corner tl" aria-hidden="true"></span><span class="qr-corner tr" aria-hidden="true"></span>
+          <span class="qr-corner bl" aria-hidden="true"></span><span class="qr-corner br" aria-hidden="true"></span>
+          <div id="customerQr" style="display:inline-block;background:#fff;padding:10px;border-radius:12px;min-width:180px;min-height:180px"></div>
+        </div>
         <div id="customerId" class="about-desc" style="margin-top:8px;overflow-wrap:anywhere"></div>
       </div>
       <div id="mainMsg" class="msg" role="status"></div>
     </main>
 
-    <section id="aboutBox" class="about-card hidden">
-      <div class="about-title">Məkan haqqında</div>
-      <div id="aboutText" class="about-desc"></div>
-      <div id="aboutMeta" class="about-meta"></div>
+    <section id="aboutBox" class="about-card venue-about-card hidden">
+      <button id="venueAboutToggle" class="venue-about-toggle" type="button" aria-expanded="true" aria-controls="venueDetails">
+        <span class="venue-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.1 7-13a7 7 0 1 0-14 0c0 6.9 7 13 7 13Zm0-9.5A3.5 3.5 0 1 1 12 5.5a3.5 3.5 0 0 1 0 7Z"/></svg></span>
+        <span class="venue-summary"><strong>Məkan haqqında</strong><small id="aboutVenueName"></small></span>
+        <span class="venue-arrow" aria-hidden="true">›</span>
+      </button>
+      <div id="venueDetails" class="venue-details">
+        <div id="aboutText" class="about-desc"></div>
+        <div id="aboutMeta" class="about-meta"></div>
+      </div>
     </section>
   </div>
 
@@ -885,8 +1025,15 @@
       const mainMsg = document.getElementById('mainMsg');
       const customerQr = document.getElementById('customerQr');
       const cashierLink = document.getElementById('cashierLink');
+      const venueAboutToggle = document.getElementById('venueAboutToggle');
+      const venueDetails = document.getElementById('venueDetails');
       const loadingOverlay = document.getElementById('loadingOverlay');
       const t = (text, replacements) => window.DaimiI18n.t(text, replacements);
+      venueAboutToggle.addEventListener('click', () => {
+        const expanded = venueAboutToggle.getAttribute('aria-expanded') !== 'true';
+        venueAboutToggle.setAttribute('aria-expanded', String(expanded));
+        venueDetails.hidden = !expanded;
+      });
       const formatSlug = value => {
         const clean = String(value || '').trim().replace(/^\/+/, '');
         return clean ? `/${clean}` : '';
@@ -942,6 +1089,8 @@
         document.body.classList.toggle('light-mode', isLight);
         document.getElementById('darkThemeBtn').classList.toggle('active', !isLight);
         document.getElementById('lightThemeBtn').classList.toggle('active', isLight);
+        document.getElementById('lightThemeBtn').setAttribute('aria-pressed', String(isLight));
+        document.getElementById('darkThemeBtn').setAttribute('aria-pressed', String(!isLight));
       };
       document.getElementById('darkThemeBtn').addEventListener('click', () => applyTheme('dark'));
       document.getElementById('lightThemeBtn').addEventListener('click', () => applyTheme('light'));
@@ -1056,8 +1205,16 @@
       function renderCard(restaurant, card) {
         renderedRestaurant = restaurant;
         renderedCard = card;
-        document.getElementById('restName').textContent = restaurant.name || formatSlug(slug);
-        document.getElementById('rewardBanner').textContent = (restaurant.reward_text || 'BONUS').replace(/\bVIP\s+/gi, '');
+        const venueName = restaurant.name || formatSlug(slug);
+        document.getElementById('restName').textContent = venueName;
+        document.getElementById('venueBadgeName').textContent = venueName || t('Məkan');
+        document.getElementById('venueBadge').classList.remove('hidden');
+        document.getElementById('aboutVenueName').textContent = venueName;
+        const bonusPercent = Number(restaurant.bonus_percent);
+        const defaultReward = String(restaurant.bonus_mode || '').toLowerCase() === 'percent' && Number.isFinite(bonusPercent) && bonusPercent > 0
+          ? `ÜMUMİ HESABIN ${bonusPercent} FAİZİ BONUS`
+          : 'BONUS';
+        document.getElementById('rewardBanner').textContent = (restaurant.reward_text || defaultReward).replace(/\bVIP\s+/gi, '');
         const configuredGoal = Number(restaurant.stamp_goal);
         const goal = Number.isInteger(configuredGoal) && configuredGoal > 0 ? configuredGoal : 5;
         const stampsValue = Number(card.stamps_count);
@@ -1100,7 +1257,12 @@
           .filter(([, value]) => value)
           .forEach(([label, value]) => {
             const line = document.createElement('div');
-            line.textContent = `${label}: ${value}`;
+            line.className = 'venue-meta-line';
+            const key = document.createElement('strong');
+            key.textContent = `${label}:`;
+            const detail = document.createElement('span');
+            detail.textContent = value;
+            line.append(key, detail);
             meta.appendChild(line);
           });
         authCard.classList.add('hidden');
