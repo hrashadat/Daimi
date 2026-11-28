@@ -290,13 +290,53 @@
     .campaign-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, .65fr); gap: 0 14px; }
     .campaign-message-field, .campaign-actions, #campaignCustomOfferField { grid-column: 1 / -1; }
     .campaign-panel textarea.input { min-height: 100px; font-family: inherit; line-height: 1.5; }
-    .campaign-actions { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(210px, 1fr); gap: 10px; }
+    .campaign-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .campaign-actions .btn { width: 100%; min-height: 44px; }
     #campaignLinks { overflow-wrap: anywhere; margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--border); }
     #campaignLinks:empty { display: none; }
     .table-wrap { border-radius: 13px; }
     #adminPanel .tabs { margin-bottom: 16px; background: var(--soft); }
     #adminPanel .tab { min-height: 40px; }
+    body.cashier-mode {
+      color-scheme: light;
+      --page: #F7F6F2;
+      --surface: #FFFFFF;
+      --soft: #F7F6F2;
+      --border: #E5E2DC;
+      --text: #181816;
+      --muted: #786B59;
+      --accent: #181816;
+      --accent-text: #FFFFFF;
+      --accent-soft: #eee9df;
+      --bonus-gold: #80621f;
+      --shadow: 0 10px 30px rgba(24, 24, 22, .05);
+      background: var(--page);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    body.cashier-mode:not(.light-mode) {
+      color-scheme: dark;
+      --page: #181816;
+      --surface: #242320;
+      --soft: #302E2A;
+      --border: #49453F;
+      --text: #F7F5F0;
+      --muted: #C0B6A8;
+      --accent: #F7F5F0;
+      --accent-text: #181816;
+      --accent-soft: #3a3832;
+      --bonus-gold: #d7b765;
+      --shadow: 0 12px 32px rgba(0, 0, 0, .2);
+    }
+    body.cashier-mode .topbar { padding: 0 2px; border-color: transparent; background: transparent; box-shadow: none; }
+    body.cashier-mode .theme-btn.active { background: var(--accent); color: var(--accent-text); }
+    body.cashier-mode #cashierPanel { padding: 12px; border-radius: 24px; box-shadow: var(--shadow); }
+    body.cashier-mode #cashierPanel > .title { font-size: 18px; }
+    body.cashier-mode #cashierPanel .input { padding: 11px 12px; border-radius: 12px; background: var(--soft); }
+    body.cashier-mode #cashierPanel .input:focus { border-color: var(--muted); box-shadow: 0 0 0 3px color-mix(in srgb, var(--muted) 15%, transparent); }
+    body.cashier-mode #cashierPanel .btn { border-radius: 13px; font-weight: 800; }
+    body.cashier-mode #cashierPanel .btn-primary { min-height: 46px; padding: 14px 16px; border: 0; background: var(--accent); color: var(--accent-text); box-shadow: 0 6px 16px rgba(24, 24, 22, .14); }
+    body.cashier-mode:not(.light-mode) #cashierPanel .btn-primary { box-shadow: 0 6px 16px rgba(0, 0, 0, .2); }
+    body.cashier-mode #cashierPanel .customer { border-radius: 17px; background: var(--soft); }
     @media (max-width: 700px) {
       .customer-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
       .customer-search-field { grid-column: 1 / -1; }
@@ -547,7 +587,6 @@
               </div>
               <div class="campaign-actions">
                 <button id="prepareCampaignBtn" class="btn btn-primary" type="button">Linkləri hazırla və kampaniyanı aktiv et</button>
-                <button id="copyCampaignBtn" class="btn" type="button">Copy numbers &amp; message</button>
               </div>
             </div>
             <div id="campaignLinks" class="msg"></div>
@@ -938,6 +977,7 @@
           });
           cashierPin = enteredPin;
           restaurant = data.restaurant;
+          document.body.classList.add('cashier-mode');
           pinScreen.classList.add('hidden');
           workspace.classList.remove('hidden');
           document.getElementById('cashierPanel').classList.remove('hidden');
@@ -963,6 +1003,7 @@
 
       document.getElementById('entryAdminForm').addEventListener('submit', event => {
         event.preventDefault();
+        document.body.classList.remove('cashier-mode');
         adminCode = document.getElementById('entryAdminCode').value.trim();
         document.getElementById('adminCodeInput').value = adminCode;
         pinScreen.classList.add('hidden'); workspace.classList.remove('hidden');
@@ -1409,7 +1450,6 @@
       document.getElementById('campaignType').addEventListener('change', updateCustomOfferVisibility);
       document.getElementById('campaignCustomOffer').addEventListener('input', updateCampaignMessage);
       document.getElementById('prepareCampaignBtn').addEventListener('click', async () => {
-        document.getElementById('campaignLinks').dataset.copy = '';
         const hours = Number(document.getElementById('campaignHours').value);
         const offerType = document.getElementById('campaignType').value;
         const offerName = offerType === 'custom'
@@ -1431,12 +1471,10 @@
             const wa = document.createElement('a'); wa.href = `https://wa.me/994${local}?text=${encoded}`; wa.target = '_blank'; wa.rel = 'noopener'; wa.textContent = 'WhatsApp';
             const sms = document.createElement('a'); sms.href = `sms:+994${local}?body=${encoded}`; sms.textContent = 'SMS'; item.append(wa, document.createTextNode(' · '), sms); links.append(item);
           });
-          links.dataset.copy = `${[...document.querySelectorAll('#customerRows tr:not([hidden]) .customer-select:checked')].map(box => formatPhone(box.closest('tr').dataset.phone)).filter(Boolean).join(', ')}\n${message}`;
           const notice = document.createElement('p'); notice.textContent = `${offerName}: ${result.count} müştəri üçün ${hours} saatlıq kampaniya qeydə alındı. Mesajı pulsuz WhatsApp/SMS tətbiqində özünüz göndərin.${result.warning ? ` ${result.warning}` : ''}`; links.prepend(notice);
         } catch (error) { showMessage(document.getElementById('campaignLinks'), error.message || 'Kampaniya hazırlana bilmədi.', true); }
         finally { button.disabled = false; }
       });
-      document.getElementById('copyCampaignBtn').addEventListener('click', async () => { const text = document.getElementById('campaignLinks').dataset.copy || ''; if (!text) return; await navigator.clipboard?.writeText(text); });
 
       async function loadCustomers() {
         const message = document.getElementById('customerListMsg');

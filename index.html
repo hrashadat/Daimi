@@ -745,7 +745,7 @@
       <form id="registrationForm">
         <div class="field">
           <label for="fullNameInput">Ad Soyad</label>
-          <input id="fullNameInput" class="input" type="text" minlength="2" maxlength="80" autocomplete="name" placeholder="Ad Soyad" required />
+          <input id="fullNameInput" class="input" type="text" minlength="3" maxlength="80" pattern="[\p{L} ]+" autocomplete="name" placeholder="Ad Soyad" aria-describedby="authMsg" required />
         </div>
         <div class="field">
           <label for="customerPhoneInput">Telefon nömrəsi</label>
@@ -856,6 +856,20 @@
         if (!/^\d{9}$/.test(local)) throw new Error('Telefon nömrəsini 50-123-45-67 formatında daxil edin.');
         return local;
       }
+      function normalizeFullName(value) {
+        return String(value || '').normalize('NFKC').replace(/[^\p{L} ]/gu, '').trim().replace(/\s+/gu, ' ')
+          .split(' ').filter(Boolean).map(word => {
+            const lower = word.toLocaleLowerCase('az-AZ');
+            return lower.replace(/^\p{L}/u, first => first.toLocaleUpperCase('az-AZ'));
+          }).join(' ');
+      }
+      const fullNameInput = document.getElementById('fullNameInput');
+      fullNameInput.addEventListener('input', event => {
+        event.currentTarget.value = event.currentTarget.value.replace(/[^\p{L} ]/gu, '');
+      });
+      fullNameInput.addEventListener('blur', event => {
+        event.currentTarget.value = normalizeFullName(event.currentTarget.value);
+      });
       function formatCustomerPhoneInput(input) {
         let digits = String(input.value || '').replace(/\D/g, '');
         if (digits.startsWith('994') && digits.length > 9) digits = digits.slice(3);
@@ -1223,6 +1237,13 @@
       registrationForm.addEventListener('submit', async event => {
         event.preventDefault();
         authMsg.textContent = '';
+        const normalizedFullName = normalizeFullName(fullNameInput.value);
+        if (normalizedFullName.split(' ').filter(Boolean).length < 2) {
+          showMessage(authMsg, 'Ad və soyadınızı ayrı sözlər kimi daxil edin (məsələn, Aysel Məmmədova).', true);
+          fullNameInput.focus();
+          return;
+        }
+        fullNameInput.value = normalizedFullName;
         registerBtn.disabled = true;
         beginLoading();
         try {
@@ -1231,7 +1252,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               slug,
-              full_name: document.getElementById('fullNameInput').value.trim(),
+              full_name: normalizedFullName,
               access_code: document.getElementById('accessCodeInput').value,
               phone: normalizeCustomerPhone(document.getElementById('customerPhoneInput').value),
               legacy_visitor_token: getLegacyVisitorToken()

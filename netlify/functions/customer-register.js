@@ -32,7 +32,12 @@ exports.handler = async event => {
 
     const slug = typeof body.slug === 'string' ? body.slug.trim().toLowerCase() : '';
     const nameInput = body.full_name ?? body.account_name;
-    const fullName = typeof nameInput === 'string' ? nameInput.normalize('NFKC').trim().replace(/\s+/gu, ' ') : '';
+    const rawFullName = typeof nameInput === 'string' ? nameInput.normalize('NFKC').trim().replace(/\s+/gu, ' ') : '';
+    const fullNameWords = rawFullName.split(' ').filter(Boolean);
+    const fullName = fullNameWords.map(word => {
+      const lower = word.toLocaleLowerCase('az-AZ');
+      return lower.replace(/^\p{L}/u, first => first.toLocaleUpperCase('az-AZ'));
+    }).join(' ');
     const accessCode = typeof body.access_code === 'string' ? body.access_code : '';
     const rawPhone = typeof body.phone === 'string' ? body.phone : '';
     const phone = normalizeAzerbaijanPhone(rawPhone);
@@ -41,8 +46,8 @@ exports.handler = async event => {
     if (!isValidRestaurantSlug(slug) || legacyToken.length > 180) {
       return jsonResponse(400, { error: 'Sorğu məlumatı etibarsızdır.' });
     }
-    if (Array.from(fullName).length < 2 || Array.from(fullName).length > 80 || /\p{C}/u.test(fullName)) {
-      return jsonResponse(400, { error: 'Ad Soyad 2–80 simvol aralığında olmalıdır.' });
+    if (Array.from(rawFullName).length < 3 || Array.from(rawFullName).length > 80 || !/^[\p{L} ]+$/u.test(rawFullName) || fullNameWords.length < 2) {
+      return jsonResponse(400, { error: 'Ad Soyad olaraq həm adınızı, həm də soyadınızı daxil edin. Yalnız hərflər və boşluq istifadə edin (məsələn, Aysel Məmmədova).'});
     }
     if (!isValidAccessCode(accessCode)) {
       return jsonResponse(400, { error: 'Kod 4–32 simvoldan ibarət olmalıdır.' });
