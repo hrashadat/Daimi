@@ -1,5 +1,5 @@
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
-const { constantTimeEqual, isValidRestaurantSlug, parseJsonObject } = require('../lib/request');
+const { constantTimeEqual, isValidRestaurantSlug, isWeakPin, parseJsonObject } = require('../lib/request');
 const { getSupabaseConfig, sbFetch } = require('../lib/supabase');
 const { secureHandler } = require('../lib/security');
 
@@ -31,7 +31,7 @@ exports.handler = async event => {
     if (!restaurant) {
       return { statusCode: 404, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Restoran tapılmadı.' }) };
     }
-    if (!constantTimeEqual(String(restaurant.pin_code || '').trim(), pin)) {
+    if (isWeakPin(String(restaurant.pin_code || '').trim()) || !constantTimeEqual(String(restaurant.pin_code || '').trim(), pin)) {
       return { statusCode: 401, headers: JSON_HEADERS, body: JSON.stringify({ error: 'PİN kod yanlışdır.' }) };
     }
     const { pin_code, ...safeRestaurant } = restaurant;
@@ -47,4 +47,4 @@ exports.handler = async event => {
   }
 };
 
-exports.handler = secureHandler('cashier-login', { limit: 12, windowSeconds: 60 }, exports.handler);
+exports.handler = secureHandler('cashier-login', { limit: 5, windowSeconds: 300 }, exports.handler);

@@ -1,6 +1,6 @@
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 const { normalizeCard } = require('../lib/loyalty');
-const { constantTimeEqual, isValidUuid, parseJsonObject } = require('../lib/request');
+const { constantTimeEqual, isValidUuid, isWeakPin, parseJsonObject } = require('../lib/request');
 const { getSupabaseConfig, sbFetch } = require('../lib/supabase');
 const { secureHandler } = require('../lib/security');
 
@@ -38,7 +38,7 @@ exports.handler = async event => {
     if (!restaurant) {
       return { statusCode: 404, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Restoran tapılmadı.' }) };
     }
-    if (!constantTimeEqual(String(restaurant.pin_code || '').trim(), pin)) {
+    if (isWeakPin(String(restaurant.pin_code || '').trim()) || !constantTimeEqual(String(restaurant.pin_code || '').trim(), pin)) {
       return { statusCode: 401, headers: JSON_HEADERS, body: JSON.stringify({ error: 'PİN kod yanlışdır.' }) };
     }
 
@@ -65,7 +65,7 @@ exports.handler = async event => {
     const committedCards = await sbFetch(
       url,
       key,
-      `loyalty_cards?id=eq.${encodeURIComponent(result.card.id)}&select=*`
+      `loyalty_cards?id=eq.${encodeURIComponent(result.card.id)}&select=id,restaurant_id,visitor_token,stamps_count,reward_unlocked,last_stamped_at,total_spent,bonus_balance,bonus_carryover&limit=1`
     );
     const committedCard = committedCards?.[0] || result.card;
     return {
@@ -79,4 +79,4 @@ exports.handler = async event => {
   }
 };
 
-exports.handler = secureHandler('add-stamp', { limit: 30 }, exports.handler);
+exports.handler = secureHandler('add-stamp', { limit: 10, windowSeconds: 60 }, exports.handler);

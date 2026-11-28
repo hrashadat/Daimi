@@ -104,7 +104,7 @@ exports.handler = async (event) => {
 };
 
 exports.handler = secureHandler('admin-login', {
-  limit: 8,
-  windowSeconds: 60,
+  limit: 5,
+  windowSeconds: 300,
   preserveServerErrorResponse: true
 }, exports.handler);

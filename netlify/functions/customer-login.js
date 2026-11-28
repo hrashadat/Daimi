@@ -120,7 +120,7 @@ exports.handler = async event => {
 };
 
 exports.handler = secureHandler('customer-login', {
-  limit: 30,
-  windowSeconds: 60,
+  limit: 8,
+  windowSeconds: 300,
   preserveServerErrorResponse: true
 }, exports.handler);

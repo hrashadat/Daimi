@@ -45,7 +45,7 @@ exports.handler = async event => {
     const cards = await sbFetch(
       url,
       key,
-      `loyalty_cards?restaurant_id=eq.${encodeURIComponent(restaurant.id)}&select=visitor_token,stamps_count,reward_unlocked,bonus_balance,bonus_carryover,total_spent,last_stamped_at`
+      `loyalty_cards?restaurant_id=eq.${encodeURIComponent(restaurant.id)}&select=visitor_token,stamps_count,reward_unlocked,bonus_balance,bonus_carryover,total_spent,last_stamped_at&limit=500`
     );
     const cardsByCustomerId = new Map((cards || []).map(card => [card.visitor_token, card]));
     return {

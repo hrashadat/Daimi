@@ -1,5 +1,5 @@
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
-const { constantTimeEqual, isValidRestaurantSlug, isValidUuid, parseJsonObject } = require('../lib/request');
+const { constantTimeEqual, isValidRestaurantSlug, isValidUuid, isWeakPin, parseJsonObject } = require('../lib/request');
 const { normalizeCard } = require('../lib/loyalty');
 const { getSupabaseConfig, sbFetch } = require('../lib/supabase');
 const { secureHandler } = require('../lib/security');
@@ -52,7 +52,7 @@ exports.handler = async event => {
     if (!restaurant) {
       return { statusCode: 404, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Restoran tapılmadı.' }) };
     }
-    if (!constantTimeEqual(String(restaurant.pin_code || '').trim(), pin)) {
+    if (isWeakPin(String(restaurant.pin_code || '').trim()) || !constantTimeEqual(String(restaurant.pin_code || '').trim(), pin)) {
       return { statusCode: 401, headers: JSON_HEADERS, body: JSON.stringify({ error: 'PİN kod yanlışdır.' }) };
     }
 

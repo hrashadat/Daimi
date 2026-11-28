@@ -63,8 +63,8 @@ exports.handler = async (event) => {
       return fieldError('campaignDefaultHoursInput', 'Kampaniya müddəti 1–720 saat olmalı, mətn 2000 simvoldan çox olmamalıdır.');
     }
 
-    if (cashierPin && !/^\d{4}$/.test(cashierPin)) {
-      return fieldError('cashierPinInput', 'Kassir PİN kodu 4 rəqəm olmalıdır.');
+    if (cashierPin && (!/^\d{4}$/.test(cashierPin) || /^(\d)\1{3}$/.test(cashierPin) || ['0123', '1234', '2345', '3456', '4567', '5678', '6789', '9876', '8765', '7654', '6543', '5432', '4321', '3210'].includes(cashierPin))) {
+      return fieldError('cashierPinInput', 'Kassir PİN kodu 4 rəqəm olmalı və asan təxmin edilən ardıcıllıqdan ibarət olmamalıdır.');
     }
 
     const bonusValueInput = bonusMode === 'percent' ? body.bonus_percent : body.bonus_fixed_amount;

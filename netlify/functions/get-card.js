@@ -132,4 +132,4 @@ exports.handler = async (event) => {
   }
 };
 
-exports.handler = secureHandler('get-card', { methods: ['GET'], limit: 3000 }, exports.handler);
+exports.handler = secureHandler('get-card', { methods: ['GET'], limit: 120 }, exports.handler);

@@ -10,7 +10,7 @@ const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'Permissions-Policy': 'camera=(self)'
+  'Permissions-Policy': 'camera=(self), microphone=(), geolocation=()'
 };
 
 function getHeader(event, name) {
@@ -193,7 +193,7 @@ function secureHandler(name, options, handler) {
         body: JSON.stringify({ error: 'Xidmət müvəqqəti əlçatan deyil.', code: 'SERVER_ERROR' })
       };
     }
-    if (response.statusCode >= 500 && !config.preserveServerErrorResponse) {
+    if (response.statusCode >= 500) {
       response = {
         ...response,
         body: JSON.stringify({ error: 'Xidmət müvəqqəti əlçatan deyil.', code: 'SERVER_ERROR' })

@@ -180,8 +180,8 @@ exports.handler = async event => {
     const validIds = customerIds.filter(id => ownedIds.has(id));
     if (!validIds.length) return jsonResponse(400, { error: 'Seçilmiş müştərilər tapılmadı.' });
 
-    await sbFetch(url, key, 'campaign_logs?select=*&limit=0');
-    if (offerType === 'double') await sbFetch(url, key, 'bonus_boosts?select=*&limit=0');
+    await sbFetch(url, key, 'campaign_logs?select=id&limit=0');
+    if (offerType === 'double') await sbFetch(url, key, 'bonus_boosts?select=id&limit=0');
     const campaignId = randomUUID();
     const startsAt = new Date().toISOString();
     const expiresAt = new Date(Date.now() + hours * 3600000).toISOString();

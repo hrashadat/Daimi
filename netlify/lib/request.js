@@ -22,6 +22,11 @@ function isBoundedString(value, maxLength) {
   return typeof value === 'string' && value.length <= maxLength;
 }
 
+function isWeakPin(value) {
+  return typeof value !== 'string' || !/^\d{4}$/.test(value) || /^(\d)\1{3}$/.test(value) ||
+    ['0123', '1234', '2345', '3456', '4567', '5678', '6789', '9876', '8765', '7654', '6543', '5432', '4321', '3210'].includes(value);
+}
+
 function encodeQueryValue(value) {
   return encodeURIComponent(String(value)).replace(/[!'()*]/g, character =>
     `%${character.charCodeAt(0).toString(16).toUpperCase()}`
@@ -45,6 +50,7 @@ module.exports = {
   constantTimeEqual,
   encodeQueryValue,
   isBoundedString,
+  isWeakPin,
   isValidRestaurantSlug,
   isValidUuid,
   parseJsonObject
