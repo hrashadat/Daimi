@@ -16,8 +16,10 @@
       --accent: #F59E0B;
       --accent-text: #18181B;
       --metallic: linear-gradient(155deg, #FFF9EC 0%, #F5E8CB 52%, #FFFCF6 100%);
-      --loyalty-panel: linear-gradient(145deg, #FBBF24 0%, #F59E0B 55%, #FCD34D 100%);
-      --loyalty-ink: #18181B;
+      --loyalty-panel: linear-gradient(145deg, #173D2D 0%, #1B4935 56%, #153A2B 100%);
+      --loyalty-ink: #F7F4E9;
+      --loyalty-border: rgba(213, 190, 137, .62);
+      --loyalty-shadow: 0 10px 24px rgba(8, 35, 24, .18);
       --bonus-ink: #B45309;
       --shadow: 0 12px 32px rgba(112, 73, 20, 0.10);
       --danger: #A33D32;
@@ -41,8 +43,10 @@
       --accent: #FBBF24;
       --accent-text: #211808;
       --metallic: linear-gradient(155deg, #302A1E 0%, #24221D 52%, #332A19 100%);
-      --loyalty-panel: linear-gradient(145deg, #705117 0%, #8D5B08 55%, #5B4014 100%);
-      --loyalty-ink: #FFF7E5;
+      --loyalty-panel: linear-gradient(145deg, #101C17 0%, #14241C 56%, #0D1914 100%);
+      --loyalty-ink: #F1F4EB;
+      --loyalty-border: rgba(213, 190, 137, .30);
+      --loyalty-shadow: 0 12px 28px rgba(0, 0, 0, .34);
       --bonus-ink: #FBBF24;
       --shadow: 0 14px 34px rgba(0, 0, 0, 0.34);
       --leaf: rgba(251, 191, 36, .11);
@@ -245,11 +249,11 @@
       position: relative;
       overflow: hidden;
       background: var(--loyalty-panel);
-      border: 1px solid color-mix(in srgb, var(--loyalty-ink) 13%, transparent);
+      border: 1px solid var(--loyalty-border);
       border-radius: 25px;
       padding: 19px 16px 17px;
       margin-bottom: 17px;
-      box-shadow: 0 10px 22px rgba(151, 105, 18, .16);
+      box-shadow: var(--loyalty-shadow);
     }
 
     .loyalty-card-top .rest-name,
@@ -257,7 +261,7 @@
     .loyalty-card-top .progress-text { font-weight: 750; }
 
     body:not(.light-mode) .loyalty-card-top {
-      border-color: var(--border);
+      border-color: var(--loyalty-border);
     }
 
     .merchant-heading {
