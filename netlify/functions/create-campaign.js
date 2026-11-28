@@ -46,12 +46,16 @@ function attachDatabaseOperation(error, table, method, rows) {
   return error;
 }
 
-function makeRows(logicalRows, fieldMap, availableColumns, rejectedColumns = new Set()) {
+function makeRows(logicalRows, fieldMap, availableColumns, rejectedColumns = new Set(), omittedFields = new Set()) {
   const skippedOptional = new Set();
   const rows = logicalRows.map(logicalRow => {
     const output = {};
     for (const [field, value] of Object.entries(logicalRow)) {
       if (value === undefined) continue;
+      if (omittedFields.has(field)) {
+        skippedOptional.add(field);
+        continue;
+      }
       const options = fieldMap[field];
       let selected = options.columns.find(column => !rejectedColumns.has(column) && (!availableColumns || availableColumns.has(column)));
       if (!selected && options.columns.some(column => rejectedColumns.has(column))) {
@@ -75,15 +79,17 @@ function readMissingColumn(error) {
   return match ? { column: match[1], table: match[2] } : null;
 }
 
-async function insertCompatible(url, key, table, logicalRows, fieldMap, requiredFields) {
+async function insertCompatible(url, key, table, logicalRows, fieldMap) {
   const availableColumns = await getTableColumns(url, key, table);
   const rejectedColumns = new Set();
+  const omittedFields = new Set();
   let skippedOptional = new Set();
   let lastSupabaseError = null;
+  let lastAttemptRows = [];
   for (let attempt = 0; attempt < 12; attempt += 1) {
     let mapped;
     try {
-      mapped = makeRows(logicalRows, fieldMap, availableColumns, rejectedColumns);
+      mapped = makeRows(logicalRows, fieldMap, availableColumns, rejectedColumns, omittedFields);
     } catch (mappingError) {
       if (lastSupabaseError) {
         mappingError.code = lastSupabaseError.code;
@@ -93,12 +99,13 @@ async function insertCompatible(url, key, table, logicalRows, fieldMap, required
           hint: lastSupabaseError.hint,
           code: lastSupabaseError.code
         };
-        mappingError.databaseOperation = attachDatabaseOperation({}, table, 'insert', logicalRows).databaseOperation;
+        mappingError.databaseOperation = attachDatabaseOperation({}, table, 'insert', lastAttemptRows).databaseOperation;
         mappingError.missingColumn = readMissingColumn(lastSupabaseError)?.column || null;
       }
       throw mappingError;
     }
     skippedOptional = new Set([...skippedOptional, ...mapped.skippedOptional]);
+    lastAttemptRows = mapped.rows;
     try {
       await sbFetch(url, key, table, { method: 'POST', body: JSON.stringify(mapped.rows) });
       return { skippedOptional: [...skippedOptional] };
@@ -112,18 +119,12 @@ async function insertCompatible(url, key, table, logicalRows, fieldMap, required
       lastSupabaseError = error;
       rejectedColumns.add(missing.column);
       if (!fieldMap[logicalField].columns.some(column => !rejectedColumns.has(column))) {
-        if (!requiredFields.has(logicalField)) skippedOptional.add(logicalField);
-        else {
-          const schemaFailure = schemaError(`Supabase “${table}.${missing.column}” sütununu tanımır və bu sahə üçün uyğun alternativ yoxdur.`, 'PGRST204');
-          schemaFailure.supabaseError = { message: error.message, details: error.details, hint: error.hint, code: error.code };
-          schemaFailure.databaseOperation = attachDatabaseOperation({}, table, 'insert', mapped.rows).databaseOperation;
-          schemaFailure.missingColumn = missing.column;
-          throw schemaFailure;
-        }
+        omittedFields.add(logicalField);
       }
     }
   }
-  throw schemaError(`“${table}” cədvəlinin sütun sxemi uyğunlaşdırıla bilmədi. Supabase campaign migration-ını tətbiq edin.`);
+  if (lastSupabaseError) throw attachDatabaseOperation(lastSupabaseError, table, 'insert', lastAttemptRows);
+  throw schemaError(`“${table}” cədvəlinin sütun sxemi uyğunlaşdırıla bilmədi.`);
 }
 
 const boostFieldMap = {
@@ -187,13 +188,13 @@ exports.handler = async event => {
     if (offerType === 'double') {
       const boosts = await insertCompatible(url, key, 'bonus_boosts', validIds.map(customer_id => ({
         campaign_id: campaignId, restaurant_id: restaurant.id, customer_id, multiplier: 2, starts_at: startsAt, expires_at: expiresAt
-      })), boostFieldMap, new Set(['restaurant_id', 'customer_id', 'multiplier', 'expires_at']));
+      })), boostFieldMap);
       if (boosts.skippedOptional.length) warnings.push('Kampaniya aktivdir; Supabase sxemində olmayan əlavə kampaniya sahələri ötürüldü.');
     }
     const logs = await insertCompatible(url, key, 'campaign_logs', validIds.map(customer_id => ({
       restaurant_id: restaurant.id, campaign_id: campaignId, customer_id, channel: 'manual', message,
       status: 'prepared', expires_at: expiresAt, offer_type: offerType, offer_name: offerName
-    })), logFieldMap, new Set(['restaurant_id', 'customer_id', 'message']));
+    })), logFieldMap);
     if (logs.skippedOptional.length) warnings.push('Mesaj və kampaniya qeydə alındı; sxemdə olmayan əlavə metadata saxlanmadı. Migration-ı tətbiq edin.');
 
     return jsonResponse(201, { expires_at: expiresAt, count: validIds.length, campaign_id: campaignId, offer_type: offerType, offer_name: offerName, bonus_boost_active: offerType === 'double', warning: warnings.join(' ') || null });
@@ -205,6 +206,7 @@ exports.handler = async event => {
       hint: error.hint || null,
       code: error.code || null
     };
+    const missingColumn = error.missingColumn || readMissingColumn(error)?.column || null;
     const migrationIssue = ['42703', '42P01', 'PGRST204', 'PGRST205', 'CAMPAIGN_SCHEMA_MISMATCH'].includes(error.code);
     const message = error.code === 'PGRST204'
       ? `Supabase PGRST204: ${supabaseError.message || error.message || 'Sütun sxemində yoxdur.'}`
@@ -219,7 +221,7 @@ exports.handler = async event => {
         details: supabaseError.details || null,
         hint: supabaseError.hint || null,
         operation: error.databaseOperation || null,
-        missing_column: error.missingColumn || null
+        missing_column: missingColumn
       } : {})
     });
   }
