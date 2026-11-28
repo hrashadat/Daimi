@@ -132,6 +132,7 @@ const boostFieldMap = {
   restaurant_id: { columns: ['restaurant_id'], required: true },
   customer_id: { columns: ['customer_id'], required: false },
   multiplier: { columns: ['multiplier', 'boost_multiplier'], required: true },
+  duration_hours: { columns: ['duration_hours'], required: false },
   starts_at: { columns: ['starts_at', 'starts_on'], required: false },
   expires_at: { columns: ['expires_at', 'ends_at', 'valid_until'], required: true }
 };
@@ -184,10 +185,12 @@ exports.handler = async event => {
     const campaignId = randomUUID();
     const startsAt = new Date().toISOString();
     const expiresAt = new Date(Date.now() + hours * 3600000).toISOString();
+    const durationHours = Number.isFinite(hours) && hours > 0 ? hours : 24;
     const warnings = [];
     if (offerType === 'double') {
       const boosts = await insertCompatible(url, key, 'bonus_boosts', validIds.map(customer_id => ({
-        campaign_id: campaignId, restaurant_id: restaurant.id, customer_id, multiplier: 2, starts_at: startsAt, expires_at: expiresAt
+        campaign_id: campaignId, restaurant_id: restaurant.id, customer_id, multiplier: 2,
+        duration_hours: durationHours, starts_at: startsAt, expires_at: expiresAt
       })), boostFieldMap);
       if (boosts.skippedOptional.length) warnings.push('Kampaniya aktivdir; Supabase sxemində olmayan əlavə kampaniya sahələri ötürüldü.');
     }
