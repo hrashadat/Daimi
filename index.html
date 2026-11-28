@@ -16,6 +16,8 @@
       --accent: #285C3D;
       --accent-text: #FFFFFF;
       --metallic: linear-gradient(155deg, #EEF5E8 0%, #DAE9D3 52%, #F7FAF3 100%);
+      --loyalty-panel: linear-gradient(145deg, #FFE9A8 0%, #F8C943 55%, #F5B832 100%);
+      --loyalty-ink: #30230A;
       --shadow: 0 12px 32px rgba(39, 83, 49, 0.08);
       --danger: #A33D32;
       --success: #3D6B4E;
@@ -33,6 +35,8 @@
       --accent: #A8D4A6;
       --accent-text: #142218;
       --metallic: linear-gradient(155deg, #294331 0%, #203428 52%, #2E4935 100%);
+      --loyalty-panel: linear-gradient(145deg, #493919 0%, #5C451A 55%, #3E3118 100%);
+      --loyalty-ink: #FFF2CB;
       --shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
       --leaf: rgba(105, 172, 111, .13);
     }
@@ -47,7 +51,7 @@
     body {
       position: relative;
       isolation: isolate;
-      background: var(--page-bg);
+      background: radial-gradient(ellipse at 50% -12%, rgba(239, 185, 54, .12), transparent 44%), var(--page-bg);
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
@@ -205,12 +209,19 @@
     }
 
     .loyalty-card-top {
-      background: var(--metallic);
-      border: 1px solid #D6E4D0;
-      border-radius: 17px;
+      position: relative;
+      overflow: hidden;
+      background: var(--loyalty-panel);
+      border: 1px solid color-mix(in srgb, var(--loyalty-ink) 13%, transparent);
+      border-radius: 21px;
       padding: 19px 16px 17px;
       margin-bottom: 17px;
+      box-shadow: 0 10px 22px rgba(151, 105, 18, .12);
     }
+
+    .loyalty-card-top .rest-name,
+    .loyalty-card-top .progress-text { color: var(--loyalty-ink); }
+    .loyalty-card-top .progress-text { font-weight: 750; }
 
     body:not(.light-mode) .loyalty-card-top {
       border-color: var(--border);
@@ -247,7 +258,7 @@
       min-height: 27px;
       background: var(--accent);
       color: var(--accent-text);
-      border: 1px solid var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 80%, var(--loyalty-ink));
       border-radius: 999px;
       padding: 6px 12px;
       font-size: 9px;
@@ -373,7 +384,7 @@
       display: block;
       min-width: 0;
       max-width: 100%;
-      color: #397147;
+      color: var(--accent);
       font-size: clamp(1.25rem, 2.2vw, 1.6rem);
       font-weight: 800;
       line-height: 1.15;
@@ -388,8 +399,8 @@
       max-width: 100%;
       padding: 3px 8px;
       border-radius: 999px;
-      background: #E7F1E2;
-      color: #426B46;
+      background: var(--surface-soft);
+      color: var(--accent);
       font-size: 0.78rem;
       font-weight: 650;
       line-height: 1.3;
@@ -398,10 +409,10 @@
       word-break: break-word;
     }
 
-    body:not(.light-mode) #bonusMainAmount { color: #B6E2A9; }
+    body:not(.light-mode) #bonusMainAmount { color: var(--accent); }
     body:not(.light-mode) #bonusCarryoverText {
-      background: #304635;
-      color: #D2E8C9;
+      background: var(--surface-soft);
+      color: var(--text-main);
     }
 
     .actions {
@@ -660,6 +671,20 @@
       border-radius: 22px;
       padding: 19px;
       box-shadow: var(--shadow);
+    }
+
+    #customerCard > .about-card {
+      margin-top: 8px;
+      padding: 16px 12px !important;
+      border: 1px solid var(--border) !important;
+      border-radius: 21px;
+      background: var(--surface-soft);
+      box-shadow: 0 8px 22px rgba(39, 83, 49, .055) !important;
+    }
+
+    #customerQr {
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 18px rgba(39, 83, 49, .1);
     }
 
     .about-title {
