@@ -130,7 +130,7 @@ async function insertCompatible(url, key, table, logicalRows, fieldMap) {
 const boostFieldMap = {
   campaign_id: { columns: ['campaign_id'], required: false },
   restaurant_id: { columns: ['restaurant_id'], required: true },
-  customer_id: { columns: ['customer_id'], required: true },
+  customer_id: { columns: ['customer_id'], required: false },
   multiplier: { columns: ['multiplier', 'boost_multiplier'], required: true },
   starts_at: { columns: ['starts_at', 'starts_on'], required: false },
   expires_at: { columns: ['expires_at', 'ends_at', 'valid_until'], required: true }
@@ -139,7 +139,7 @@ const boostFieldMap = {
 const logFieldMap = {
   restaurant_id: { columns: ['restaurant_id'], required: true },
   campaign_id: { columns: ['campaign_id'], required: false },
-  customer_id: { columns: ['customer_id'], required: true },
+  customer_id: { columns: ['customer_id'], required: false },
   channel: { columns: ['channel'], required: false },
   message: { columns: ['message', 'message_text', 'message_body', 'body', 'text'], required: true },
   status: { columns: ['status'], required: false },
@@ -179,8 +179,8 @@ exports.handler = async event => {
     const validIds = customerIds.filter(id => ownedIds.has(id));
     if (!validIds.length) return jsonResponse(400, { error: 'Seçilmiş müştərilər tapılmadı.' });
 
-    await sbFetch(url, key, 'campaign_logs?select=id&limit=0');
-    if (offerType === 'double') await sbFetch(url, key, 'bonus_boosts?select=id&limit=0');
+    await sbFetch(url, key, 'campaign_logs?select=*&limit=0');
+    if (offerType === 'double') await sbFetch(url, key, 'bonus_boosts?select=*&limit=0');
     const campaignId = randomUUID();
     const startsAt = new Date().toISOString();
     const expiresAt = new Date(Date.now() + hours * 3600000).toISOString();
