@@ -37,6 +37,15 @@ function schemaError(message, code = 'CAMPAIGN_SCHEMA_MISMATCH') {
   return error;
 }
 
+function attachDatabaseOperation(error, table, method, rows) {
+  error.databaseOperation = {
+    table,
+    method,
+    columns: [...new Set((rows || []).flatMap(row => Object.keys(row || {})))]
+  };
+  return error;
+}
+
 function makeRows(logicalRows, fieldMap, availableColumns, rejectedColumns = new Set()) {
   const skippedOptional = new Set();
   const rows = logicalRows.map(logicalRow => {
@@ -70,22 +79,48 @@ async function insertCompatible(url, key, table, logicalRows, fieldMap, required
   const availableColumns = await getTableColumns(url, key, table);
   const rejectedColumns = new Set();
   let skippedOptional = new Set();
+  let lastSupabaseError = null;
   for (let attempt = 0; attempt < 12; attempt += 1) {
-    const mapped = makeRows(logicalRows, fieldMap, availableColumns, rejectedColumns);
+    let mapped;
+    try {
+      mapped = makeRows(logicalRows, fieldMap, availableColumns, rejectedColumns);
+    } catch (mappingError) {
+      if (lastSupabaseError) {
+        mappingError.code = lastSupabaseError.code;
+        mappingError.supabaseError = {
+          message: lastSupabaseError.message,
+          details: lastSupabaseError.details,
+          hint: lastSupabaseError.hint,
+          code: lastSupabaseError.code
+        };
+        mappingError.databaseOperation = attachDatabaseOperation({}, table, 'insert', logicalRows).databaseOperation;
+        mappingError.missingColumn = readMissingColumn(lastSupabaseError)?.column || null;
+      }
+      throw mappingError;
+    }
     skippedOptional = new Set([...skippedOptional, ...mapped.skippedOptional]);
     try {
       await sbFetch(url, key, table, { method: 'POST', body: JSON.stringify(mapped.rows) });
       return { skippedOptional: [...skippedOptional] };
     } catch (error) {
       const missing = error.code === 'PGRST204' ? readMissingColumn(error) : null;
-      if (!missing || missing.table.toLowerCase() !== table.toLowerCase()) throw error;
-      const logicalField = Object.entries(fieldMap).find(([, options]) => options.columns.includes(missing.column))?.[0];
-      if (!logicalField) throw error;
-      if (requiredFields.has(logicalField)) {
-        throw schemaError(`Supabase “${table}.${missing.column}” sütununu tanımır. Əlaqəli campaign migration-ını tətbiq edin.`, 'PGRST204');
+      if (!missing || missing.table.toLowerCase() !== table.toLowerCase()) {
+        throw attachDatabaseOperation(error, table, 'insert', mapped.rows);
       }
+      const logicalField = Object.entries(fieldMap).find(([, options]) => options.columns.includes(missing.column))?.[0];
+      if (!logicalField) throw attachDatabaseOperation(error, table, 'insert', mapped.rows);
+      lastSupabaseError = error;
       rejectedColumns.add(missing.column);
-      skippedOptional.add(logicalField);
+      if (!fieldMap[logicalField].columns.some(column => !rejectedColumns.has(column))) {
+        if (!requiredFields.has(logicalField)) skippedOptional.add(logicalField);
+        else {
+          const schemaFailure = schemaError(`Supabase “${table}.${missing.column}” sütununu tanımır və bu sahə üçün uyğun alternativ yoxdur.`, 'PGRST204');
+          schemaFailure.supabaseError = { message: error.message, details: error.details, hint: error.hint, code: error.code };
+          schemaFailure.databaseOperation = attachDatabaseOperation({}, table, 'insert', mapped.rows).databaseOperation;
+          schemaFailure.missingColumn = missing.column;
+          throw schemaFailure;
+        }
+      }
     }
   }
   throw schemaError(`“${table}” cədvəlinin sütun sxemi uyğunlaşdırıla bilmədi. Supabase campaign migration-ını tətbiq edin.`);
@@ -164,11 +199,29 @@ exports.handler = async event => {
     return jsonResponse(201, { expires_at: expiresAt, count: validIds.length, campaign_id: campaignId, offer_type: offerType, offer_name: offerName, bonus_boost_active: offerType === 'double', warning: warnings.join(' ') || null });
   } catch (error) {
     console.error('create-campaign error:', { code: error.code || null, message: error.message || null });
+    const supabaseError = error.supabaseError || {
+      message: error.message || null,
+      details: error.details || null,
+      hint: error.hint || null,
+      code: error.code || null
+    };
     const migrationIssue = ['42703', '42P01', 'PGRST204', 'PGRST205', 'CAMPAIGN_SCHEMA_MISMATCH'].includes(error.code);
-    const message = migrationIssue
-      ? `Kampaniya cədvəli və ya tələb olunan sütun Supabase sxemində tapılmadı (${error.message || error.code}). 20261128200000_customer_phones_campaigns.sql və kampaniya təklifləri migration-ını tətbiq edib PostgREST sxem keşini yeniləyin.`
-      : getSupabaseErrorMessage(error);
-    return jsonResponse(migrationIssue ? 503 : 500, { error: message, code: error.code || 'SERVER_ERROR' });
+    const message = error.code === 'PGRST204'
+      ? `Supabase PGRST204: ${supabaseError.message || error.message || 'Sütun sxemində yoxdur.'}`
+      : migrationIssue
+        ? `Kampaniya sxemi problemi: ${error.message || error.code}. Lazım olan migration-ı tətbiq edib PostgREST sxem keşini yeniləyin.`
+        : getSupabaseErrorMessage(error);
+    return jsonResponse(migrationIssue ? 503 : 500, {
+      error: message,
+      code: error.code || 'SERVER_ERROR',
+      ...(error.code === 'PGRST204' || error.databaseOperation ? {
+        supabase: supabaseError,
+        details: supabaseError.details || null,
+        hint: supabaseError.hint || null,
+        operation: error.databaseOperation || null,
+        missing_column: error.missingColumn || null
+      } : {})
+    });
   }
 };
 
