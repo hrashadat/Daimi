@@ -1009,6 +1009,27 @@
   <script src="translations.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
+    window.qrCodeLibraryReady = typeof window.QRCode === 'function'
+      ? Promise.resolve(true)
+      : (async () => {
+          const fallbackUrls = [
+            'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js',
+            'https://unpkg.com/qrcodejs@1.0.0/qrcode.min.js'
+          ];
+          for (const src of fallbackUrls) {
+            const loaded = await new Promise(resolve => {
+              const script = document.createElement('script');
+              script.src = src;
+              script.onload = () => resolve(typeof window.QRCode === 'function');
+              script.onerror = () => resolve(false);
+              document.head.appendChild(script);
+            });
+            if (loaded) return true;
+          }
+          return false;
+        })();
+  </script>
+  <script>
     (function () {
       const params = new URLSearchParams(window.location.search);
       const requestedSlug = params.get('slug');
@@ -1248,11 +1269,21 @@
           normalizeFullName([customer.first_name, customer.last_name].filter(Boolean).join(' ') || customer.account_name) || 'Müştəri';
         document.getElementById('customerId').textContent = t('Müştəri ID: {{id}}', { id: customer.id });
         customerQr.replaceChildren();
-        if (typeof QRCode !== 'function') {
-          showMessage(mainMsg, 'QR kod kitabxanası yüklənmədi. İnternet bağlantısını yoxlayın.', true);
-        } else {
-          new QRCode(customerQr, { text: customer.id, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M });
-        }
+        customerQr.dataset.customerId = customer.id;
+        window.qrCodeLibraryReady.then(loaded => {
+          if (customerQr.dataset.customerId !== customer.id) return;
+          if (!loaded || typeof window.QRCode !== 'function') {
+            showMessage(mainMsg, 'QR kod kitabxanası yüklənmədi. İnternet bağlantısını yoxlayın.', true);
+            return;
+          }
+          customerQr.replaceChildren();
+          new window.QRCode(customerQr, {
+            text: customer.id,
+            width: 180,
+            height: 180,
+            correctLevel: window.QRCode.CorrectLevel.M
+          });
+        }).catch(() => showMessage(mainMsg, 'QR kod yaratmaq mümkün olmadı. Səhifəni yeniləyin.', true));
 
         document.getElementById('aboutText').textContent = restaurant.about || '';
         const meta = document.getElementById('aboutMeta');
@@ -1506,6 +1537,7 @@
         loginForm.reset();
         registrationForm.reset();
         customerQr.replaceChildren();
+        customerQr.dataset.customerId = '';
         setAuthMode('login');
       });
 
