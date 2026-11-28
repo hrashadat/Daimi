@@ -1,37 +1,175 @@
+const { randomUUID } = require('crypto');
 const { constantTimeEqual, isBoundedString, isValidRestaurantSlug, parseJsonObject } = require('../lib/request');
 const { getSupabaseConfig, getSupabaseErrorMessage, sbFetch } = require('../lib/supabase');
 const { secureHandler } = require('../lib/security');
-const { randomUUID } = require('crypto');
+
+const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
+const OFFER_NAMES = {
+  double: '2 qat bonus fürsəti',
+  free_item: 'Pulsuz içki / şirniyyat',
+  discount: 'Xüsusi endirim'
+};
+
+function jsonResponse(statusCode, body) {
+  return { statusCode, headers: JSON_HEADERS, body: JSON.stringify(body) };
+}
+
+function getTableDefinition(spec, table) {
+  const definitions = spec?.definitions || {};
+  const schemas = spec?.components?.schemas || {};
+  return definitions[table] || definitions[`public.${table}`] || schemas[table] || schemas[`public.${table}`] || null;
+}
+
+async function getTableColumns(url, key, table) {
+  try {
+    const spec = await sbFetch(url, key, '', { headers: { Accept: 'application/openapi+json' } });
+    const definition = getTableDefinition(spec, table);
+    const columns = Object.keys(definition?.properties || {});
+    return columns.length ? new Set(columns) : null;
+  } catch {
+    return null;
+  }
+}
+
+function schemaError(message, code = 'CAMPAIGN_SCHEMA_MISMATCH') {
+  const error = new Error(message);
+  error.code = code;
+  return error;
+}
+
+function makeRows(logicalRows, fieldMap, availableColumns, rejectedColumns = new Set()) {
+  const skippedOptional = new Set();
+  const rows = logicalRows.map(logicalRow => {
+    const output = {};
+    for (const [field, value] of Object.entries(logicalRow)) {
+      if (value === undefined) continue;
+      const options = fieldMap[field];
+      let selected = options.columns.find(column => !rejectedColumns.has(column) && (!availableColumns || availableColumns.has(column)));
+      if (!selected && options.columns.some(column => rejectedColumns.has(column))) {
+        selected = options.columns.find(column => !rejectedColumns.has(column));
+      }
+      if (!selected) {
+        if (options.required) throw schemaError(`Kampaniya cədvəlində vacib “${field}” sütunu tapılmadı. Supabase migration-ını tətbiq edin.`);
+        skippedOptional.add(field);
+        continue;
+      }
+      output[selected] = value;
+    }
+    return output;
+  });
+  return { rows, skippedOptional };
+}
+
+function readMissingColumn(error) {
+  const message = String(error?.message || '');
+  const match = /Could not find the '([^']+)' column of '([^']+)'/i.exec(message);
+  return match ? { column: match[1], table: match[2] } : null;
+}
+
+async function insertCompatible(url, key, table, logicalRows, fieldMap, requiredFields) {
+  const availableColumns = await getTableColumns(url, key, table);
+  const rejectedColumns = new Set();
+  let skippedOptional = new Set();
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const mapped = makeRows(logicalRows, fieldMap, availableColumns, rejectedColumns);
+    skippedOptional = new Set([...skippedOptional, ...mapped.skippedOptional]);
+    try {
+      await sbFetch(url, key, table, { method: 'POST', body: JSON.stringify(mapped.rows) });
+      return { skippedOptional: [...skippedOptional] };
+    } catch (error) {
+      const missing = error.code === 'PGRST204' ? readMissingColumn(error) : null;
+      if (!missing || missing.table.toLowerCase() !== table.toLowerCase()) throw error;
+      const logicalField = Object.entries(fieldMap).find(([, options]) => options.columns.includes(missing.column))?.[0];
+      if (!logicalField) throw error;
+      if (requiredFields.has(logicalField)) {
+        throw schemaError(`Supabase “${table}.${missing.column}” sütununu tanımır. Əlaqəli campaign migration-ını tətbiq edin.`, 'PGRST204');
+      }
+      rejectedColumns.add(missing.column);
+      skippedOptional.add(logicalField);
+    }
+  }
+  throw schemaError(`“${table}” cədvəlinin sütun sxemi uyğunlaşdırıla bilmədi. Supabase campaign migration-ını tətbiq edin.`);
+}
+
+const boostFieldMap = {
+  campaign_id: { columns: ['campaign_id'], required: false },
+  restaurant_id: { columns: ['restaurant_id'], required: true },
+  customer_id: { columns: ['customer_id'], required: true },
+  multiplier: { columns: ['multiplier', 'boost_multiplier'], required: true },
+  starts_at: { columns: ['starts_at', 'starts_on'], required: false },
+  expires_at: { columns: ['expires_at', 'ends_at', 'valid_until'], required: true }
+};
+
+const logFieldMap = {
+  restaurant_id: { columns: ['restaurant_id'], required: true },
+  campaign_id: { columns: ['campaign_id'], required: false },
+  customer_id: { columns: ['customer_id'], required: true },
+  channel: { columns: ['channel'], required: false },
+  message: { columns: ['message', 'message_text', 'message_body', 'body', 'text'], required: true },
+  status: { columns: ['status'], required: false },
+  expires_at: { columns: ['expires_at', 'ends_at', 'valid_until'], required: true },
+  offer_type: { columns: ['offer_type'], required: false },
+  offer_name: { columns: ['offer_name'], required: false }
+};
 
 exports.handler = async event => {
-  if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'Method Not Allowed' };
+  if (event.httpMethod !== 'POST') return jsonResponse(405, { error: 'Yalnız POST sorğularına icazə verilir.' });
   try {
     const body = parseJsonObject(event.body);
-    const slug = typeof body?.slug === 'string' ? body.slug.trim().toLowerCase() : '';
-    const code = typeof body?.accessCode === 'string' ? body.accessCode.trim() : '';
-    const hours = Number(body?.hours);
-    const customerIds = Array.isArray(body?.customer_ids) ? [...new Set(body.customer_ids)].filter(id => /^[0-9a-f-]{36}$/i.test(id)).slice(0, 500) : [];
-    const message = typeof body?.message === 'string' ? body.message.trim() : '';
+    if (!body) return jsonResponse(400, { error: 'Sorğu məlumatı etibarsızdır.' });
+    const slug = typeof body.slug === 'string' ? body.slug.trim().toLowerCase() : '';
+    const code = typeof body.accessCode === 'string' ? body.accessCode.trim() : '';
+    const hours = Number(body.hours);
+    const offerType = typeof body.offer_type === 'string' ? body.offer_type : 'double';
+    const offerName = offerType === 'custom'
+      ? (typeof body.offer_name === 'string' ? body.offer_name.trim() : '')
+      : OFFER_NAMES[offerType];
+    const customerIds = Array.isArray(body.customer_ids)
+      ? [...new Set(body.customer_ids)].filter(id => typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id)).slice(0, 500)
+      : [];
+    const message = typeof body.message === 'string' ? body.message.trim() : '';
     if (!isValidRestaurantSlug(slug) || !code || !isBoundedString(code, 256) || !Number.isInteger(hours) || hours < 1 || hours > 720 || !customerIds.length || !message || message.length > 2000) {
-      return { statusCode: 400, body: JSON.stringify({ error: 'Admin kodu, müştəri, mesaj və 1–720 saat müddət tələb olunur.' }) };
+      return jsonResponse(400, { error: 'Admin kodu, seçilmiş müştərilər, mesaj və 1–720 saat müddət tələb olunur.' });
     }
+    if (!offerName || offerName.length > 120) return jsonResponse(400, { error: 'Təklif növünü seçin və özəl təklifə 120 simvoldan qısa ad yazın.' });
+
     const { url, key } = getSupabaseConfig();
     const restaurants = await sbFetch(url, key, `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,admin_code`);
     const restaurant = restaurants?.[0];
-    if (!restaurant || !constantTimeEqual(String(restaurant.admin_code || '').trim(), code)) return { statusCode: 401, body: JSON.stringify({ error: 'Admin kodu yanlışdır.' }) };
-    const ownedCustomers = await sbFetch(url, key, `customers?restaurant_id=eq.${encodeURIComponent(restaurant.id)}&id=in.(${customerIds.join(',')})&select=id,phone`);
-    const eligibleIds = new Set((ownedCustomers || []).map(customer => customer.id));
-    const validIds = customerIds.filter(id => eligibleIds.has(id));
-    if (!validIds.length) return { statusCode: 400, body: JSON.stringify({ error: 'Seçilmiş müştərilər tapılmadı.' }) };
-    const expiresAt = new Date(Date.now() + hours * 3600000).toISOString();
+    if (!restaurant || !constantTimeEqual(String(restaurant.admin_code || '').trim(), code)) return jsonResponse(401, { error: 'Admin kodu yanlışdır.' });
+
+    const ownedCustomers = await sbFetch(url, key, `customers?restaurant_id=eq.${encodeURIComponent(restaurant.id)}&id=in.(${customerIds.join(',')})&select=id`);
+    const ownedIds = new Set((ownedCustomers || []).map(customer => customer.id));
+    const validIds = customerIds.filter(id => ownedIds.has(id));
+    if (!validIds.length) return jsonResponse(400, { error: 'Seçilmiş müştərilər tapılmadı.' });
+
+    await sbFetch(url, key, 'campaign_logs?select=id&limit=0');
+    if (offerType === 'double') await sbFetch(url, key, 'bonus_boosts?select=id&limit=0');
     const campaignId = randomUUID();
-    await sbFetch(url, key, 'bonus_boosts', { method: 'POST', body: JSON.stringify(validIds.map(customer_id => ({ campaign_id: campaignId, restaurant_id: restaurant.id, customer_id, multiplier: 2, starts_at: new Date().toISOString(), expires_at: expiresAt }))) });
-    await sbFetch(url, key, 'campaign_logs', { method: 'POST', body: JSON.stringify(validIds.map(customer_id => ({ restaurant_id: restaurant.id, campaign_id: campaignId, customer_id, channel: 'manual', message, status: 'prepared', expires_at: expiresAt }))) });
-    return { statusCode: 201, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify({ expires_at: expiresAt, count: validIds.length }) };
+    const startsAt = new Date().toISOString();
+    const expiresAt = new Date(Date.now() + hours * 3600000).toISOString();
+    const warnings = [];
+    if (offerType === 'double') {
+      const boosts = await insertCompatible(url, key, 'bonus_boosts', validIds.map(customer_id => ({
+        campaign_id: campaignId, restaurant_id: restaurant.id, customer_id, multiplier: 2, starts_at: startsAt, expires_at: expiresAt
+      })), boostFieldMap, new Set(['restaurant_id', 'customer_id', 'multiplier', 'expires_at']));
+      if (boosts.skippedOptional.length) warnings.push('Kampaniya aktivdir; Supabase sxemində olmayan əlavə kampaniya sahələri ötürüldü.');
+    }
+    const logs = await insertCompatible(url, key, 'campaign_logs', validIds.map(customer_id => ({
+      restaurant_id: restaurant.id, campaign_id: campaignId, customer_id, channel: 'manual', message,
+      status: 'prepared', expires_at: expiresAt, offer_type: offerType, offer_name: offerName
+    })), logFieldMap, new Set(['restaurant_id', 'customer_id', 'message']));
+    if (logs.skippedOptional.length) warnings.push('Mesaj və kampaniya qeydə alındı; sxemdə olmayan əlavə metadata saxlanmadı. Migration-ı tətbiq edin.');
+
+    return jsonResponse(201, { expires_at: expiresAt, count: validIds.length, campaign_id: campaignId, offer_type: offerType, offer_name: offerName, bonus_boost_active: offerType === 'double', warning: warnings.join(' ') || null });
   } catch (error) {
-    console.error('create-campaign error:', error);
-    const migrationIssue = ['42703', '42P01', 'PGRST204'].includes(error.code);
-    return { statusCode: migrationIssue ? 503 : 500, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: migrationIssue ? 'Kampaniya cədvəl və sütunları tapılmadı. Supabase-də 20261128200000_customer_phones_campaigns.sql migration-ını tətbiq edin.' : getSupabaseErrorMessage(error), code: error.code || 'SERVER_ERROR' }) };
+    console.error('create-campaign error:', { code: error.code || null, message: error.message || null });
+    const migrationIssue = ['42703', '42P01', 'PGRST204', 'PGRST205', 'CAMPAIGN_SCHEMA_MISMATCH'].includes(error.code);
+    const message = migrationIssue
+      ? `Kampaniya cədvəli və ya tələb olunan sütun Supabase sxemində tapılmadı (${error.message || error.code}). 20261128200000_customer_phones_campaigns.sql və kampaniya təklifləri migration-ını tətbiq edib PostgREST sxem keşini yeniləyin.`
+      : getSupabaseErrorMessage(error);
+    return jsonResponse(migrationIssue ? 503 : 500, { error: message, code: error.code || 'SERVER_ERROR' });
   }
 };
+
 exports.handler = secureHandler('create-campaign', { limit: 10, preserveServerErrorResponse: true }, exports.handler);
