@@ -76,17 +76,17 @@
     .theme-switch {
       display: inline-flex;
       flex: 0 0 auto;
-      padding: 3px;
+      padding: 4px;
       gap: 3px;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--surface);
-      box-shadow: none;
+      border-radius: 15px;
+      background: var(--soft);
+      box-shadow: 0 4px 14px rgba(112,73,20,.06);
     }
     .theme-btn {
       padding: 7px 12px;
       border: 0;
-      border-radius: 9px;
+      border-radius: 11px;
       background: transparent;
       color: var(--muted);
       font-size: 12px;
@@ -94,29 +94,29 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .theme-btn.active { background: var(--toggle-active); color: var(--toggle-active-text); }
+    .theme-btn.active { background: var(--toggle-active); color: var(--toggle-active-text); box-shadow: 0 3px 9px rgba(32,26,16,.14); }
     .brand { display: flex; align-items: center; gap: 11px; }
     .brand::before { content: "D"; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--accent); color: var(--accent-text); font-size: 18px; font-weight: 850; }
     .brand strong { display: block; font-size: 19px; letter-spacing: -.45px; }
     .brand span { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; font-weight: 750; letter-spacing: 1.45px; }
-    .card { padding: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 24px; box-shadow: var(--shadow); }
+    .card { padding: 24px; background: linear-gradient(155deg, var(--surface), color-mix(in srgb, var(--surface) 96%, var(--accent))); border: 1px solid color-mix(in srgb, var(--border) 84%, var(--accent)); border-radius: 24px; box-shadow: var(--shadow); transition: border-color .2s ease, box-shadow .2s ease; }
     .title { margin: 0 0 7px; font-size: 19px; font-weight: 800; letter-spacing: -.25px; }
     .sub { margin: 0 0 18px; color: var(--muted); font-size: 13px; line-height: 1.5; }
     .field { margin-bottom: 14px; }
     label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 12px; font-weight: 700; }
-    .input { width: 100%; padding: 12px 13px; border: 1px solid var(--border); border-radius: 12px; outline: none; background: var(--soft); color: var(--text); transition: border-color .16s ease, box-shadow .16s ease, background .16s ease; }
+    .input { width: 100%; min-height: 44px; padding: 12px 13px; border: 1px solid color-mix(in srgb, var(--border) 86%, var(--muted)); border-radius: 14px; outline: none; background: color-mix(in srgb, var(--surface) 52%, var(--soft)); color: var(--text); transition: border-color .18s ease, box-shadow .18s ease, background .18s ease; }
     .input:hover { border-color: color-mix(in srgb, var(--accent) 42%, var(--border)); }
-    .input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 17%, transparent); }
+    .input:focus { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 17%, transparent), 0 4px 12px rgba(112,73,20,.06); }
     textarea.input { min-height: 130px; resize: vertical; font-family: ui-monospace, Consolas, monospace; }
-    .btn { padding: 11px 15px; border: 1px solid var(--border); border-radius: 13px; background: var(--surface); color: var(--text); font-weight: 700; cursor: pointer; transition: transform .15s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease; }
+    .btn { padding: 11px 15px; border: 1px solid color-mix(in srgb, var(--border) 86%, var(--muted)); border-radius: 14px; background: var(--surface); color: var(--text); font-weight: 700; cursor: pointer; transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease; }
     .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: color-mix(in srgb, var(--accent) 48%, var(--border)); box-shadow: 0 5px 13px rgba(112,73,20,.09); }
     .btn-primary { width: 100%; border-color: var(--accent); background: var(--accent); color: var(--accent-text); box-shadow: 0 6px 15px color-mix(in srgb, var(--accent) 24%, transparent); }
     .btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, var(--text)); }
-    .btn:disabled { opacity: .6; cursor: not-allowed; }
-    .tabs { justify-content: flex-start; padding: 4px; border: 1px solid var(--border); border-radius: 13px; background: var(--surface); }
-    .tab { flex: 1; padding: 10px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-weight: 750; cursor: pointer; }
+    .btn:disabled { opacity: .78; cursor: not-allowed; }
+    .tabs { justify-content: flex-start; padding: 5px; border: 1px solid var(--border); border-radius: 16px; background: var(--soft); }
+    .tab { flex: 1; min-height: 42px; padding: 10px 12px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font-weight: 750; cursor: pointer; transition: background .18s ease, color .18s ease, box-shadow .18s ease, transform .18s ease; }
     .tab:hover:not(.active) { background: var(--soft); color: var(--text); }
-    .tab.active { background: var(--toggle-active); color: var(--toggle-active-text); }
+    .tab.active { background: var(--toggle-active); color: var(--toggle-active-text); box-shadow: 0 4px 12px rgba(32,26,16,.14); }
     .hidden { display: none !important; }
     .loading-overlay {
       position: fixed;
@@ -411,6 +411,7 @@
     .btn-danger-secondary { opacity: 1; }
     .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 7px 16px rgba(70, 52, 22, .11); }
     .theme-btn { min-height: 36px; }
+    .theme-btn:hover:not(.active) { background: color-mix(in srgb, var(--surface) 72%, var(--accent)); color: var(--text); }
     button:disabled { opacity: .78; }
     label { color: var(--text); }
     .sub, .customer p, .stamp-lock-hint, .danger-zone summary { color: var(--muted); }
@@ -422,6 +423,8 @@
     th { color: var(--text); font-size: 12px; }
     #adminPanel th { font-size: 12px; }
     button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    button:not(.theme-btn):active:not(:disabled), .tab:active:not(:disabled) { transform: scale(.985); }
+    .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) {
       button, a, .input, tbody tr { transition-duration: .01ms !important; }
     }
