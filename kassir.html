@@ -428,6 +428,122 @@
     @media (prefers-reduced-motion: reduce) {
       button, a, .input, tbody tr { transition-duration: .01ms !important; }
     }
+
+    /* High-impact page refresh for staff and admin workspaces */
+    body {
+      background:
+        radial-gradient(ellipse 72% 36% at 50% -8%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 72%),
+        radial-gradient(ellipse 40% 34% at 100% 82%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 78%),
+        var(--page);
+    }
+
+    .app { gap: 22px; padding-top: 10px; }
+
+    .topbar {
+      min-height: 78px;
+      padding: 12px 18px;
+      border-color: color-mix(in srgb, var(--border) 78%, var(--accent));
+      border-radius: 25px;
+      background: color-mix(in srgb, var(--surface) 91%, transparent);
+      box-shadow: 0 14px 34px rgba(72, 49, 16, .09), inset 0 1px 0 rgba(255,255,255,.52);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand { gap: 13px; }
+    .brand::before {
+      width: 46px;
+      height: 46px;
+      border: 1px solid color-mix(in srgb, var(--accent) 72%, #ea580c);
+      border-radius: 15px;
+      background: linear-gradient(145deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #ea580c));
+      box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 25%, transparent), inset 0 1px 0 rgba(255,255,255,.35);
+      font-size: 21px;
+    }
+
+    .brand strong { font-size: 22px; letter-spacing: -.7px; }
+    .brand span { font-size: 10px; letter-spacing: 1.7px; }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(25px, 4vw, 36px);
+      border: 1px solid color-mix(in srgb, var(--border) 78%, var(--accent));
+      border-top: 4px solid var(--accent);
+      border-radius: 28px;
+      background: linear-gradient(145deg, var(--surface), color-mix(in srgb, var(--surface) 94%, var(--accent)));
+      box-shadow: 0 24px 56px rgba(72,49,16,.12), inset 0 1px 0 rgba(255,255,255,.48);
+    }
+
+    #pinScreen { width: min(100%, 680px); margin: 12px auto 0; padding: clamp(28px, 5vw, 46px); }
+    #pinScreen > .title:first-child { margin-bottom: 10px; font-size: clamp(26px, 4vw, 32px); letter-spacing: -1px; }
+    #pinScreen > .title:not(:first-child) { margin-top: 22px; font-size: 20px; }
+    #pinScreen .sub, #adminPanel .sub, #cashierPanel > .sub { max-width: 620px; font-size: 14px; line-height: 1.65; }
+
+    .field { margin-bottom: 18px; }
+    label { margin-bottom: 8px; color: var(--text); font-size: 13px; }
+    .input { min-height: 52px; padding: 14px 15px; border-radius: 15px; }
+
+    .btn { min-height: 46px; padding: 12px 17px; border-radius: 15px; font-weight: 750; }
+    .btn-primary {
+      min-height: 54px;
+      border: 0;
+      border-radius: 16px;
+      background: linear-gradient(110deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #ea580c));
+      box-shadow: 0 12px 26px color-mix(in srgb, var(--accent) 32%, transparent), inset 0 1px 0 rgba(255,255,255,.38);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 32px color-mix(in srgb, var(--accent) 40%, transparent), inset 0 1px 0 rgba(255,255,255,.38);
+    }
+
+    .tabs { padding: 6px; border-radius: 18px; }
+    #adminPanel .tabs { margin: 20px 0; }
+    .tab { min-height: 46px; border-radius: 13px; }
+    .tab.active { background: var(--toggle-active); }
+
+    .customer {
+      padding: 22px;
+      border-color: color-mix(in srgb, var(--border) 75%, var(--accent));
+      border-radius: 22px;
+      background: linear-gradient(145deg, var(--surface), color-mix(in srgb, var(--surface) 91%, var(--accent)));
+      box-shadow: 0 12px 26px rgba(72,49,16,.08);
+    }
+
+    .customer .stamp-count {
+      display: inline-flex;
+      align-items: center;
+      min-height: 52px;
+      margin: 12px 10px 14px 0;
+      padding: 10px 16px;
+      border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border));
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--surface) 76%, var(--accent));
+      color: var(--text);
+      font-size: 21px;
+    }
+
+    .customer .customer-bonus-balance { color: var(--bonus-gold); }
+    .customer-filters { padding: 20px 20px 6px; border-radius: 19px; background: color-mix(in srgb, var(--surface) 94%, var(--accent)); box-shadow: 0 10px 26px rgba(72,49,16,.07); }
+    #adminPanel .table-wrap { border-radius: 16px; box-shadow: 0 8px 20px rgba(72,49,16,.05); }
+    #adminPanel th { padding-top: 13px; padding-bottom: 13px; }
+    tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface) 97%, var(--accent)); }
+    tbody tr:hover { background: var(--accent-soft); }
+
+    body:not(.light-mode) .topbar { background: color-mix(in srgb, var(--surface) 91%, transparent); box-shadow: 0 16px 38px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.04); }
+    body:not(.light-mode) .card { background: linear-gradient(145deg, color-mix(in srgb, var(--surface) 96%, var(--accent)), var(--surface) 78%); box-shadow: 0 24px 58px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.035); }
+    body:not(.light-mode) .customer { background: linear-gradient(145deg, color-mix(in srgb, var(--surface) 90%, var(--accent)), var(--surface)); }
+
+    @media (max-width: 520px) {
+      body { padding: 14px 12px 32px; }
+      .app { gap: 16px; padding-top: 4px; }
+      .topbar { min-height: 68px; padding: 9px 12px; border-radius: 21px; }
+      .brand::before { width: 40px; height: 40px; border-radius: 13px; }
+      .card { padding: 23px 19px; border-radius: 24px; }
+      #pinScreen { padding: 26px 21px; }
+      .customer { padding: 17px; }
+      .customer-filters { padding: 14px 12px 2px; }
+    }
   </style>
 <style>#nl-badge,.nl-badge,#nl-card,.nl-card{display:none!important}</style>
 </head>
