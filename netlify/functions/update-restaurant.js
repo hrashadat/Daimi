@@ -52,7 +52,6 @@ exports.handler = async (event) => {
     const campaignHours = Number(body.campaign_default_hours ?? 1);
     const campaignMessage = typeof body.campaign_default_message === 'string' ? body.campaign_default_message.trim() : '';
     const stampCardTheme = typeof body.stamp_card_theme === 'string' ? body.stamp_card_theme.trim() : 'amber';
-    const qrSectionColor = typeof body.qr_section_color === 'string' ? body.qr_section_color.trim().toLowerCase() : '#fffdfa';
 
     if (!Number.isInteger(stampGoal) || stampGoal < 1 || stampGoal > 20) {
       return fieldError('stampGoalInput', 'Möhür sayı 1-20 arası tam ədəd olmalıdır.');
@@ -61,11 +60,8 @@ exports.handler = async (event) => {
     if (bonusMode !== 'fixed' && bonusMode !== 'percent') {
       return fieldError('bonusModeInput', 'Bonus rejimi düzgün seçilməyib.');
     }
-    if (!['amber', 'midnight', 'citrus', 'terracotta', 'forest'].includes(stampCardTheme)) {
+    if (!['amber', 'midnight', 'citrus', 'terracotta', 'forest', 'ocean', 'rose', 'plum'].includes(stampCardTheme)) {
       return fieldError('stampThemeField', 'Kart dizaynını siyahıdan seçin.');
-    }
-    if (!/^#[0-9a-f]{6}$/.test(qrSectionColor)) {
-      return fieldError('qrSectionColorInput', 'QR bölməsi üçün etibarlı rəng seçin.');
     }
     if (!Number.isInteger(campaignHours) || campaignHours < 1 || campaignHours > 720 || campaignMessage.length > 2000) {
       return fieldError('campaignDefaultHoursInput', 'Kampaniya müddəti 1–720 saat olmalı, mətn 2000 simvoldan çox olmamalıdır.');
@@ -141,8 +137,7 @@ exports.handler = async (event) => {
       instagram: String(body.instagram ?? '').trim(),
       campaign_default_hours: campaignHours,
       campaign_default_message: campaignMessage,
-      stamp_card_theme: stampCardTheme,
-      qr_section_color: qrSectionColor
+      stamp_card_theme: stampCardTheme
     };
     if (body.menu_json !== undefined) patchPayload.menu_json = body.menu_json;
     if (cashierPin) patchPayload.pin_code = cashierPin;
@@ -165,7 +160,7 @@ exports.handler = async (event) => {
         const missingColumn = missingMatch?.[1] || '';
         const columnsToOmit = missingColumn === 'campaign_default_hours' || missingColumn === 'campaign_default_message'
           ? ['campaign_default_hours', 'campaign_default_message']
-          : ['stamp_card_theme', 'qr_section_color'].includes(missingColumn) ? [missingColumn] : [];
+          : missingColumn === 'stamp_card_theme' ? [missingColumn] : [];
         if (!columnsToOmit.length || columnsToOmit.every(column => !(column in updatePayload))) throw error;
         columnsToOmit.forEach(column => { delete updatePayload[column]; omittedSettings.add(column); });
       }
@@ -182,8 +177,8 @@ exports.handler = async (event) => {
     if (omittedSettings.has('campaign_default_hours') || omittedSettings.has('campaign_default_message')) {
       warnings.push('Kampaniya standartları 20261128200000_customer_phones_campaigns.sql migration-ı tətbiq edilənədək saxlanmadı.');
     }
-    if (omittedSettings.has('stamp_card_theme') || omittedSettings.has('qr_section_color')) {
-      warnings.push('Kart dizaynı və QR rəngi 20261201110000_card_design_and_qr_color.sql migration-ı tətbiq edilənədək saxlanmadı.');
+    if (omittedSettings.has('stamp_card_theme')) {
+      warnings.push('Kart dizaynı 20261201110000_card_design_and_qr_color.sql migration-ı tətbiq edilənədək saxlanmadı.');
     }
     return {
       statusCode: 200,

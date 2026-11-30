@@ -1086,14 +1086,25 @@
     .loyalty-card-top[data-card-theme="citrus"] { --loyalty-panel: radial-gradient(circle at 96% 0%,rgba(182,207,101,.28),transparent 36%),linear-gradient(145deg,#f7f5da,#eaf0cf 60%,#fbf6dc); --loyalty-ink: #263e31; --loyalty-border: rgba(113,145,73,.36); --stamp-empty: #f9f8e9; --stamp-empty-border: #b2c47e; --stamp-empty-ink: #506537; --stamp-filled: #e89324; --stamp-filled-ink: #fffaf0; }
     .loyalty-card-top[data-card-theme="terracotta"] { --loyalty-panel: radial-gradient(circle at 95% 0%,rgba(219,113,78,.22),transparent 36%),linear-gradient(145deg,#fff4e9,#f2d9c9 60%,#fff6e9); --loyalty-ink: #492a25; --loyalty-border: rgba(174,93,67,.34); --stamp-empty: #fff9f1; --stamp-empty-border: #d69b7e; --stamp-empty-ink: #844430; --stamp-filled: #c75d3e; --stamp-filled-ink: #fff8ee; }
     .loyalty-card-top[data-card-theme="forest"] { --loyalty-panel: radial-gradient(circle at 94% 0%,rgba(130,164,119,.3),transparent 36%),linear-gradient(145deg,#f0f3e8,#dbe6d4 58%,#f5f2df); --loyalty-ink: #263c30; --loyalty-border: rgba(92,128,91,.4); --stamp-empty: #f7f8ed; --stamp-empty-border: #9caf8c; --stamp-empty-ink: #456046; --stamp-filled: #678b62; --stamp-filled-ink: #fffdf2; }
+    .loyalty-card-top[data-card-theme="ocean"] { --loyalty-panel: radial-gradient(ellipse at 100% 0%,rgba(107,194,215,.34),transparent 42%),linear-gradient(150deg,#e7f5f4,#c8e5e5 56%,#f4f6eb); --loyalty-ink:#183e48; --loyalty-border:rgba(38,117,132,.4); --stamp-empty:#f5fbf8; --stamp-empty-border:#84b9b8; --stamp-empty-ink:#28616b; --stamp-filled:#197b87; --stamp-filled-ink:#f2fbf5; }
+    .loyalty-card-top[data-card-theme="rose"] { --loyalty-panel:radial-gradient(ellipse at 100% 0%,rgba(236,145,152,.3),transparent 42%),linear-gradient(150deg,#fff0ec,#f2d7d0 58%,#fff5e9); --loyalty-ink:#542b35; --loyalty-border:rgba(168,91,105,.4); --stamp-empty:#fff8f3; --stamp-empty-border:#d99da0; --stamp-empty-ink:#8a4858; --stamp-filled:#bd596b; --stamp-filled-ink:#fff8f1; }
+    .loyalty-card-top[data-card-theme="plum"] { --loyalty-panel:radial-gradient(ellipse at 100% 0%,rgba(177,142,218,.33),transparent 43%),linear-gradient(150deg,#f6effc,#e2d5f0 58%,#fff6e9); --loyalty-ink:#392a4e; --loyalty-border:rgba(117,81,152,.42); --stamp-empty:#fbf7ff; --stamp-empty-border:#b69bcf; --stamp-empty-ink:#60447c; --stamp-filled:#7452a0; --stamp-filled-ink:#fff8ed; }
     .loyalty-card-top[data-card-theme="midnight"] .rest-name, .loyalty-card-top[data-card-theme="midnight"] .progress-text { color: var(--loyalty-ink); }
     .loyalty-card-top[data-card-theme="midnight"] .reward-banner { background: #fbbf24; color: #241708; border-color: #fbbf24; }
     .loyalty-card-top[data-card-theme="citrus"] .reward-banner { background: #284737; color: #f1e8b6; border-color: #284737; }
     .loyalty-card-top[data-card-theme="terracotta"] .reward-banner { background: #9e4834; color: #fff3e9; border-color: #9e4834; }
     .loyalty-card-top[data-card-theme="forest"] .reward-banner { background: #314d3c; color: #f4e8b3; border-color: #314d3c; }
-    .member-qr-card[data-custom-qr-color="true"] { background: var(--qr-section-color) !important; color: var(--qr-section-ink, var(--text-main)); border-color: color-mix(in srgb, var(--qr-section-color) 78%, var(--accent)); }
-    .member-qr-card[data-custom-qr-color="true"] .about-title, .member-qr-card[data-custom-qr-color="true"] #customerName, .member-qr-card[data-custom-qr-color="true"] .qr-name-label, .member-qr-card[data-custom-qr-color="true"] .customer-id { color: var(--qr-section-ink, var(--text-main)); }
-    .member-qr-card[data-custom-qr-color="true"] .qr-frame { border-color: color-mix(in srgb, var(--qr-section-ink, var(--accent)) 35%, transparent); }
+    .loyalty-card-top[data-card-theme="ocean"] .reward-banner { background:#146d78;color:#f5ffff;border-color:#146d78; }
+    .loyalty-card-top[data-card-theme="rose"] .reward-banner { background:#a34b61;color:#fff5ed;border-color:#a34b61; }
+    .loyalty-card-top[data-card-theme="plum"] .reward-banner { background:#62417f;color:#fff6eb;border-color:#62417f; }
+    .member-qr-card[data-card-theme="amber"] { background:linear-gradient(145deg,#fffaf0,#f4ead5); }
+    .member-qr-card[data-card-theme="midnight"] { background:linear-gradient(145deg,#282437,#1c1a28); border-color:rgba(214,186,255,.28); }
+    .member-qr-card[data-card-theme="citrus"] { background:linear-gradient(145deg,#f5f5df,#e6edda); }
+    .member-qr-card[data-card-theme="terracotta"] { background:linear-gradient(145deg,#fff3e8,#f1ded2); }
+    .member-qr-card[data-card-theme="forest"] { background:linear-gradient(145deg,#f0f3e8,#dfe9d9); }
+    .member-qr-card[data-card-theme="ocean"] { background:linear-gradient(145deg,#e9f5f4,#d5e9e7); }
+    .member-qr-card[data-card-theme="rose"] { background:linear-gradient(145deg,#fff2ed,#f5dfd8); }
+    .member-qr-card[data-card-theme="plum"] { background:linear-gradient(145deg,#f5effa,#e8dff0); }
 
     @media (prefers-reduced-motion: reduce) {
       #authCard *, #authCard *::before, #authCard *::after { transition-duration: .01ms !important; }
@@ -1264,6 +1275,53 @@
       #customerCard { padding: 12px; border-radius: 26px; }
       #customerCard .loyalty-card-top { padding: 20px 14px 18px; border-radius: 23px; }
     }
+  </style>
+  <style id="daimi-premium-customer-design">
+    :root { --accent: #f59e0b; --accent-text: #21170b; --surface: #fffdf8; --surface-soft: #f6f0e4; --border: #e8decb; --shadow: 0 22px 56px rgba(69,48,18,.12); }
+    body:not(.light-mode) { --accent: #fbbf24; --accent-text: #21170b; --surface: #191b20; --surface-soft: #22252b; --border: #353840; --shadow: 0 24px 60px rgba(0,0,0,.34); }
+    body { font-family: Inter, "SF Pro Display", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.01em; }
+    .app { max-width: 520px; gap: 22px; padding-top: 10px; }
+    .top-bar { padding: 12px 15px; border: 1px solid color-mix(in srgb,var(--border) 76%,var(--accent)); border-radius: 22px; background: color-mix(in srgb,var(--surface) 94%,transparent); box-shadow: 0 12px 34px rgba(51,38,17,.075),inset 0 1px 0 rgba(255,255,255,.62); backdrop-filter: blur(18px); }
+    body:not(.light-mode) .top-bar { box-shadow: 0 16px 38px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.04); }
+    .brand-pill > img { width: 46px; height: 46px; border-radius: 15px; box-shadow: 0 9px 20px rgba(80,52,14,.16); }
+    .cashier-link { min-height: 42px; padding-inline: 15px; border-radius: 13px; font-size: 12px; font-weight: 800; }
+    .card, .about-card { border: 1px solid color-mix(in srgb,var(--border) 84%,var(--accent)); border-radius: 25px; background: linear-gradient(155deg,color-mix(in srgb,var(--surface) 98%,var(--accent)),var(--surface) 68%); box-shadow: var(--shadow),inset 0 1px 0 rgba(255,255,255,.48); }
+    #authCard { padding: clamp(23px,6vw,34px); }
+    #authCard .about-title { font-size: clamp(25px,6vw,32px); font-weight: 850; letter-spacing: -.055em; line-height: 1.1; }
+    #authCard .about-desc { margin-top: 8px; font-size: 14px; line-height: 1.65; }
+    .input { min-height: 52px; border: 1px solid var(--border); border-radius: 15px; background: color-mix(in srgb,var(--surface) 87%,var(--surface-soft)); transition: border-color .18s ease,box-shadow .18s ease,background .18s ease; }
+    .input:hover { border-color: color-mix(in srgb,var(--accent) 52%,var(--border)); }
+    .input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent); }
+    button, .cashier-link { transition: transform .18s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease; }
+    button:not(:disabled):active { transform: scale(.985); }
+    .btn-primary { min-height: 54px; border-radius: 15px; background: linear-gradient(115deg,#fbbf24,#f59e0b 58%,#ea580c); box-shadow: 0 12px 25px rgba(226,128,8,.22),inset 0 1px 0 rgba(255,255,255,.35); }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 16px 30px rgba(226,128,8,.3),inset 0 1px 0 rgba(255,255,255,.4); }
+    .theme-switch { padding: 5px; border-radius: 16px; background: color-mix(in srgb,var(--surface-soft) 90%,transparent); }
+    .theme-btn { border-radius: 12px; }
+    .theme-btn.active { box-shadow: 0 5px 13px rgba(37,29,16,.14),inset 0 0 0 1px color-mix(in srgb,var(--accent) 27%,transparent); }
+    .loyalty-card-top { position: relative; isolation: isolate; overflow: hidden; border: 1px solid var(--loyalty-border); border-radius: 25px; box-shadow: var(--loyalty-shadow),inset 0 1px 0 rgba(255,255,255,.5); }
+    .loyalty-card-top::after { content:""; position:absolute; z-index:-1; width:200px;height:200px;right:-92px;top:-112px;border:1px solid color-mix(in srgb,var(--loyalty-ink) 19%,transparent);border-radius:50%;box-shadow:0 0 0 13px color-mix(in srgb,var(--loyalty-ink) 6%,transparent),0 0 0 29px color-mix(in srgb,var(--loyalty-ink) 4%,transparent);pointer-events:none; }
+    .loyalty-card-top[data-card-theme="midnight"]::after { border-radius:28% 72% 46% 54%; transform:rotate(34deg); }
+    .loyalty-card-top[data-card-theme="citrus"]::after { width:150px;height:150px;border-style:dashed; }
+    .loyalty-card-top[data-card-theme="terracotta"]::after { border-radius:35% 65% 55% 45%;transform:rotate(20deg); }
+    .loyalty-card-top[data-card-theme="forest"]::after { border-radius:8% 92% 18% 82%;transform:rotate(28deg); }
+    .loyalty-card-top[data-card-theme="ocean"]::after { width:240px;height:90px;right:-60px;top:-22px;border-radius:50%;transform:rotate(-18deg);box-shadow:0 13px 0 -12px color-mix(in srgb,var(--loyalty-ink) 18%,transparent),0 28px 0 -26px color-mix(in srgb,var(--loyalty-ink) 15%,transparent); }
+    .loyalty-card-top[data-card-theme="rose"]::after { border-radius:50% 50% 12% 50%;transform:rotate(36deg); }
+    .loyalty-card-top[data-card-theme="plum"]::after { width:148px;height:148px;border-style:dotted; }
+    .stamp-slot { box-sizing:border-box; aspect-ratio:1/1; display:grid; place-items:center; line-height:1; }
+    .member-qr-card { border-radius:22px; box-shadow:0 12px 30px rgba(47,39,25,.075); }
+    .member-qr-card .qr-frame { padding:15px; border:1px solid color-mix(in srgb,var(--border) 85%,var(--accent)); border-radius:21px; background:#fff; box-shadow:0 8px 24px rgba(26,26,24,.08); }
+    .stats-row { gap:12px; }
+    .stat-box { padding:15px 14px; border-radius:17px; background:color-mix(in srgb,var(--surface) 82%,var(--surface-soft)); }
+    .stat-box small { font-size:10px; letter-spacing:.045em; text-transform:uppercase; }
+    .stat-box strong { letter-spacing:-.035em; }
+    .venue-about-card { overflow:hidden; }
+    .venue-about-toggle { min-height:68px; padding-inline:17px; }
+    .venue-details { padding:0 17px 17px; }
+    body:not(.light-mode) .card, body:not(.light-mode) .about-card { background:linear-gradient(155deg,color-mix(in srgb,var(--surface) 97%,var(--accent)),var(--surface) 72%); border-color:color-mix(in srgb,var(--border) 88%,var(--accent)); box-shadow:0 24px 60px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.035); }
+    body:not(.light-mode) .loyalty-card-top[data-card-theme="midnight"] { --loyalty-panel:radial-gradient(circle at 92% 8%,rgba(197,143,255,.25),transparent 35%),linear-gradient(145deg,#29243c,#171a2c 72%,#323046); }
+    @media (max-width:520px) { .app { gap:16px;padding-top:2px; } .top-bar { padding:9px 11px;border-radius:19px; } #authCard { padding:23px 19px; } .card,.about-card { border-radius:22px; } .loyalty-card-top { border-radius:21px; } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition-duration:.01ms!important;scroll-behavior:auto!important; } }
   </style>
 <style>#nl-badge,.nl-badge,#nl-card,.nl-card{display:none!important}</style>
 </head>
@@ -1642,17 +1700,12 @@
         document.getElementById('venueBadgeName').textContent = venueName || t('Məkan');
         document.getElementById('venueBadge').classList.remove('hidden');
         document.getElementById('aboutVenueName').textContent = venueName;
-        const cardTheme = ['amber', 'midnight', 'citrus', 'terracotta', 'forest'].includes(restaurant.stamp_card_theme)
+        const cardTheme = ['amber', 'midnight', 'citrus', 'terracotta', 'forest', 'ocean', 'rose', 'plum'].includes(restaurant.stamp_card_theme)
           ? restaurant.stamp_card_theme : 'amber';
         const stampCard = document.querySelector('.loyalty-card-top');
         stampCard.dataset.cardTheme = cardTheme;
-        const qrColor = /^#[0-9a-f]{6}$/i.test(restaurant.qr_section_color || '') ? restaurant.qr_section_color : '#fffdfa';
-        const qrRgb = qrColor.match(/[0-9a-f]{2}/gi).map(value => parseInt(value, 16));
-        const qrLuminance = (0.2126 * qrRgb[0] + 0.7152 * qrRgb[1] + 0.0722 * qrRgb[2]) / 255;
         const qrSection = document.querySelector('.member-qr-card');
-        qrSection.dataset.customQrColor = 'true';
-        qrSection.style.setProperty('--qr-section-color', qrColor);
-        qrSection.style.setProperty('--qr-section-ink', qrLuminance > 0.57 ? '#201b14' : '#fffaf0');
+        qrSection.dataset.cardTheme = cardTheme;
         const bonusPercent = Number(restaurant.bonus_percent);
         const defaultReward = String(restaurant.bonus_mode || '').toLowerCase() === 'percent' && Number.isFinite(bonusPercent) && bonusPercent > 0
           ? `ÜMUMİ HESABIN ${bonusPercent} FAİZİ BONUS`
@@ -1664,7 +1717,7 @@
         const stamps = Number.isFinite(stampsValue) ? Math.max(0, Math.floor(stampsValue)) : 0;
         const grid = document.getElementById('stampsGrid');
         grid.replaceChildren();
-        const stampMarks = { amber: '✓', midnight: '✦', citrus: '✿', terracotta: '◆', forest: '❧' };
+        const stampMarks = { amber: '✓', midnight: '✦', citrus: '✿', terracotta: '◆', forest: '❧', ocean: '≈', rose: '✿', plum: '✧' };
         for (let index = 1; index <= goal; index += 1) {
           const slot = document.createElement('div');
           slot.className = `stamp-slot${index <= stamps ? ' filled' : ''}`;
@@ -1733,7 +1786,6 @@
             reward_text: restaurant.reward_text,
             stamp_goal: restaurant.stamp_goal,
             stamp_card_theme: restaurant.stamp_card_theme,
-            qr_section_color: restaurant.qr_section_color,
             about: restaurant.about,
             address: restaurant.address,
             phone: restaurant.phone,

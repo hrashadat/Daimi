@@ -30,10 +30,6 @@
     return window.DaimiI18n?.t(value) || value;
   }
 
-  function safeGet(key) {
-    try { return localStorage.getItem(key) === '1'; } catch { return false; }
-  }
-
   function safeSet(key) {
     try { localStorage.setItem(key, '1'); } catch (error) {
       console.warn('PWA seçimi yadda saxlanmadı:', error);
@@ -222,7 +218,6 @@
     if (!getSlug()) return;
 
     if (isIosSafari() && !isStandalone()) {
-      if (!safeGet(INSTALL_DISMISSED_KEY)) createPrompt('install');
       return;
     }
 

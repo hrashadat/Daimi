@@ -42,20 +42,31 @@ exports.handler = async (event) => {
     const { url, key } = getSupabaseConfig();
     let rows;
     let campaignDefaultsAvailable = true;
+    let stampThemeAvailable = true;
     try {
       rows = await sbFetch(
         url,
         key,
-        `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,name,pin_code,admin_code,stamp_goal,reward_text,about,address,phone,instagram,menu_json,bonus_mode,bonus_fixed_amount,bonus_percent,campaign_default_hours,campaign_default_message`
+        `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,name,pin_code,admin_code,stamp_goal,stamp_card_theme,reward_text,about,address,phone,instagram,menu_json,bonus_mode,bonus_fixed_amount,bonus_percent,campaign_default_hours,campaign_default_message`
       );
     } catch (error) {
       if (error.code !== '42703' && error.code !== 'PGRST204') throw error;
-      campaignDefaultsAvailable = false;
-      rows = await sbFetch(
-        url,
-        key,
-        `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,name,pin_code,admin_code,stamp_goal,reward_text,about,address,phone,instagram,menu_json,bonus_mode,bonus_fixed_amount,bonus_percent`
-      );
+      stampThemeAvailable = false;
+      try {
+        rows = await sbFetch(
+          url,
+          key,
+          `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,name,pin_code,admin_code,stamp_goal,reward_text,about,address,phone,instagram,menu_json,bonus_mode,bonus_fixed_amount,bonus_percent,campaign_default_hours,campaign_default_message`
+        );
+      } catch (legacyError) {
+        if (!['42703', 'PGRST204'].includes(legacyError.code)) throw legacyError;
+        campaignDefaultsAvailable = false;
+        rows = await sbFetch(
+          url,
+          key,
+          `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,name,pin_code,admin_code,stamp_goal,reward_text,about,address,phone,instagram,menu_json,bonus_mode,bonus_fixed_amount,bonus_percent`
+        );
+      }
     }
 
     const restaurant = rows?.[0];
@@ -88,10 +99,14 @@ exports.handler = async (event) => {
       safeRestaurant.campaign_default_hours = 1;
       safeRestaurant.campaign_default_message = 'Sizə xüsusi fürsət!';
     }
+    if (!stampThemeAvailable) safeRestaurant.stamp_card_theme = 'amber';
+    const warnings = [];
+    if (!campaignDefaultsAvailable) warnings.push('Kampaniya standartları üçün 20261128200000_customer_phones_campaigns.sql migration-ını Supabase-də tətbiq edin.');
+    if (!stampThemeAvailable) warnings.push('Kart dizaynı üçün 20261201110000_card_design_and_qr_color.sql migration-ını Supabase-də tətbiq edin.');
     return {
       statusCode: 200,
       headers: JSON_HEADERS,
-      body: JSON.stringify({ ok: true, restaurant: safeRestaurant, warning: campaignDefaultsAvailable ? null : 'Kampaniya standartları üçün 20261128200000_customer_phones_campaigns.sql migration-ını Supabase-də tətbiq edin.' })
+      body: JSON.stringify({ ok: true, restaurant: safeRestaurant, warning: warnings.join(' ') || null })
     };
   } catch (err) {
     console.error('admin-login error:', err);

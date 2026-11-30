@@ -71,11 +71,21 @@ exports.handler = async (event) => {
     }
     const { url, key } = getSupabaseConfig();
 
-    const restaurants = await sbFetch(
-      url,
-      key,
-      `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,name,stamp_goal,reward_text,about,address,phone,instagram,menu_json,bonus_mode,bonus_fixed_amount,bonus_percent`
-    );
+    let restaurants;
+    try {
+      restaurants = await sbFetch(
+        url,
+        key,
+        `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,name,stamp_goal,stamp_card_theme,reward_text,about,address,phone,instagram,menu_json,bonus_mode,bonus_fixed_amount,bonus_percent`
+      );
+    } catch (error) {
+      if (!['42703', 'PGRST204'].includes(error.code)) throw error;
+      restaurants = await sbFetch(
+        url,
+        key,
+        `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,name,stamp_goal,reward_text,about,address,phone,instagram,menu_json,bonus_mode,bonus_fixed_amount,bonus_percent`
+      );
+    }
 
     const restaurant = restaurants?.[0];
     if (!restaurant) {
