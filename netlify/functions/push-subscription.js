@@ -20,9 +20,10 @@ exports.handler = secureHandler('push-subscription', {
   const body = parseJsonObject(event.body);
   if (!body) return jsonResponse(400, { error: 'Sorğu məlumatı etibarsızdır.' });
   const slug = typeof body.slug === 'string' ? body.slug.trim().toLowerCase() : '';
+  const customerId = typeof body.customer_id === 'string' ? body.customer_id.trim() : '';
   const subscription = normalizePushSubscription(body.subscription);
-  if (!isValidRestaurantSlug(slug) || !subscription) {
-    return jsonResponse(400, { error: 'Restoran linki və etibarlı push abunəliyi tələb olunur.' });
+  if (!isValidRestaurantSlug(slug) || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(customerId) || !subscription) {
+    return jsonResponse(400, { error: 'Restoran, müştəri və etibarlı push abunəliyi tələb olunur.' });
   }
 
   try {
@@ -31,12 +32,16 @@ exports.handler = secureHandler('push-subscription', {
       `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id&limit=1`);
     const restaurant = restaurants?.[0];
     if (!restaurant) return jsonResponse(404, { error: 'Restoran tapılmadı.' });
+    const customers = await sbFetch(url, key,
+      `customers?id=eq.${encodeURIComponent(customerId)}&restaurant_id=eq.${encodeURIComponent(restaurant.id)}&select=id&limit=1`);
+    if (!customers?.[0]) return jsonResponse(404, { error: 'Müştəri bu restoranda tapılmadı.' });
 
     await sbFetch(url, key, 'push_subscriptions?on_conflict=restaurant_id%2Cendpoint', {
       method: 'POST',
       headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
       body: JSON.stringify([{
         restaurant_id: restaurant.id,
+        customer_id: customerId,
         endpoint: subscription.endpoint,
         subscription,
         updated_at: new Date().toISOString()
@@ -45,11 +50,11 @@ exports.handler = secureHandler('push-subscription', {
     return jsonResponse(200, { ok: true });
   } catch (error) {
     console.error('push-subscription error:', error);
-    const missingTable = error.code === '42P01' || error.code === 'PGRST205';
+    const missingTable = ['42P01', '42703', 'PGRST205'].includes(error.code);
     return jsonResponse(missingTable ? 503 : 500, {
       error: missingTable
-        ? 'Push abunəlikləri üçün 20261201090000_add_push_subscriptions.sql migration-ını Supabase-də tətbiq edin.'
-        : 'Push abunəliyini yadda saxlamaq mümkün olmadı.',
+        ? 'Bildiriş abunəlikləri üçün push_subscriptions migration-larını Supabase-də tətbiq edin.'
+        : 'Bildiriş abunəliyini yadda saxlamaq mümkün olmadı.',
       code: missingTable ? 'PUSH_SCHEMA_MISSING' : 'SERVER_ERROR'
     });
   }

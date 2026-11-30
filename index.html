@@ -386,9 +386,9 @@
 
     .stamp-slot.filled {
       border-style: solid;
-      border-color: color-mix(in srgb, var(--accent) 82%, #B45309);
-      background: var(--accent);
-      color: var(--accent-text);
+      border-color: var(--stamp-filled, color-mix(in srgb, var(--accent) 82%, #B45309));
+      background: var(--stamp-filled, var(--accent));
+      color: var(--stamp-filled-ink, var(--accent-text));
       box-shadow: inset 0 1px 0 rgba(255,255,255,.38), 0 4px 10px color-mix(in srgb, var(--accent) 30%, transparent);
     }
 
@@ -400,9 +400,9 @@
     }
 
     body:not(.light-mode) .stamp-slot.filled {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
+      background: var(--stamp-filled, var(--accent));
+      color: var(--stamp-filled-ink, var(--accent-text));
+      border-color: var(--stamp-filled, var(--accent));
     }
 
     .progress-text {
@@ -546,6 +546,9 @@
       cursor: pointer;
       transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background .16s ease;
     }
+    .customer-card-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 9px; margin-bottom: 14px; }
+    .customer-card-actions .btn-secondary { width: auto; min-width: 142px; }
+    #pushOptInBtn { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); background: color-mix(in srgb, var(--surface) 88%, var(--accent)); }
 
     .btn-redeem {
       background: #D97706;
@@ -1078,6 +1081,20 @@
     body:not(.light-mode) #authCard .input { background: color-mix(in srgb, var(--surface) 70%, var(--surface-soft)); }
     body:not(.light-mode) #authCard .input:focus { background: var(--surface); }
 
+    .loyalty-card-top[data-card-theme="amber"] { --loyalty-panel: radial-gradient(circle at 100% 0%, rgba(245,158,11,.2), transparent 38%), linear-gradient(145deg,#fff9ec,#f4e7c7 58%,#fffaf0); --loyalty-ink: #342711; --loyalty-border: rgba(174,144,83,.35); --stamp-empty: #fffdf6; --stamp-empty-border: #e8c875; --stamp-empty-ink: #8a5a04; --stamp-filled: #f59e0b; --stamp-filled-ink: #241705; }
+    .loyalty-card-top[data-card-theme="midnight"] { --loyalty-panel: radial-gradient(circle at 92% 8%,rgba(197,143,255,.25),transparent 35%),linear-gradient(145deg,#29243c,#171a2c 72%,#323046); --loyalty-ink: #faf6ff; --loyalty-border: rgba(214,186,255,.42); --stamp-empty: #26243a; --stamp-empty-border: #7b6a9f; --stamp-empty-ink: #e5d7ff; --stamp-filled: #fbbf24; --stamp-filled-ink: #25170a; --loyalty-shadow: 0 18px 36px rgba(22,16,42,.3); }
+    .loyalty-card-top[data-card-theme="citrus"] { --loyalty-panel: radial-gradient(circle at 96% 0%,rgba(182,207,101,.28),transparent 36%),linear-gradient(145deg,#f7f5da,#eaf0cf 60%,#fbf6dc); --loyalty-ink: #263e31; --loyalty-border: rgba(113,145,73,.36); --stamp-empty: #f9f8e9; --stamp-empty-border: #b2c47e; --stamp-empty-ink: #506537; --stamp-filled: #e89324; --stamp-filled-ink: #fffaf0; }
+    .loyalty-card-top[data-card-theme="terracotta"] { --loyalty-panel: radial-gradient(circle at 95% 0%,rgba(219,113,78,.22),transparent 36%),linear-gradient(145deg,#fff4e9,#f2d9c9 60%,#fff6e9); --loyalty-ink: #492a25; --loyalty-border: rgba(174,93,67,.34); --stamp-empty: #fff9f1; --stamp-empty-border: #d69b7e; --stamp-empty-ink: #844430; --stamp-filled: #c75d3e; --stamp-filled-ink: #fff8ee; }
+    .loyalty-card-top[data-card-theme="forest"] { --loyalty-panel: radial-gradient(circle at 94% 0%,rgba(130,164,119,.3),transparent 36%),linear-gradient(145deg,#f0f3e8,#dbe6d4 58%,#f5f2df); --loyalty-ink: #263c30; --loyalty-border: rgba(92,128,91,.4); --stamp-empty: #f7f8ed; --stamp-empty-border: #9caf8c; --stamp-empty-ink: #456046; --stamp-filled: #678b62; --stamp-filled-ink: #fffdf2; }
+    .loyalty-card-top[data-card-theme="midnight"] .rest-name, .loyalty-card-top[data-card-theme="midnight"] .progress-text { color: var(--loyalty-ink); }
+    .loyalty-card-top[data-card-theme="midnight"] .reward-banner { background: #fbbf24; color: #241708; border-color: #fbbf24; }
+    .loyalty-card-top[data-card-theme="citrus"] .reward-banner { background: #284737; color: #f1e8b6; border-color: #284737; }
+    .loyalty-card-top[data-card-theme="terracotta"] .reward-banner { background: #9e4834; color: #fff3e9; border-color: #9e4834; }
+    .loyalty-card-top[data-card-theme="forest"] .reward-banner { background: #314d3c; color: #f4e8b3; border-color: #314d3c; }
+    .member-qr-card[data-custom-qr-color="true"] { background: var(--qr-section-color) !important; color: var(--qr-section-ink, var(--text-main)); border-color: color-mix(in srgb, var(--qr-section-color) 78%, var(--accent)); }
+    .member-qr-card[data-custom-qr-color="true"] .about-title, .member-qr-card[data-custom-qr-color="true"] #customerName, .member-qr-card[data-custom-qr-color="true"] .qr-name-label, .member-qr-card[data-custom-qr-color="true"] .customer-id { color: var(--qr-section-ink, var(--text-main)); }
+    .member-qr-card[data-custom-qr-color="true"] .qr-frame { border-color: color-mix(in srgb, var(--qr-section-ink, var(--accent)) 35%, transparent); }
+
     @media (prefers-reduced-motion: reduce) {
       #authCard *, #authCard *::before, #authCard *::after { transition-duration: .01ms !important; }
     }
@@ -1317,8 +1334,8 @@
       </form>
       <form id="registrationForm">
         <div class="field">
-          <label for="fullNameInput">Ad Soyad</label>
-          <input id="fullNameInput" class="input" type="text" minlength="3" maxlength="80" pattern="[\p{L} ]+" autocomplete="name" placeholder="Ad Soyad" aria-describedby="authMsg" required />
+          <label for="fullNameInput">Ad və soyad</label>
+          <input id="fullNameInput" class="input" type="text" minlength="3" maxlength="80" pattern="[\p{L} ]+" autocomplete="name" placeholder="Ad və soyad" aria-describedby="authMsg" required />
         </div>
         <div class="field">
           <label for="customerPhoneInput">Telefon nömrəsi</label>
@@ -1343,7 +1360,8 @@
     </section>
 
     <main id="customerCard" class="card hidden">
-      <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
+      <div class="customer-card-actions">
+        <button id="pushOptInBtn" type="button" class="btn-secondary">Bildirişləri aktiv et</button>
         <button id="logoutBtn" type="button" class="btn-secondary">Çıxış et</button>
       </div>
       <div class="loyalty-card-top">
@@ -1356,7 +1374,7 @@
       </div>
       <div class="stats-row">
         <div class="stat-box stat-box-spent">
-          <small>Toplam ödənilən hesab</small>
+          <small>Ümumi ödənilmiş məbləğ</small>
           <strong id="totalSpentText">0.00 AZN</strong>
         </div>
         <div class="stat-box">
@@ -1369,7 +1387,7 @@
       </div>
       <div class="about-card member-qr-card">
         <div class="about-title">Şəxsi QR kodunuz</div>
-        <div class="qr-name-label">Ad Soyad</div>
+        <div class="qr-name-label">Ad və soyad</div>
         <div id="customerName" class="about-desc"></div>
         <div class="qr-frame" aria-label="Şəxsi QR kod">
           <span class="qr-corner tl" aria-hidden="true"></span><span class="qr-corner tr" aria-hidden="true"></span>
@@ -1624,6 +1642,17 @@
         document.getElementById('venueBadgeName').textContent = venueName || t('Məkan');
         document.getElementById('venueBadge').classList.remove('hidden');
         document.getElementById('aboutVenueName').textContent = venueName;
+        const cardTheme = ['amber', 'midnight', 'citrus', 'terracotta', 'forest'].includes(restaurant.stamp_card_theme)
+          ? restaurant.stamp_card_theme : 'amber';
+        const stampCard = document.querySelector('.loyalty-card-top');
+        stampCard.dataset.cardTheme = cardTheme;
+        const qrColor = /^#[0-9a-f]{6}$/i.test(restaurant.qr_section_color || '') ? restaurant.qr_section_color : '#fffdfa';
+        const qrRgb = qrColor.match(/[0-9a-f]{2}/gi).map(value => parseInt(value, 16));
+        const qrLuminance = (0.2126 * qrRgb[0] + 0.7152 * qrRgb[1] + 0.0722 * qrRgb[2]) / 255;
+        const qrSection = document.querySelector('.member-qr-card');
+        qrSection.dataset.customQrColor = 'true';
+        qrSection.style.setProperty('--qr-section-color', qrColor);
+        qrSection.style.setProperty('--qr-section-ink', qrLuminance > 0.57 ? '#201b14' : '#fffaf0');
         const bonusPercent = Number(restaurant.bonus_percent);
         const defaultReward = String(restaurant.bonus_mode || '').toLowerCase() === 'percent' && Number.isFinite(bonusPercent) && bonusPercent > 0
           ? `ÜMUMİ HESABIN ${bonusPercent} FAİZİ BONUS`
@@ -1635,10 +1664,12 @@
         const stamps = Number.isFinite(stampsValue) ? Math.max(0, Math.floor(stampsValue)) : 0;
         const grid = document.getElementById('stampsGrid');
         grid.replaceChildren();
+        const stampMarks = { amber: '✓', midnight: '✦', citrus: '✿', terracotta: '◆', forest: '❧' };
         for (let index = 1; index <= goal; index += 1) {
           const slot = document.createElement('div');
           slot.className = `stamp-slot${index <= stamps ? ' filled' : ''}`;
-          slot.textContent = index <= stamps ? '✓' : String(index);
+          slot.textContent = index <= stamps ? stampMarks[cardTheme] : String(index);
+          slot.setAttribute('aria-label', `${index} / ${goal} möhür${index <= stamps ? ' tamamlanıb' : ' boşdur'}`);
           grid.appendChild(slot);
         }
         document.getElementById('progressText').textContent = t('{{current}} / {{goal}} möhür', {
@@ -1701,6 +1732,8 @@
             name: restaurant.name,
             reward_text: restaurant.reward_text,
             stamp_goal: restaurant.stamp_goal,
+            stamp_card_theme: restaurant.stamp_card_theme,
+            qr_section_color: restaurant.qr_section_color,
             about: restaurant.about,
             address: restaurant.address,
             phone: restaurant.phone,
@@ -1844,6 +1877,7 @@
         localStorage.setItem(localKey, JSON.stringify(customer));
         cashierLink.classList.add('hidden');
         await loadCustomerCard({ withLoading });
+        window.DaimiPush?.syncCustomer();
       }
 
       loginForm.addEventListener('submit', async event => {
@@ -1904,6 +1938,10 @@
           endLoading();
           registerBtn.disabled = false;
         }
+      });
+
+      document.getElementById('pushOptInBtn').addEventListener('click', () => {
+        if (!window.DaimiPush?.open()) showMessage(mainMsg, t('Bildirişləri aktivləşdirmək üçün əvvəl hesabınıza daxil olun.'), true);
       });
 
       document.getElementById('logoutBtn').addEventListener('click', () => {

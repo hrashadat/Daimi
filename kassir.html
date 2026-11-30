@@ -124,7 +124,7 @@
     }
     .theme-btn.active { background: var(--toggle-active); color: var(--toggle-active-text); box-shadow: 0 3px 9px rgba(32,26,16,.14); }
     .brand { display: flex; align-items: center; gap: 11px; }
-    .brand::before { content: "D"; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--accent); color: var(--accent-text); font-size: 18px; font-weight: 850; }
+    .brand > img { display: block; width: 44px; height: 44px; flex: 0 0 auto; border: 1px solid color-mix(in srgb, var(--border) 70%, var(--accent)); border-radius: 14px; background: var(--surface); object-fit: cover; box-shadow: 0 7px 18px rgba(48, 34, 12, .14); }
     .brand strong { display: block; font-size: 19px; letter-spacing: -.45px; }
     .brand span { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; font-weight: 750; letter-spacing: 1.45px; }
     .card { padding: 24px; background: linear-gradient(155deg, var(--surface), color-mix(in srgb, var(--surface) 96%, var(--accent))); border: 1px solid color-mix(in srgb, var(--border) 84%, var(--accent)); border-radius: 24px; box-shadow: var(--shadow); transition: border-color .2s ease, box-shadow .2s ease; }
@@ -326,6 +326,11 @@
       font-weight: 650;
     }
     .customer-selection input { width: 16px; height: 16px; accent-color: var(--accent); }
+    .customer-selection-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 4px 0 18px; padding: 13px 15px; border: 1px solid color-mix(in srgb, var(--border) 72%, var(--accent)); border-radius: 16px; background: color-mix(in srgb, var(--surface) 94%, var(--accent)); box-shadow: 0 8px 20px rgba(72,49,16,.06); }
+    .customer-selection-toolbar > strong { color: var(--text); font-size: 13px; }
+    .customer-selection-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .customer-selection-actions .btn { min-height: 40px; padding: 9px 12px; font-size: 12px; }
+    .customer-selection-actions .btn:disabled { opacity: .55; }
     .campaign-panel {
       margin: 8px 0 18px;
       padding: 18px;
@@ -342,8 +347,8 @@
     .campaign-panel textarea.input { min-height: 100px; font-family: inherit; line-height: 1.5; }
     .campaign-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .campaign-actions .btn { width: 100%; min-height: 44px; }
-    #campaignLinks { overflow-wrap: anywhere; margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--border); }
-    #campaignLinks:empty { display: none; }
+    .campaign-status:empty { display: none; }
+    .campaign-recipient-count { flex: 0 0 auto; padding: 8px 11px; border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border)); border-radius: 999px; background: color-mix(in srgb, var(--surface) 78%, var(--accent)); color: var(--text); font-size: 12px; font-weight: 800; }
     .table-wrap { border-radius: 13px; }
     #adminPanel .tabs { margin-bottom: 16px; background: var(--soft); }
     #adminPanel .tab { min-height: 40px; }
@@ -478,15 +483,7 @@
     }
 
     .brand { gap: 13px; }
-    .brand::before {
-      width: 46px;
-      height: 46px;
-      border: 1px solid color-mix(in srgb, var(--accent) 72%, #ea580c);
-      border-radius: 15px;
-      background: linear-gradient(145deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #ea580c));
-      box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 25%, transparent), inset 0 1px 0 rgba(255,255,255,.35);
-      font-size: 21px;
-    }
+    .brand > img { width: 50px; height: 50px; border-radius: 16px; }
 
     .brand strong { font-size: 22px; letter-spacing: -.7px; }
     .brand span { font-size: 10px; letter-spacing: 1.7px; }
@@ -593,7 +590,7 @@
     #settingsForm .input { background: var(--surface); }
     #settingsForm #saveSettingsBtn { margin-top: 4px; }
     #adminPanel .customer-filters { border-color: color-mix(in srgb, var(--border) 72%, var(--accent)); }
-    #adminPanel .customer-selection { border-radius: 13px; box-shadow: 0 5px 13px rgba(72,49,16,.055); }
+    #adminPanel .customer-selection-toolbar { border-color: color-mix(in srgb, var(--border) 72%, var(--accent)); }
     #adminPanel .campaign-panel {
       margin: 18px 0 22px;
       padding: 22px;
@@ -607,25 +604,51 @@
     #adminPanel td { padding-top: 13px; padding-bottom: 13px; }
     #adminPanel .tabs .tab { flex: 1 1 0; }
     #adminPanel .tabs .tab.active { box-shadow: 0 7px 16px color-mix(in srgb, var(--toggle-active) 24%, transparent); }
-    #adminPushSection { max-width: 760px; margin: 0 auto; padding-top: 8px; }
-    #adminPushSection > .title { font-size: clamp(23px, 4vw, 29px); letter-spacing: -.7px; }
-    .push-broadcast-form {
-      display: grid;
-      gap: 4px;
-      margin-top: 20px;
-      padding: clamp(18px, 4vw, 26px);
-      border: 1px solid color-mix(in srgb, var(--border) 74%, var(--accent));
-      border-radius: 22px;
-      background: linear-gradient(145deg, var(--surface), color-mix(in srgb, var(--surface) 90%, var(--accent)));
-      box-shadow: 0 14px 30px rgba(72,49,16,.075), inset 0 1px 0 rgba(255,255,255,.45);
-    }
-    .push-broadcast-form .input { background: var(--surface); }
-    .push-broadcast-form textarea.input { min-height: 120px; line-height: 1.55; resize: vertical; }
-    .push-broadcast-form .btn-primary { margin-top: 6px; }
     body:not(.light-mode) #settingsForm .field { background: color-mix(in srgb, var(--surface) 86%, var(--accent)); box-shadow: 0 8px 18px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.035); }
     body:not(.light-mode) #settingsForm .input { background: color-mix(in srgb, var(--surface) 74%, var(--soft)); }
     body:not(.light-mode) #adminPanel .campaign-panel { box-shadow: 0 16px 34px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.035); }
-    body:not(.light-mode) .push-broadcast-form { background: linear-gradient(145deg, var(--surface), color-mix(in srgb, var(--surface) 88%, var(--accent))); box-shadow: 0 16px 36px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.035); }
+    body:not(.light-mode) #adminPanel .customer-selection-toolbar { background: color-mix(in srgb, var(--surface) 90%, var(--accent)); box-shadow: 0 12px 28px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.035); }
+    body:not(.light-mode) #adminPanel .campaign-recipient-count { color: var(--text); }
+    .settings-theme-field, .qr-color-field { grid-column: 1 / -1; min-width: 0; }
+    .settings-theme-field { margin: 0; padding: 19px !important; border: 1px solid color-mix(in srgb, var(--border) 70%, var(--accent)); border-radius: 20px; }
+    .settings-theme-field legend { padding: 0 8px; color: var(--text); font-size: 15px; font-weight: 850; }
+    .field-help { display: block; margin: 2px 0 14px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .stamp-theme-options { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 10px; }
+    .stamp-theme-option { position: relative; display: grid; gap: 7px; min-width: 0; margin: 0; cursor: pointer; }
+    .stamp-theme-option > input { position: absolute; z-index: 2; top: 8px; left: 8px; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+    .stamp-theme-preview { display: flex; flex-direction: column; justify-content: space-between; min-height: 104px; padding: 10px; overflow: hidden; border: 2px solid transparent; border-radius: 15px; box-shadow: 0 7px 15px rgba(36,27,13,.12), inset 0 1px 0 rgba(255,255,255,.25); transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+    .stamp-theme-option:hover .stamp-theme-preview { transform: translateY(-2px); }
+    .stamp-theme-option:has(input:checked) .stamp-theme-preview { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 19%, transparent), 0 12px 22px rgba(36,27,13,.17); }
+    .stamp-theme-option:has(input:focus-visible) .stamp-theme-preview { outline: 3px solid color-mix(in srgb, var(--accent) 48%, transparent); outline-offset: 3px; }
+    .stamp-theme-preview strong { display: grid; gap: 1px; font-size: 9px; letter-spacing: 1px; line-height: 1.2; }
+    .stamp-theme-preview strong i { font-size: 6px; font-style: normal; letter-spacing: 1.15px; opacity: .72; }
+    .preview-stamps { display: flex; align-items: center; gap: 4px; }
+    .preview-stamps i { display: grid; flex: 0 0 19px; width: 19px; height: 19px; place-items: center; border: 1px solid currentColor; border-radius: 50%; font-size: 8px; font-style: normal; font-weight: 900; line-height: 1; }
+    .preview-stamps i:nth-child(-n+2) { border-color: transparent; background: var(--preview-stamp); color: var(--preview-stamp-ink); }
+    .stamp-theme-preview b { font-size: 6px; letter-spacing: 1.05px; opacity: .72; }
+    .theme-amber { --preview-stamp: #f59e0b; --preview-stamp-ink: #281b08; background: linear-gradient(145deg,#fff9ed,#eeddb6); color: #392b15; }
+    .theme-midnight { --preview-stamp: #fbbf24; --preview-stamp-ink: #21170d; background: radial-gradient(circle at top right,#51416a,#1c1c2d 75%); color: #fff8e9; }
+    .theme-citrus { --preview-stamp: #e89324; --preview-stamp-ink: #fffaf0; background: linear-gradient(145deg,#f8f5d9,#dce8c8); color: #294434; }
+    .theme-terracotta { --preview-stamp: #c75d3e; --preview-stamp-ink: #fff8ee; background: linear-gradient(145deg,#fff2e5,#e9c5ae); color: #542c25; }
+    .theme-forest { --preview-stamp: #678b62; --preview-stamp-ink: #fffdf2; background: linear-gradient(145deg,#eef1e1,#cadbc4); color: #2f4937; }
+    .stamp-theme-name { color: var(--text); font-size: 11px; font-weight: 780; text-align: center; }
+    .qr-color-control { display: flex; align-items: center; gap: 10px; }
+    #qrSectionColorInput { width: 46px; height: 42px; padding: 3px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); cursor: pointer; }
+    #qrSectionColorValue { color: var(--muted); font: 750 12px ui-monospace,monospace; }
+    .qr-section-preview { display: flex; align-items: center; justify-content: space-between; max-width: 360px; min-height: 72px; margin: 12px 0 6px; padding: 15px; border: 1px solid var(--border); border-radius: 16px; background: var(--qr-preview-color,#fffdfa); color: var(--qr-preview-ink,#18181b); font-weight: 800; }
+    .qr-section-preview i { width: 37px; height: 37px; border: 5px solid #fff; outline: 1px solid rgba(24,24,27,.22); border-radius: 8px; background: repeating-conic-gradient(#18181b 0 25%,#fff 0 50%) 50% / 11px 11px; }
+    .campaign-panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .section-kicker { display: block; margin: 0 0 7px; color: var(--bonus-gold); font-size: 9px; font-weight: 900; letter-spacing: 1.8px; }
+    .campaign-panel-heading .title { font-size: clamp(21px,3vw,27px); letter-spacing: -.6px; }
+    .campaign-recipient-count { flex: 0 0 auto; margin-top: 3px; padding: 8px 11px; border: 1px solid color-mix(in srgb,var(--accent) 38%,var(--border)); border-radius: 999px; background: color-mix(in srgb,var(--surface) 76%,var(--accent)); color: var(--text); font-size: 11px; font-weight: 800; }
+    #campaignMessageForm { display: block; }
+    #campaignMessageForm .campaign-fields { margin-top: 14px; }
+    #campaignMessageForm #campaignText { min-height: 115px; border-radius: 16px; font-family: inherit; }
+    #sendCampaignMessageBtn { min-height: 50px; background: linear-gradient(110deg,var(--accent),color-mix(in srgb,var(--accent) 74%,#ea580c)); }
+    #campaignMessageStatus { margin-top: 13px; padding: 0 4px; }
+    body:not(.light-mode) #adminPanel .settings-theme-field, body:not(.light-mode) #adminPanel .qr-color-field { background: color-mix(in srgb,var(--surface) 86%,var(--accent)); }
+    body:not(.light-mode) #adminPanel .campaign-panel-heading .sub { color: var(--muted); }
+    body { font-family: Inter, "SF Pro Display", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
 
     body:not(.light-mode) .topbar { background: color-mix(in srgb, var(--surface) 91%, transparent); box-shadow: 0 16px 38px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.04); }
     body:not(.light-mode) .card { background: linear-gradient(145deg, color-mix(in srgb, var(--surface) 96%, var(--accent)), var(--surface) 78%); box-shadow: 0 24px 58px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.035); }
@@ -635,15 +658,20 @@
       body { padding: 14px 12px 32px; }
       .app { gap: 16px; padding-top: 4px; }
       .topbar { min-height: 68px; padding: 9px 12px; border-radius: 21px; }
-      .brand::before { width: 40px; height: 40px; border-radius: 13px; }
+      .brand > img { width: 42px; height: 42px; border-radius: 13px; }
       .card { padding: 23px 19px; border-radius: 24px; }
       #pinScreen { padding: 26px 21px; }
       #adminPanel { padding: 24px 18px; }
       #settingsForm .field { padding: 14px; }
       #adminPanel .campaign-panel { padding: 17px; }
-      .push-broadcast-form { padding: 16px; }
       .customer { padding: 17px; }
       .customer-filters { padding: 14px 12px 2px; }
+      .customer-selection-toolbar { align-items: stretch; }
+      .customer-selection-actions { display: grid; grid-template-columns: 1fr 1fr; }
+      .customer-selection-actions .btn { width: 100%; }
+      .stamp-theme-options { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .stamp-theme-option:last-child { grid-column: 1 / -1; }
+      .campaign-panel-heading { align-items: center; }
     }
   </style>
 <style>#nl-badge,.nl-badge,#nl-card,.nl-card{display:none!important}</style>
@@ -662,8 +690,8 @@
   <div class="app">
     <header class="topbar">
       <div class="brand">
-        <strong>Daimi</strong>
-        <span>PERSONEL VƏ ADMIN</span>
+        <img src="logo/erasebg-transformed.png" alt="Daimi loqosu" />
+        <div><strong>Daimi</strong><span>PERSONEL VƏ ADMİN</span></div>
       </div>
       <div class="top-actions">
         <div class="theme-switch" role="group" aria-label="Dil seçimi">
@@ -753,12 +781,29 @@
             </div>
             <button id="adminLogoutBtn" class="btn" type="button">Admin çıxışı</button>
           </div>
-          <nav class="tabs" aria-label="Admin bölmələri"><button class="tab active" data-admin-section="settings" type="button">Admin ayarları</button><button class="tab" data-admin-section="customers" type="button">Müştəri məlumatları</button><button class="tab" data-admin-section="push" type="button">Push bildirişləri</button></nav>
+          <nav class="tabs" aria-label="Admin bölmələri"><button class="tab active" data-admin-section="settings" type="button">Admin ayarları</button><button class="tab" data-admin-section="customers" type="button">Müştəri ilə əlaqə</button></nav>
           <section id="adminSettingsSection"><form id="settingsForm" novalidate>
             <div class="field">
               <label for="stampGoalInput">Möhür sayı (hədəf, 1–20)</label>
               <input id="stampGoalInput" class="input" type="number" min="1" max="20" required aria-describedby="stampGoalInputError" />
               <small id="stampGoalInputError" class="field-error" role="alert"></small>
+            </div>
+            <fieldset class="field settings-theme-field" id="stampThemeField">
+              <legend>Müştəri kartının dizaynı</legend>
+              <p class="field-help">Kartın rəng və möhür görünüşü müştəri səhifəsində tətbiq olunacaq.</p>
+              <div class="stamp-theme-options">
+                <label class="stamp-theme-option is-selected" data-stamp-choice="amber"><input type="radio" name="stamp_card_theme" value="amber" checked /><span class="stamp-theme-preview theme-amber"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>✓</i><i>✓</i><i>3</i><i>4</i><i>5</i></span><b>ZƏFƏRAN</b></span><span class="stamp-theme-name">Zəfəran</span></label>
+                <label class="stamp-theme-option" data-stamp-choice="midnight"><input type="radio" name="stamp_card_theme" value="midnight" /><span class="stamp-theme-preview theme-midnight"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>✦</i><i>✦</i><i>3</i><i>4</i><i>5</i></span><b>GECƏ İŞIQLARI</b></span><span class="stamp-theme-name">Gecə</span></label>
+                <label class="stamp-theme-option" data-stamp-choice="citrus"><input type="radio" name="stamp_card_theme" value="citrus" /><span class="stamp-theme-preview theme-citrus"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>✿</i><i>✿</i><i>3</i><i>4</i><i>5</i></span><b>SİTRUS BAĞI</b></span><span class="stamp-theme-name">Sitrus</span></label>
+                <label class="stamp-theme-option" data-stamp-choice="terracotta"><input type="radio" name="stamp_card_theme" value="terracotta" /><span class="stamp-theme-preview theme-terracotta"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>◆</i><i>◆</i><i>3</i><i>4</i><i>5</i></span><b>TERRAKOTA</b></span><span class="stamp-theme-name">Terrakota</span></label>
+                <label class="stamp-theme-option" data-stamp-choice="forest"><input type="radio" name="stamp_card_theme" value="forest" /><span class="stamp-theme-preview theme-forest"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>❧</i><i>❧</i><i>3</i><i>4</i><i>5</i></span><b>MEŞƏ YOLU</b></span><span class="stamp-theme-name">Meşə</span></label>
+              </div>
+            </fieldset>
+            <div class="field qr-color-field">
+              <label for="qrSectionColorInput">QR bölməsinin rəngi</label>
+              <div class="qr-color-control"><input id="qrSectionColorInput" type="color" value="#fffdfa" /><span id="qrSectionColorValue">#FFFDFA</span></div>
+              <div class="qr-section-preview" id="qrSectionPreview"><span>Şəxsi QR kodunuz</span><i aria-hidden="true"></i></div>
+              <small class="field-help">QR kodun özü skan üçün həmişə ağ sahədə qalır.</small>
             </div>
             <div class="field">
               <label for="cashierPinInput">Personel PİN kodu (dəyişmək üçün yeni 4 rəqəm daxil edin)</label>
@@ -820,12 +865,12 @@
           <div id="settingsMsg" class="msg" role="status"></div>
 
           </section><section id="adminCustomersSection" class="hidden">
-          <h2 class="title">Müştəri siyahısı</h2>
+          <h2 class="title">Müştəri ilə əlaqə</h2>
           <p class="sub">Son 500 qeydiyyatdan keçmiş müştəri və onların cari kart balansı.</p>
           <div class="customer-filters">
             <div class="field customer-search-field">
               <label for="customerSearchInput">Müştərilərdə axtar</label>
-              <input id="customerSearchInput" class="input" type="search" autocomplete="off" placeholder="Ad Soyad və ya telefonla axtar" />
+              <input id="customerSearchInput" class="input" type="search" autocomplete="off" placeholder="Ad, telefon və ya ID ilə axtar" />
             </div>
             <div class="field">
               <label for="stampFilter">Çərtik filtri</label>
@@ -835,15 +880,22 @@
               <label for="customerSort">Sıralama</label>
               <select id="customerSort" class="input"><option value="none">Standart</option><option value="spent">Ümumi xərcləmə</option><option value="remaining">Bonusa qalan məbləğ</option><option value="stamps">Çərtik sayı</option></select>
             </div>
-            <div class="field" id="customStampRange" style="display:none">
-              <label>Çərtik aralığı (min–max)</label>
-              <div class="range-inputs"><input id="stampMin" class="input" type="number" min="0" placeholder="Min"/><input id="stampMax" class="input" type="number" min="0" placeholder="Max"/></div>
+            <div class="field" id="customStampRange">
+              <label>Möhür sayı (min–max)</label>
+              <div class="range-inputs"><input id="stampMin" class="input" type="number" min="0" placeholder="Minimum möhür"/><input id="stampMax" class="input" type="number" min="0" placeholder="Maksimum möhür"/></div>
+            </div>
+            <div class="field">
+              <label for="customerActivityFilter">Son ziyarət / aktivlik</label>
+              <select id="customerActivityFilter" class="input"><option value="all">Bütün müştərilər</option><option value="active30">Son 30 gündə aktiv</option><option value="active90">Son 90 gündə aktiv</option><option value="inactive90">90 gündür aktiv deyil</option><option value="never">Heç ziyarət etməyib</option></select>
             </div>
           </div>
-          <label class="customer-selection"><input id="selectVisibleCustomers" type="checkbox"/> <span>Filtrdəki müştəriləri seç</span></label>
+          <div class="customer-selection-toolbar">
+            <strong id="customerRecipientCount" role="status" aria-live="polite">Seçilmiş: 0 müştəri</strong>
+            <div class="customer-selection-actions"><button id="selectVisibleCustomers" class="btn" type="button">Görünənlərin hamısını seç</button><button id="clearCustomerSelection" class="btn" type="button">Seçimi təmizlə</button></div>
+          </div>
           <section class="campaign-panel" aria-labelledby="campaignPanelTitle">
-            <h3 id="campaignPanelTitle" class="title">Kampaniya</h3>
-            <p class="sub">Seçilmiş müştərilərə uyğun mesaj və paylaşım linkləri hazırla.</p>
+            <div class="campaign-panel-heading"><div><span class="section-kicker">MÜŞTƏRİ ÜÇÜN TƏKLİF</span><h3 id="campaignPanelTitle" class="title">Seçilmiş müştərilərə kampaniya mesajı</h3><p class="sub">Təklifi, mətni və etibarlılıq müddətini seçilmiş müştərilərə birbaşa göndərin.</p></div><span class="campaign-recipient-count" id="campaignSubscribedCount">0 aktiv bildiriş</span></div>
+            <form id="campaignMessageForm">
             <div class="campaign-fields">
               <div class="field">
                 <label for="campaignType">Təklif</label>
@@ -855,8 +907,8 @@
                 </select>
               </div>
               <div class="field">
-                <label for="campaignHours">Müddət (saat, məcburi)</label>
-                <input id="campaignHours" class="input" type="number" min="1" max="720" step="1" required placeholder="Məsələn, 1"/>
+                <label for="campaignHours">Müddət (saat)</label>
+                <input id="campaignHours" class="input" type="number" min="1" max="720" step="1" required placeholder="Məsələn, 24"/>
               </div>
               <div class="field hidden" id="campaignCustomOfferField">
                 <label for="campaignCustomOffer">Özəl təklifin adı</label>
@@ -864,37 +916,22 @@
               </div>
               <div class="field campaign-message-field">
                 <label for="campaignText">Mesaj mətni</label>
-                <textarea id="campaignText" class="input" rows="3" placeholder="Mesaj mətni avtomatik hazırlanır"></textarea>
+                <textarea id="campaignText" class="input" rows="3" maxlength="500" placeholder="Müştərilərinizə göndəriləcək mesajı yazın."></textarea>
               </div>
               <div class="campaign-actions">
-                <button id="prepareCampaignBtn" class="btn btn-primary" type="button">Linkləri hazırla və kampaniyanı aktiv et</button>
+                <button id="sendCampaignMessageBtn" class="btn btn-primary" type="submit">Seçilmiş müştərilərə mesaj göndər</button>
               </div>
             </div>
-            <div id="campaignLinks" class="msg"></div>
+            </form>
+            <div id="campaignMessageStatus" class="msg campaign-status" role="status" aria-live="polite"></div>
           </section>
           <div id="customerListMsg" class="msg"></div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Ad Soyad</th><th>Telefon</th><th>Çərtik</th><th>Xərcləmə</th><th>Bonus / qalıq</th><th>Bonusa qalan</th><th>Qeydiyyat</th><th>Son aktivlik</th></tr></thead>
+              <thead><tr><th>Seçim / ad və soyad</th><th>Telefon</th><th>Möhür</th><th>Xərcləmə</th><th>Bonus / qalıq</th><th>Bonusa qalan</th><th>Qeydiyyat</th><th>Son aktivlik</th><th>Bildirişlər</th></tr></thead>
               <tbody id="customerRows"></tbody>
             </table>
           </div>
-          </section>
-          <section id="adminPushSection" class="hidden" aria-labelledby="pushBroadcastTitle">
-            <h2 id="pushBroadcastTitle" class="title">Kütləvi push bildirişi</h2>
-            <p class="sub">Bu restoran üçün bildirişlərə abunə olan bütün cihazlara başlıq və mesaj göndərin.</p>
-            <form id="pushBroadcastForm" class="push-broadcast-form">
-              <div class="field">
-                <label for="pushBroadcastTitleInput">Bildiriş başlığı</label>
-                <input id="pushBroadcastTitleInput" class="input" type="text" maxlength="120" required placeholder="Məsələn, Yeni bonus fürsəti" />
-              </div>
-              <div class="field">
-                <label for="pushBroadcastMessageInput">Mesaj</label>
-                <textarea id="pushBroadcastMessageInput" class="input" rows="4" maxlength="500" required placeholder="Müştərilərinizə göndəriləcək mesajı yazın."></textarea>
-              </div>
-              <button id="sendPushBroadcastBtn" class="btn btn-primary" type="submit">Bütün abunəçilərə göndər</button>
-            </form>
-            <div id="pushBroadcastMsg" class="msg" role="status" aria-live="polite"></div>
           </section>
         </div>
       </section>
@@ -1298,8 +1335,7 @@
 
       const adminSectionPanels = {
         settings: document.getElementById('adminSettingsSection'),
-        customers: document.getElementById('adminCustomersSection'),
-        push: document.getElementById('adminPushSection')
+        customers: document.getElementById('adminCustomersSection')
       };
       document.querySelectorAll('[data-admin-section]').forEach(button => {
         button.addEventListener('click', () => {
@@ -1394,7 +1430,7 @@
           current: stamps,
           goal
         });
-        document.getElementById('customerTotalSpent').textContent = t('Toplam ödənilən hesab: {{amount}} AZN', {
+        document.getElementById('customerTotalSpent').textContent = t('Ümumi ödənilmiş məbləğ: {{amount}} AZN', {
           amount: Number(card.total_spent || 0).toFixed(2)
         });
         const { currentBonus, carryoverBonus, maxRedeemable } = getBonusRedemptionAmounts(card);
@@ -1664,6 +1700,14 @@
 
       function fillSettings(data) {
         document.getElementById('stampGoalInput').value = String(data.stamp_goal || 5);
+        const selectedTheme = ['amber', 'midnight', 'citrus', 'terracotta', 'forest'].includes(data.stamp_card_theme) ? data.stamp_card_theme : 'amber';
+        document.querySelectorAll('input[name="stamp_card_theme"]').forEach(input => {
+          input.checked = input.value === selectedTheme;
+          input.closest('.stamp-theme-option').classList.toggle('is-selected', input.checked);
+        });
+        const qrColor = /^#[0-9a-f]{6}$/i.test(data.qr_section_color || '') ? data.qr_section_color : '#fffdfa';
+        document.getElementById('qrSectionColorInput').value = qrColor;
+        updateQrSectionPreview();
         document.getElementById('cashierPinInput').value = data.pin_code || '';
         document.getElementById('bonusModeInput').value = data.bonus_mode === 'percent' ? 'percent' : 'fixed';
         document.getElementById('bonusValueInput').value = document.getElementById('bonusModeInput').value === 'percent'
@@ -1682,6 +1726,21 @@
         document.getElementById('campaignHours').value = String(data.campaign_default_hours || 1);
         updateCampaignMessage();
       }
+      function updateQrSectionPreview() {
+        const color = document.getElementById('qrSectionColorInput').value;
+        const rgb = color.match(/[0-9a-f]{2}/gi).map(value => parseInt(value, 16));
+        const luminance = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
+        document.getElementById('qrSectionColorValue').textContent = color.toUpperCase();
+        const preview = document.getElementById('qrSectionPreview');
+        preview.style.setProperty('--qr-preview-color', color);
+        preview.style.setProperty('--qr-preview-ink', luminance > 0.57 ? '#201b14' : '#fffaf0');
+      }
+      document.querySelectorAll('input[name="stamp_card_theme"]').forEach(input => {
+        input.addEventListener('change', () => {
+          document.querySelectorAll('.stamp-theme-option').forEach(option => option.classList.toggle('is-selected', option.querySelector('input').checked));
+        });
+      });
+      document.getElementById('qrSectionColorInput').addEventListener('input', updateQrSectionPreview);
       function updateCampaignMessage() {
         const hours = Number(document.getElementById('campaignHours').value);
         if (!Number.isInteger(hours) || hours <= 0) { document.getElementById('campaignText').value = ''; return; }
@@ -1715,9 +1774,17 @@
         const rows = Array.from(document.querySelectorAll('#customerRows tr'));
         const query = customerSearchInput.value.trim().toLocaleLowerCase();
         const filter = document.getElementById('stampFilter').value;
+        const activityFilter = document.getElementById('customerActivityFilter').value;
+        const minStampsInput = document.getElementById('stampMin').value;
+        const maxStampsInput = document.getElementById('stampMax').value;
+        const minStamps = minStampsInput === '' ? 0 : Number(minStampsInput);
+        const maxStamps = maxStampsInput === '' ? Infinity : Number(maxStampsInput);
+        const now = Date.now();
         let visibleCount = 0;
         rows.forEach(row => {
           const stamps = Number(row.dataset.stamps || 0), bonus = Number(row.dataset.bonus || 0), goal = Number(row.dataset.goal || 5);
+          const lastActive = Number(row.dataset.lastActiveAt || 0);
+          const daysSinceVisit = lastActive ? (now - lastActive) / 86400000 : Infinity;
           let range = true;
           if (filter === '0') range = stamps === 0;
           else if (filter === '1-2') range = stamps >= 1 && stamps <= 2;
@@ -1726,8 +1793,15 @@
           else if (filter === '10+') range = stamps >= 10;
           else if (filter === 'bonus') range = bonus > 0;
           else if (filter === 'oneleft') range = goal - stamps === 1;
-          else if (filter === 'custom') range = stamps >= Number(document.getElementById('stampMin').value || 0) && stamps <= Number(document.getElementById('stampMax').value || 9999);
-          const matches = range && row.textContent.toLocaleLowerCase().includes(query);
+          else if (filter === 'custom') range = true;
+          range = range && stamps >= minStamps && stamps <= maxStamps;
+          let activityMatches = true;
+          if (activityFilter === 'active30') activityMatches = daysSinceVisit <= 30;
+          else if (activityFilter === 'active90') activityMatches = daysSinceVisit <= 90;
+          else if (activityFilter === 'inactive90') activityMatches = daysSinceVisit > 90;
+          else if (activityFilter === 'never') activityMatches = !lastActive;
+          const searchable = `${row.textContent} ${row.dataset.customerId || ''}`.toLocaleLowerCase();
+          const matches = range && activityMatches && searchable.includes(query);
           row.hidden = !matches;
           if (matches) visibleCount += 1;
         });
@@ -1744,11 +1818,35 @@
         } else {
           showMessage(message, t('{{count}} müştəri göstərilir.', { count: rows.length }), false);
         }
+        updateCustomerSelectionSummary();
       }
 
       customerSearchInput.addEventListener('input', filterCustomerRows);
-      ['stampFilter','stampMin','stampMax'].forEach(id => document.getElementById(id).addEventListener('input', () => { document.getElementById('customStampRange').style.display = document.getElementById('stampFilter').value === 'custom' ? '' : 'none'; filterCustomerRows(); }));
-      document.getElementById('selectVisibleCustomers').addEventListener('change', event => document.querySelectorAll('#customerRows tr:not([hidden]) .customer-select').forEach(box => { box.checked = event.target.checked; }));
+      ['stampFilter','stampMin','stampMax','customerActivityFilter'].forEach(id => document.getElementById(id).addEventListener('input', filterCustomerRows));
+      function getSelectedCustomerIds() {
+        return [...document.querySelectorAll('#customerRows .customer-select:checked')].map(box => box.closest('tr').dataset.customerId).filter(Boolean);
+      }
+      function updateCustomerSelectionSummary() {
+        const selectedBoxes = [...document.querySelectorAll('#customerRows .customer-select:checked')];
+        const selectedCount = selectedBoxes.length;
+        const subscribedCount = selectedBoxes.filter(box => box.closest('tr').dataset.pushSubscribed === 'true').length;
+        const label = t('Seçilmiş: {{count}} · Bildiriş aktiv: {{subscribed}}', { count: selectedCount, subscribed: subscribedCount });
+        document.getElementById('customerRecipientCount').textContent = label;
+        document.getElementById('campaignSubscribedCount').textContent = t('{{count}} aktiv bildiriş', { count: subscribedCount });
+        document.getElementById('selectVisibleCustomers').disabled = !document.querySelector('#customerRows tr:not([hidden])');
+      }
+      document.getElementById('selectVisibleCustomers').addEventListener('click', () => {
+        document.querySelectorAll('#customerRows tr:not([hidden]) .customer-select').forEach(box => { box.checked = true; });
+        updateCustomerSelectionSummary();
+      });
+      document.getElementById('clearCustomerSelection').addEventListener('click', () => {
+        document.querySelectorAll('#customerRows .customer-select:checked').forEach(box => { box.checked = false; });
+        document.getElementById('selectVisibleCustomers').disabled = !document.querySelector('#customerRows tr:not([hidden])');
+        updateCustomerSelectionSummary();
+      });
+      document.getElementById('customerRows').addEventListener('change', event => {
+        if (event.target.matches('.customer-select')) updateCustomerSelectionSummary();
+      });
       document.getElementById('customerSort').addEventListener('change', event => {
         const key = event.target.value, body = document.getElementById('customerRows');
         if (key !== 'none') [...body.rows].sort((a,b) => Number(b.dataset[key] || 0) - Number(a.dataset[key] || 0)).forEach(row => body.appendChild(row));
@@ -1758,31 +1856,50 @@
       });
       document.getElementById('campaignType').addEventListener('change', updateCustomOfferVisibility);
       document.getElementById('campaignCustomOffer').addEventListener('input', updateCampaignMessage);
-      document.getElementById('prepareCampaignBtn').addEventListener('click', async () => {
+      document.getElementById('campaignMessageForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        const status = document.getElementById('campaignMessageStatus');
+        const button = document.getElementById('sendCampaignMessageBtn');
         const hours = Number(document.getElementById('campaignHours').value);
         const offerType = document.getElementById('campaignType').value;
         const offerName = offerType === 'custom'
           ? document.getElementById('campaignCustomOffer').value.trim()
           : ({ double: '2 qat bonus fürsəti', free_item: 'Pulsuz içki / şirniyyat', discount: 'Xüsusi endirim' })[offerType];
-        const selected = [...document.querySelectorAll('#customerRows tr:not([hidden]) .customer-select:checked')].map(box => box.closest('tr').dataset.customerId);
+        const selected = getSelectedCustomerIds();
         const message = document.getElementById('campaignText').value.trim();
-        if (!Number.isInteger(hours) || hours <= 0) { showMessage(document.getElementById('campaignLinks'), 'Kampaniyanın saat müddəti mütləq 1 və ya daha çox olmalıdır.', true); return; }
-        if (!offerName) { showMessage(document.getElementById('campaignLinks'), 'Özəl təklifin adını yazın.', true); return; }
-        if (!selected.length) { showMessage(document.getElementById('campaignLinks'), 'Əvvəl müştəriləri seçin.', true); return; }
-        const button = document.getElementById('prepareCampaignBtn'); button.disabled = true;
+        const notificationMessage = `${message}\n\nEtibarlıdır: ${hours} saat`;
+        if (!Number.isInteger(hours) || hours < 1 || hours > 720) { showMessage(status, 'Kampaniya müddəti 1–720 saat aralığında olmalıdır.', true); return; }
+        if (!offerName) { showMessage(status, 'Təklifin adını yazın.', true); return; }
+        if (!message) { showMessage(status, 'Müştərilərə göndəriləcək mesajı yazın.', true); return; }
+        if (notificationMessage.length > 500) { showMessage(status, 'Mesajı qısaldın; müddət daxil olmaqla maksimum 500 simvol göndərilə bilər.', true); return; }
+        if (!selected.length) { showMessage(status, 'Əvvəl müştəriləri seçin.', true); return; }
+        button.disabled = true;
+        showMessage(status, '', false);
+        let campaignSaved = false;
         try {
-          const result = await requestJson('/.netlify/functions/create-campaign', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, accessCode: adminCode, hours, customer_ids: selected, message, offer_type: offerType, offer_name: offerName }) });
-          const links = document.getElementById('campaignLinks'); links.replaceChildren();
-          [...document.querySelectorAll('#customerRows tr:not([hidden]) .customer-select:checked')].forEach(box => {
-            const row = box.closest('tr'), phone = row.dataset.phone; if (!phone) return;
-            const digits = phone.replace(/\D/g, ''), local = digits.startsWith('994') && digits.length === 12 ? digits.slice(3) : digits.startsWith('0') && digits.length === 10 ? digits.slice(1) : digits, encoded = encodeURIComponent(message);
-            const item = document.createElement('p'); item.textContent = `${row.dataset.name || 'Müştəri'}: `;
-            const wa = document.createElement('a'); wa.href = `https://wa.me/994${local}?text=${encoded}`; wa.target = '_blank'; wa.rel = 'noopener'; wa.textContent = 'WhatsApp';
-            const sms = document.createElement('a'); sms.href = `sms:+994${local}?body=${encoded}`; sms.textContent = 'SMS'; item.append(wa, document.createTextNode(' · '), sms); links.append(item);
+          const campaign = await requestJson('/.netlify/functions/create-campaign', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ slug, accessCode: adminCode, hours, customer_ids: selected, message, offer_type: offerType, offer_name: offerName })
           });
-          const notice = document.createElement('p'); notice.textContent = `${offerName}: ${result.count} müştəri üçün ${hours} saatlıq kampaniya qeydə alındı. Mesajı pulsuz WhatsApp/SMS tətbiqində özünüz göndərin.${result.warning ? ` ${result.warning}` : ''}`; links.prepend(notice);
-        } catch (error) { showMessage(document.getElementById('campaignLinks'), error.message || 'Kampaniya hazırlana bilmədi.', true); }
-        finally { button.disabled = false; }
+          campaignSaved = true;
+          const delivery = await requestJson('/.netlify/functions/broadcast-push', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ slug, accessCode: adminCode, customer_ids: selected, title: offerName, message: notificationMessage })
+          });
+          let resultText = delivery.total === 0
+            ? t('Kampaniya yaradıldı, amma seçilmiş müştərilərin aktiv bildiriş abunəsi yoxdur.')
+            : t('Mesaj çatdırıldı: {{sent}} / {{total}} cihaz. Təklif {{hours}} saat aktivdir.', { sent: delivery.sent, total: delivery.total, hours });
+          if (Number(delivery.failed) > 0) resultText += ` ${t('Çatdırılmadı: {{count}}', { count: delivery.failed })}`;
+          if (campaign.warning) resultText += ` ${campaign.warning}`;
+          showMessage(status, resultText, Number(delivery.failed) > 0 || delivery.total === 0 || Boolean(campaign.warning));
+        } catch (error) {
+          const prefix = campaignSaved ? t('Kampaniya qeydə alındı, ancaq mesaj göndərilmədi: ') : '';
+          showMessage(status, `${prefix}${error.message || 'Kampaniya mesajını göndərmək alınmadı.'}`, true);
+        } finally {
+          button.disabled = false;
+        }
       });
 
       async function loadCustomers() {
@@ -1805,6 +1922,8 @@
             row.dataset.bonus = String(customer.card.bonus_balance || 0);
             row.dataset.stamps = String(customer.card.stamps_count || 0);
             row.dataset.goal = String(restaurant.stamp_goal || 5);
+            row.dataset.lastActiveAt = customer.card.last_stamped_at ? String(new Date(customer.card.last_stamped_at).getTime()) : '';
+            row.dataset.pushSubscribed = customer.push_subscribed ? 'true' : 'false';
             const displayName = formatDisplayName(customer.full_name || customer.account_name) || 'Müştəri';
             row.dataset.customerId = customer.id; row.dataset.phone = customer.phone || ''; row.dataset.name = displayName;
             row.dataset.spent = String(customer.card.total_spent || 0);
@@ -1820,7 +1939,8 @@
               customer.created_at ? new Date(customer.created_at).toLocaleDateString(
                 window.DaimiI18n.getLanguage() === 'ru' ? 'ru-RU' : window.DaimiI18n.getLanguage() === 'en' ? 'en-US' : 'az-AZ'
               ) : '—',
-              customer.card.last_stamped_at ? new Date(customer.card.last_stamped_at).toLocaleString('az-AZ') : '—'
+              customer.card.last_stamped_at ? new Date(customer.card.last_stamped_at).toLocaleString('az-AZ') : '—',
+              customer.push_subscribed ? 'Aktivdir' : 'Abunə deyil'
             ];
             values.forEach((value, index) => {
               const cell = document.createElement('td');
@@ -1839,6 +1959,7 @@
             rows.appendChild(row);
           });
           filterCustomerRows();
+          updateCustomerSelectionSummary();
         } catch (error) {
           document.getElementById('customerRows').replaceChildren();
           showMessage(message, error.message || 'Müştəri siyahısı yüklənmədi.', true);
@@ -1889,39 +2010,6 @@
         document.getElementById('entryAdminForm').reset();
       });
 
-      document.getElementById('pushBroadcastForm').addEventListener('submit', async event => {
-        event.preventDefault();
-        const button = document.getElementById('sendPushBroadcastBtn');
-        const message = document.getElementById('pushBroadcastMsg');
-        if (!adminCode) {
-          showMessage(message, 'Admin kodu tələb olunur.', true);
-          return;
-        }
-        button.disabled = true;
-        showMessage(message, '', false);
-        try {
-          const data = await requestJson('/.netlify/functions/broadcast-push', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              slug,
-              accessCode: adminCode,
-              title: document.getElementById('pushBroadcastTitleInput').value.trim(),
-              message: document.getElementById('pushBroadcastMessageInput').value.trim()
-            })
-          });
-          const resultText = data.total === 0
-            ? t('Push bildirişi üçün hələ abunə cihaz yoxdur.')
-            : t('Push bildirişi göndərildi: {{sent}} / {{total}}.', { sent: data.sent, total: data.total });
-          const hasFailures = Number(data.failed) > 0;
-          showMessage(message, hasFailures ? `${resultText} ${t('Uğursuz: {{count}}', { count: data.failed })}` : resultText, hasFailures);
-        } catch (error) {
-          showMessage(message, error.message || 'Push bildirişini göndərmək mümkün olmadı.', true);
-        } finally {
-          button.disabled = false;
-        }
-      });
-
       document.getElementById('settingsForm').addEventListener('submit', async event => {
         event.preventDefault();
         const button = document.getElementById('saveSettingsBtn');
@@ -1962,7 +2050,9 @@
           instagram: document.getElementById('instagramInput').value.trim(),
           menu_json: menu,
           campaign_default_hours: Number(document.getElementById('campaignDefaultHoursInput').value || 1),
-          campaign_default_message: document.getElementById('campaignDefaultMessageInput').value.trim()
+          campaign_default_message: document.getElementById('campaignDefaultMessageInput').value.trim(),
+          stamp_card_theme: document.querySelector('input[name="stamp_card_theme"]:checked')?.value || 'amber',
+          qr_section_color: document.getElementById('qrSectionColorInput').value
         };
         button.disabled = true;
         showMessage(message, '', false);

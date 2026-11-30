@@ -12,12 +12,12 @@ function jsonResponse(statusCode, payload) {
   };
 }
 
-async function loadSubscriptions(url, key, restaurantId) {
+async function loadSubscriptions(url, key, restaurantId, customerIds) {
   const pageSize = 500;
   const rows = [];
   for (let offset = 0; ; offset += pageSize) {
     const page = await sbFetch(url, key,
-      `push_subscriptions?restaurant_id=eq.${encodeURIComponent(restaurantId)}&select=id,subscription&order=created_at.asc&limit=${pageSize}&offset=${offset}`);
+      `push_subscriptions?restaurant_id=eq.${encodeURIComponent(restaurantId)}&customer_id=in.(${customerIds.join(',')})&select=id,subscription&order=created_at.asc&limit=${pageSize}&offset=${offset}`);
     rows.push(...(page || []));
     if (!page || page.length < pageSize) return rows;
   }
@@ -26,7 +26,7 @@ async function loadSubscriptions(url, key, restaurantId) {
 exports.handler = secureHandler('broadcast-push', {
   limit: 10,
   windowSeconds: 300,
-  maxBodyBytes: 8192,
+  maxBodyBytes: 65536,
   preserveServerErrorResponse: true
 }, async event => {
   const body = parseJsonObject(event.body);
@@ -37,13 +37,17 @@ exports.handler = secureHandler('broadcast-push', {
   const accessCode = typeof accessValue === 'string' ? accessValue.trim() : '';
   const title = typeof body.title === 'string' ? body.title.trim() : '';
   const message = typeof body.message === 'string' ? body.message.trim() : '';
+  const customerIds = Array.isArray(body.customer_ids)
+    ? [...new Set(body.customer_ids.filter(value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)))]
+    : [];
   if (!isValidRestaurantSlug(slug) || !accessCode || !isBoundedString(accessCode, 256) ||
-      !title || title.length > 120 || !message || message.length > 500) {
-    return jsonResponse(400, { error: 'Restoran, admin kodu, 120 simvoldan qısa başlıq və 500 simvoldan qısa mesaj tələb olunur.' });
+      !title || title.length > 120 || !message || message.length > 500 ||
+      !customerIds.length || customerIds.length > 500 || customerIds.length !== body.customer_ids.length) {
+    return jsonResponse(400, { error: 'Restoran, admin kodu, müştəri seçimi, 120 simvoldan qısa başlıq və 500 simvoldan qısa mesaj tələb olunur.' });
   }
 
   const vapid = getVapidConfig();
-  if (!vapid) return jsonResponse(503, { error: 'Push göndərmək üçün VAPID açarları Netlify mühitində qurulmayıb.', code: 'PUSH_NOT_CONFIGURED' });
+  if (!vapid) return jsonResponse(503, { error: 'Mesaj göndərmək üçün bildiriş xidməti Netlify mühitində qurulmayıb.', code: 'PUSH_NOT_CONFIGURED' });
 
   try {
     const { url, key } = getSupabaseConfig();
@@ -55,7 +59,12 @@ exports.handler = secureHandler('broadcast-push', {
       return jsonResponse(401, { error: 'Admin kodu yanlışdır.' });
     }
 
-    const subscriptions = await loadSubscriptions(url, key, restaurant.id);
+    const customers = await sbFetch(url, key,
+      `customers?restaurant_id=eq.${encodeURIComponent(restaurant.id)}&id=in.(${customerIds.join(',')})&select=id&limit=500`);
+    const validCustomerIds = [...new Set((customers || []).map(customer => customer.id))];
+    if (validCustomerIds.length !== customerIds.length) return jsonResponse(400, { error: 'Seçilmiş müştərilər bu restorana aid deyil.' });
+
+    const subscriptions = await loadSubscriptions(url, key, restaurant.id, customerIds);
     if (!subscriptions.length) return jsonResponse(200, { ok: true, total: 0, sent: 0, failed: 0, removed: 0 });
 
     webPush.setVapidDetails(vapid.subject, vapid.publicKey, vapid.privateKey);
@@ -107,11 +116,11 @@ exports.handler = secureHandler('broadcast-push', {
     });
   } catch (error) {
     console.error('broadcast-push error:', error);
-    const missingTable = error.code === '42P01' || error.code === 'PGRST205';
+    const missingTable = ['42P01', '42703', 'PGRST205'].includes(error.code);
     return jsonResponse(missingTable ? 503 : 500, {
       error: missingTable
-        ? 'Push abunəlikləri üçün 20261201090000_add_push_subscriptions.sql migration-ını Supabase-də tətbiq edin.'
-        : 'Push bildirişini göndərmək mümkün olmadı.',
+        ? 'Bildiriş abunəlikləri üçün push_subscriptions migration-larını Supabase-də tətbiq edin.'
+        : 'Seçilmiş müştərilərə mesaj göndərmək mümkün olmadı.',
       code: missingTable ? 'PUSH_SCHEMA_MISSING' : 'SERVER_ERROR'
     });
   }

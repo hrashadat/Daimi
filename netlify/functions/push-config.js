@@ -13,7 +13,7 @@ exports.handler = secureHandler('push-config', {
     return {
       statusCode: 503,
       headers: { 'Cache-Control': 'no-store' },
-      body: JSON.stringify({ error: 'VAPID push açarları Netlify mühitində qurulmayıb.', code: 'PUSH_NOT_CONFIGURED' })
+      body: JSON.stringify({ error: 'Bildiriş xidməti Netlify mühitində qurulmayıb.', code: 'PUSH_NOT_CONFIGURED' })
     };
   }
   return {

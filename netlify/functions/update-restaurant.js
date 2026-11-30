@@ -51,6 +51,8 @@ exports.handler = async (event) => {
     const bonusMode = typeof body.bonus_mode === 'string' ? body.bonus_mode.trim().toLowerCase() : '';
     const campaignHours = Number(body.campaign_default_hours ?? 1);
     const campaignMessage = typeof body.campaign_default_message === 'string' ? body.campaign_default_message.trim() : '';
+    const stampCardTheme = typeof body.stamp_card_theme === 'string' ? body.stamp_card_theme.trim() : 'amber';
+    const qrSectionColor = typeof body.qr_section_color === 'string' ? body.qr_section_color.trim().toLowerCase() : '#fffdfa';
 
     if (!Number.isInteger(stampGoal) || stampGoal < 1 || stampGoal > 20) {
       return fieldError('stampGoalInput', 'Möhür sayı 1-20 arası tam ədəd olmalıdır.');
@@ -58,6 +60,12 @@ exports.handler = async (event) => {
 
     if (bonusMode !== 'fixed' && bonusMode !== 'percent') {
       return fieldError('bonusModeInput', 'Bonus rejimi düzgün seçilməyib.');
+    }
+    if (!['amber', 'midnight', 'citrus', 'terracotta', 'forest'].includes(stampCardTheme)) {
+      return fieldError('stampThemeField', 'Kart dizaynını siyahıdan seçin.');
+    }
+    if (!/^#[0-9a-f]{6}$/.test(qrSectionColor)) {
+      return fieldError('qrSectionColorInput', 'QR bölməsi üçün etibarlı rəng seçin.');
     }
     if (!Number.isInteger(campaignHours) || campaignHours < 1 || campaignHours > 720 || campaignMessage.length > 2000) {
       return fieldError('campaignDefaultHoursInput', 'Kampaniya müddəti 1–720 saat olmalı, mətn 2000 simvoldan çox olmamalıdır.');
@@ -132,7 +140,9 @@ exports.handler = async (event) => {
       phone: String(body.phone ?? '').trim(),
       instagram: String(body.instagram ?? '').trim(),
       campaign_default_hours: campaignHours,
-      campaign_default_message: campaignMessage
+      campaign_default_message: campaignMessage,
+      stamp_card_theme: stampCardTheme,
+      qr_section_color: qrSectionColor
     };
     if (body.menu_json !== undefined) patchPayload.menu_json = body.menu_json;
     if (cashierPin) patchPayload.pin_code = cashierPin;
@@ -140,21 +150,27 @@ exports.handler = async (event) => {
     patchPayload[bonusMode === 'percent' ? 'bonus_percent' : 'bonus_fixed_amount'] = bonusValue;
 
     let updated;
-    let campaignDefaultsSaved = true;
-    try {
-      updated = await sbFetch(url, key, `restaurants?id=eq.${encodeURIComponent(existing.id)}`, {
-        method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(patchPayload)
-      });
-    } catch (error) {
-      if (error.code !== '42703' && error.code !== 'PGRST204') throw error;
-      campaignDefaultsSaved = false;
-      const legacyPayload = { ...patchPayload };
-      delete legacyPayload.campaign_default_hours;
-      delete legacyPayload.campaign_default_message;
-      updated = await sbFetch(url, key, `restaurants?id=eq.${encodeURIComponent(existing.id)}`, {
-        method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(legacyPayload)
-      });
+    const omittedSettings = new Set();
+    const updatePayload = { ...patchPayload };
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      try {
+        updated = await sbFetch(url, key, `restaurants?id=eq.${encodeURIComponent(existing.id)}`, {
+          method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(updatePayload)
+        });
+        break;
+      } catch (error) {
+        if (!['42703', 'PGRST204'].includes(error.code)) throw error;
+        const detail = String(error.message || '');
+        const missingMatch = /(?:column|the)\s+["']?([a-z_]+)["']?/i.exec(detail);
+        const missingColumn = missingMatch?.[1] || '';
+        const columnsToOmit = missingColumn === 'campaign_default_hours' || missingColumn === 'campaign_default_message'
+          ? ['campaign_default_hours', 'campaign_default_message']
+          : ['stamp_card_theme', 'qr_section_color'].includes(missingColumn) ? [missingColumn] : [];
+        if (!columnsToOmit.length || columnsToOmit.every(column => !(column in updatePayload))) throw error;
+        columnsToOmit.forEach(column => { delete updatePayload[column]; omittedSettings.add(column); });
+      }
     }
+    if (!updated) throw new Error('Restoran ayarları yadda saxlanmadı.');
 
     const updatedRow = updated?.[0];
     if (!updatedRow) {
@@ -162,10 +178,17 @@ exports.handler = async (event) => {
     }
     const { admin_code, pin_code, ...safeUpdated } = updatedRow;
 
+    const warnings = [];
+    if (omittedSettings.has('campaign_default_hours') || omittedSettings.has('campaign_default_message')) {
+      warnings.push('Kampaniya standartları 20261128200000_customer_phones_campaigns.sql migration-ı tətbiq edilənədək saxlanmadı.');
+    }
+    if (omittedSettings.has('stamp_card_theme') || omittedSettings.has('qr_section_color')) {
+      warnings.push('Kart dizaynı və QR rəngi 20261201110000_card_design_and_qr_color.sql migration-ı tətbiq edilənədək saxlanmadı.');
+    }
     return {
       statusCode: 200,
       headers: JSON_HEADERS,
-      body: JSON.stringify({ restaurant: safeUpdated, warning: campaignDefaultsSaved ? null : 'Kampaniya standartları saxlanmadı. 20261128200000_customer_phones_campaigns.sql migration-ını Supabase-də tətbiq edin.' })
+      body: JSON.stringify({ restaurant: safeUpdated, warning: warnings.join(' ') || null })
     };
 
   } catch (err) {

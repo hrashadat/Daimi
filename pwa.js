@@ -1,6 +1,5 @@
 (function () {
   const INSTALL_DISMISSED_KEY = 'daimi_pwa_install_dismissed_v1';
-  const PUSH_DISMISSED_KEY = 'daimi_push_prompt_dismissed_v1';
   const PUSH_ENDPOINT = '/.netlify/functions/push-subscription';
   const COPY = {
     install: {
@@ -20,8 +19,9 @@
       working: 'Bildirişlər aktivləşdirilir…',
       denied: 'Bildiriş icazəsi verilmədi. İcazəni brauzer ayarlarından dəyişə bilərsiniz.',
       saved: 'Bildirişlər aktivdir.',
-      missingKeys: 'Push açarları qurulmayıb. Sayt administratoruna müraciət edin.',
+      missingKeys: 'Bildiriş xidməti qurulmayıb. Sayt administratoruna müraciət edin.',
       missingRestaurant: 'Bildiriş abunəliyi üçün restoran linki tələb olunur.',
+      missingCustomer: 'Bildirişləri aktivləşdirmək üçün əvvəl hesabınıza daxil olun.',
       failed: 'Bildirişləri aktivləşdirmək alınmadı. Yenidən cəhd edin.'
     }
   };
@@ -83,7 +83,7 @@
       button.setAttribute('aria-label', translate(copy.close));
       if (button.classList.contains('daimi-pwa-secondary')) button.textContent = translate(copy.secondary);
       button.addEventListener('click', () => {
-        safeSet(kind === 'install' ? INSTALL_DISMISSED_KEY : PUSH_DISMISSED_KEY);
+        if (kind === 'install') safeSet(INSTALL_DISMISSED_KEY);
         overlay.remove();
       });
     });
@@ -99,7 +99,7 @@
 
     overlay.addEventListener('keydown', event => {
       if (event.key === 'Escape') {
-        safeSet(kind === 'install' ? INSTALL_DISMISSED_KEY : PUSH_DISMISSED_KEY);
+        if (kind === 'install') safeSet(INSTALL_DISMISSED_KEY);
         overlay.remove();
       }
     });
@@ -139,14 +139,22 @@
     return window.daimiPushConfigPromise;
   }
 
-  async function saveSubscription(subscription) {
+  function getCustomerId() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(`daimi_customer_${getSlug()}`) || 'null');
+      return typeof saved?.id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(saved.id) ? saved.id : '';
+    } catch { return ''; }
+  }
+
+  async function saveSubscription(subscription, customerId = getCustomerId()) {
     const slug = getSlug();
     if (!slug) throw new Error(COPY.messages.missingRestaurant);
+    if (!customerId) throw new Error(COPY.messages.missingCustomer);
     const response = await fetch(PUSH_ENDPOINT, {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ slug, subscription: subscription.toJSON() })
+      body: JSON.stringify({ slug, customer_id: customerId, subscription: subscription.toJSON() })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || COPY.messages.failed);
@@ -169,7 +177,6 @@
       if (permission !== 'granted') {
         setStatus(overlay, COPY.messages.denied, 'error');
         button.disabled = false;
-        if (permission === 'denied') safeSet(PUSH_DISMISSED_KEY);
         return;
       }
 
@@ -186,13 +193,14 @@
       }
       await saveSubscription(subscription);
       setStatus(overlay, COPY.messages.saved, 'success');
-      safeSet(PUSH_DISMISSED_KEY);
       window.setTimeout(() => overlay.remove(), 900);
     } catch (error) {
       const text = error.message === COPY.messages.missingKeys
         ? COPY.messages.missingKeys
         : error.message === COPY.messages.missingRestaurant
           ? COPY.messages.missingRestaurant
+          : error.message === COPY.messages.missingCustomer
+            ? COPY.messages.missingCustomer
           : COPY.messages.failed;
       setStatus(overlay, text, 'error');
       button.disabled = false;
@@ -218,20 +226,34 @@
       return;
     }
 
-    if (!('Notification' in window) || !registration.pushManager || Notification.permission === 'denied') return;
-
+    if (!('Notification' in window) || !registration.pushManager) return;
+    const customerId = getCustomerId();
+    if (!customerId || Notification.permission !== 'granted') return;
     try {
       const subscription = await registration.pushManager.getSubscription();
-      if (subscription) {
-        saveSubscription(subscription).catch(error => console.warn('Push abunəliyi yenilənmədi:', error));
-        return;
-      }
+      if (subscription) await saveSubscription(subscription, customerId);
     } catch (error) {
-      console.warn('Push abunəliyini oxumaq alınmadı:', error);
+      console.warn('Bildiriş abunəliyi müştəri ilə əlaqələndirilmədi:', error);
     }
-
-    if (!safeGet(PUSH_DISMISSED_KEY)) createPrompt('push');
   }
+
+  window.DaimiPush = {
+    open() {
+      if (!getSlug() || !getCustomerId()) return false;
+      createPrompt(isIosSafari() && !isStandalone() ? 'install' : 'push');
+      return true;
+    },
+    async syncCustomer() {
+      if (!getSlug() || !getCustomerId() || !('serviceWorker' in navigator) || !('Notification' in window) || Notification.permission !== 'granted') return;
+      try {
+        const registration = await navigator.serviceWorker.ready;
+        const subscription = await registration.pushManager.getSubscription();
+        if (subscription) await saveSubscription(subscription);
+      } catch (error) {
+        console.warn('Bildiriş abunəliyi müştəri ilə əlaqələndirilmədi:', error);
+      }
+    }
+  };
 
   window.addEventListener('daimi-language-change', () => {
     const overlay = document.getElementById('daimiPwaPrompt');

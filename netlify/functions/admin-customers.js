@@ -47,6 +47,17 @@ exports.handler = async event => {
       key,
       `loyalty_cards?restaurant_id=eq.${encodeURIComponent(restaurant.id)}&select=visitor_token,stamps_count,reward_unlocked,bonus_balance,bonus_carryover,total_spent,last_stamped_at&limit=500`
     );
+    const customerIds = (customers || []).map(customer => customer.id).filter(Boolean);
+    let subscribedCustomerIds = new Set();
+    if (customerIds.length) {
+      try {
+        const subscriptions = await sbFetch(url, key,
+          `push_subscriptions?restaurant_id=eq.${encodeURIComponent(restaurant.id)}&customer_id=in.(${customerIds.join(',')})&select=customer_id&limit=5000`);
+        subscribedCustomerIds = new Set((subscriptions || []).map(subscription => subscription.customer_id).filter(Boolean));
+      } catch (pushStatusError) {
+        console.warn('Customer push subscription status unavailable:', pushStatusError.code || pushStatusError.message);
+      }
+    }
     const cardsByCustomerId = new Map((cards || []).map(card => [card.visitor_token, card]));
     return {
       statusCode: 200,
@@ -55,6 +66,7 @@ exports.handler = async event => {
         customers: (customers || []).map(customer => ({
           ...customer,
           full_name: [customer.first_name, customer.last_name].filter(Boolean).join(' ') || customer.account_name || '—',
+          push_subscribed: subscribedCustomerIds.has(customer.id),
           card: normalizeCard(
             restaurant,
             cardsByCustomerId.get(customer.id) || {
