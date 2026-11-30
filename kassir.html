@@ -397,6 +397,34 @@
     }
     button:focus-visible, a:focus-visible { outline: 2px solid var(--muted); outline-offset: 3px; }
     .input:focus-visible { outline: none; }
+
+    /* Shared premium control treatment across cashier and admin screens */
+    body { -webkit-font-smoothing: antialiased; }
+    button:not(.theme-btn) {
+      min-height: 42px;
+      border-radius: 13px;
+      font-weight: 750;
+      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease, background-color .16s ease;
+    }
+    .btn { min-height: 44px; box-shadow: 0 3px 9px rgba(70, 52, 22, .045); }
+    .btn-primary { min-height: 48px; font-size: 14px; font-weight: 800; box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 27%, transparent); }
+    .btn-danger-secondary { opacity: 1; }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 7px 16px rgba(70, 52, 22, .11); }
+    .theme-btn { min-height: 36px; }
+    button:disabled { opacity: .78; }
+    label { color: var(--text); }
+    .sub, .customer p, .stamp-lock-hint, .danger-zone summary { color: var(--muted); }
+    .sub, .customer p { font-size: 14px; }
+    .field-error, .err { color: color-mix(in srgb, var(--danger) 92%, var(--text)); }
+    body:not(.light-mode) .field-error, body:not(.light-mode) .err { color: #F2A49A; }
+    body:not(.light-mode) .ok { color: #A8D5B4; }
+    .input::placeholder { color: color-mix(in srgb, var(--muted) 84%, transparent); opacity: 1; }
+    th { color: var(--text); font-size: 12px; }
+    #adminPanel th { font-size: 12px; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) {
+      button, a, .input, tbody tr { transition-duration: .01ms !important; }
+    }
   </style>
 <style>#nl-badge,.nl-badge,#nl-card,.nl-card{display:none!important}</style>
 </head>
