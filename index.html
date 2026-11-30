@@ -740,45 +740,83 @@
       box-shadow: var(--shadow);
     }
 
-    #customerCard > .about-card {
-      margin-top: 8px;
-      padding: 16px 12px !important;
-      border: 1px solid var(--border) !important;
-      border-radius: 21px;
-      background: var(--surface);
-      box-shadow: 0 8px 22px rgba(112, 73, 20, .075) !important;
+    #customerCard > .member-qr-card {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: grid;
+      justify-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 26px 16px 20px;
+      border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--border));
+      border-radius: 28px;
+      background: linear-gradient(145deg, var(--surface), color-mix(in srgb, var(--surface) 88%, var(--accent)));
+      box-shadow: 0 18px 38px rgba(94, 66, 23, .11), inset 0 1px 0 rgba(255,255,255,.6);
+      text-align: center;
     }
+
+    .member-qr-card::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: -116px;
+      right: -100px;
+      width: 250px;
+      height: 250px;
+      border: 1px solid color-mix(in srgb, var(--accent) 19%, transparent);
+      border-radius: 50%;
+      box-shadow: 0 0 0 22px color-mix(in srgb, var(--accent) 5%, transparent), 0 0 0 48px color-mix(in srgb, var(--accent) 3%, transparent);
+      pointer-events: none;
+    }
+
+    .member-qr-card .about-title { position: relative; margin-bottom: 2px; font-size: 22px; letter-spacing: -.5px; }
 
     #customerQr {
       border: 0 !important;
       box-shadow: none !important;
     }
 
-    .qr-name-label { margin: 2px 0 4px; color: var(--text-muted); font-size: 11px; font-weight: 750; letter-spacing: .45px; text-transform: uppercase; }
+    .qr-name-label { margin: 0 0 2px; color: var(--text-muted); font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+    .member-qr-card #customerName { margin: 0 0 7px; color: var(--text-main); font-size: 17px; font-weight: 750; }
 
     .qr-frame {
       position: relative;
-      display: inline-flex;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 15px;
+      display: inline-grid;
+      place-items: center;
+      padding: 14px;
+      border: 2px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+      border-radius: 24px;
       background: #fff;
-      box-shadow: 0 8px 20px rgba(112, 73, 20, .11);
+      box-shadow: 0 14px 30px rgba(56, 41, 16, .15), inset 0 1px 0 #fff;
     }
 
     .qr-corner {
       position: absolute;
-      width: 15px;
-      height: 15px;
-      border-color: #F59E0B;
+      width: 21px;
+      height: 21px;
+      border-color: var(--accent);
       border-style: solid;
       pointer-events: none;
     }
 
-    .qr-corner.tl { top: 4px; left: 4px; border-width: 3px 0 0 3px; border-top-left-radius: 4px; }
-    .qr-corner.tr { top: 4px; right: 4px; border-width: 3px 3px 0 0; border-top-right-radius: 4px; }
-    .qr-corner.bl { bottom: 4px; left: 4px; border-width: 0 0 3px 3px; border-bottom-left-radius: 4px; }
-    .qr-corner.br { bottom: 4px; right: 4px; border-width: 0 3px 3px 0; border-bottom-right-radius: 4px; }
+    .qr-corner.tl { top: 7px; left: 7px; border-width: 3px 0 0 3px; border-top-left-radius: 6px; }
+    .qr-corner.tr { top: 7px; right: 7px; border-width: 3px 3px 0 0; border-top-right-radius: 6px; }
+    .qr-corner.bl { bottom: 7px; left: 7px; border-width: 0 0 3px 3px; border-bottom-left-radius: 6px; }
+    .qr-corner.br { bottom: 7px; right: 7px; border-width: 0 3px 3px 0; border-bottom-right-radius: 6px; }
+
+    #customerQr {
+      display: grid !important;
+      place-items: center;
+      min-width: 180px;
+      min-height: 180px;
+      padding: 8px !important;
+      border-radius: 14px !important;
+      background: #fff !important;
+    }
+
+    #customerQr canvas, #customerQr img { display: block; max-width: 100%; height: auto; image-rendering: pixelated; }
+    .member-qr-card .customer-id { margin: 2px 0 0; font-size: 12px; overflow-wrap: anywhere; }
 
     .venue-about-card { padding: 0 !important; overflow: hidden; }
     .venue-about-toggle {
@@ -823,7 +861,8 @@
     .venue-meta-line strong { color: var(--text-main); }
 
     body:not(.light-mode) .qr-frame { background: #fff; }
-    body:not(.light-mode) .qr-corner { border-color: #FBBF24; }
+    body:not(.light-mode) .member-qr-card { background: linear-gradient(145deg, color-mix(in srgb, var(--surface) 90%, var(--accent)), var(--surface)); box-shadow: 0 20px 42px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.04); }
+    body:not(.light-mode) .qr-corner { border-color: var(--accent); }
 
     .top-bar { align-items: flex-start; }
     .top-actions { gap: 6px; }
@@ -1301,16 +1340,16 @@
           </strong>
         </div>
       </div>
-      <div class="about-card" style="box-shadow:none;padding:14px 0 0;border:0;text-align:center">
+      <div class="about-card member-qr-card">
         <div class="about-title">Şəxsi QR kodunuz</div>
         <div class="qr-name-label">Ad Soyad</div>
         <div id="customerName" class="about-desc"></div>
         <div class="qr-frame" aria-label="Şəxsi QR kod">
           <span class="qr-corner tl" aria-hidden="true"></span><span class="qr-corner tr" aria-hidden="true"></span>
           <span class="qr-corner bl" aria-hidden="true"></span><span class="qr-corner br" aria-hidden="true"></span>
-          <div id="customerQr" style="display:inline-block;background:#fff;padding:10px;border-radius:12px;min-width:180px;min-height:180px"></div>
+          <div id="customerQr"></div>
         </div>
-        <div id="customerId" class="about-desc" style="margin-top:8px;overflow-wrap:anywhere"></div>
+        <div id="customerId" class="about-desc customer-id"></div>
       </div>
       <div id="mainMsg" class="msg" role="status"></div>
     </main>

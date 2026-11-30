@@ -530,6 +530,59 @@
     tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface) 97%, var(--accent)); }
     tbody tr:hover { background: var(--accent-soft); }
 
+    #reader {
+      min-height: 240px;
+      padding: 14px;
+      border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--border));
+      border-radius: 22px;
+      background: color-mix(in srgb, var(--surface) 90%, var(--accent));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.58), 0 12px 26px rgba(72,49,16,.08);
+    }
+    #reader video { width: 100%; max-height: 52vh; object-fit: cover; border-radius: 16px; }
+    #reader button { border-radius: 12px; }
+
+    #adminPanel { padding: clamp(24px, 4vw, 40px); }
+    #adminPanel #adminLogin { max-width: 620px; margin: 0 auto; }
+    #adminPanel #adminLogin > .title { font-size: clamp(25px, 4vw, 32px); letter-spacing: -1px; }
+    #adminPanel #adminContent .panel-head {
+      align-items: flex-start;
+      margin-bottom: 8px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    #adminPanel #adminContent .panel-head .title { font-size: clamp(24px, 4vw, 32px); letter-spacing: -1px; }
+    #adminPanel #settingsForm { gap: 14px 16px; margin-top: 18px; }
+    #settingsForm .field {
+      margin: 0;
+      padding: 17px;
+      border: 1px solid color-mix(in srgb, var(--border) 78%, var(--accent));
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--surface) 82%, var(--soft));
+      box-shadow: 0 7px 17px rgba(72,49,16,.045), inset 0 1px 0 rgba(255,255,255,.42);
+    }
+    #settingsForm .settings-menu-field { padding: 19px; }
+    #settingsForm label { font-size: 13px; line-height: 1.45; }
+    #settingsForm .input { background: var(--surface); }
+    #settingsForm #saveSettingsBtn { margin-top: 4px; }
+    #adminPanel .customer-filters { border-color: color-mix(in srgb, var(--border) 72%, var(--accent)); }
+    #adminPanel .customer-selection { border-radius: 13px; box-shadow: 0 5px 13px rgba(72,49,16,.055); }
+    #adminPanel .campaign-panel {
+      margin: 18px 0 22px;
+      padding: 22px;
+      border: 1px solid color-mix(in srgb, var(--border) 72%, var(--accent));
+      border-top: 5px solid var(--accent);
+      border-radius: 22px;
+      box-shadow: 0 14px 30px rgba(72,49,16,.08), inset 0 1px 0 rgba(255,255,255,.45);
+    }
+    #adminPanel .campaign-panel > .title { font-size: 21px; }
+    #adminPanel th { background: color-mix(in srgb, var(--soft) 80%, var(--accent)); font-size: 12px; }
+    #adminPanel td { padding-top: 13px; padding-bottom: 13px; }
+    #adminPanel .tabs .tab { flex: 1 1 0; }
+    #adminPanel .tabs .tab.active { box-shadow: 0 7px 16px color-mix(in srgb, var(--toggle-active) 24%, transparent); }
+    body:not(.light-mode) #settingsForm .field { background: color-mix(in srgb, var(--surface) 86%, var(--accent)); box-shadow: 0 8px 18px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.035); }
+    body:not(.light-mode) #settingsForm .input { background: color-mix(in srgb, var(--surface) 74%, var(--soft)); }
+    body:not(.light-mode) #adminPanel .campaign-panel { box-shadow: 0 16px 34px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.035); }
+
     body:not(.light-mode) .topbar { background: color-mix(in srgb, var(--surface) 91%, transparent); box-shadow: 0 16px 38px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.04); }
     body:not(.light-mode) .card { background: linear-gradient(145deg, color-mix(in srgb, var(--surface) 96%, var(--accent)), var(--surface) 78%); box-shadow: 0 24px 58px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.035); }
     body:not(.light-mode) .customer { background: linear-gradient(145deg, color-mix(in srgb, var(--surface) 90%, var(--accent)), var(--surface)); }
@@ -541,6 +594,9 @@
       .brand::before { width: 40px; height: 40px; border-radius: 13px; }
       .card { padding: 23px 19px; border-radius: 24px; }
       #pinScreen { padding: 26px 21px; }
+      #adminPanel { padding: 24px 18px; }
+      #settingsForm .field { padding: 14px; }
+      #adminPanel .campaign-panel { padding: 17px; }
       .customer { padding: 17px; }
       .customer-filters { padding: 14px 12px 2px; }
     }
