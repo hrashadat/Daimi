@@ -5,6 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>Daimi — Rəqəmsal Sadiqlik Kartı</title>
   <link rel="icon" type="image/png" href="logo/erasebg-transformed.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./pwa.css" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <meta name="theme-color" content="#faf5eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Daimi" />
+  <script>
+    (() => {
+      const validSlug = value => typeof value === 'string' && /^[a-z0-9-]{1,80}$/.test(value);
+      const params = new URLSearchParams(window.location.search);
+      let slug = params.get('slug');
+      const standalone = navigator.standalone === true || window.matchMedia?.('(display-mode: standalone)').matches;
+      try {
+        if (!validSlug(slug) && standalone) slug = localStorage.getItem('daimi_pwa_last_slug');
+        if (validSlug(slug)) {
+          localStorage.setItem('daimi_pwa_last_slug', slug);
+          if (params.get('slug') !== slug) {
+            params.set('slug', slug);
+            window.history.replaceState(window.history.state, '', `${window.location.pathname}?${params}${window.location.hash}`);
+          }
+        }
+      } catch (error) {
+        console.warn('PWA restoran konteksti yadda saxlanmadı:', error);
+      }
+    })();
+  </script>
   <style>
     :root {
       color-scheme: light;
@@ -1368,6 +1395,7 @@
   </div>
 
   <script src="translations.js"></script>
+  <script src="pwa.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
     window.qrCodeLibraryReady = typeof window.QRCode === 'function'
