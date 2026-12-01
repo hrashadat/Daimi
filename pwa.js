@@ -203,6 +203,30 @@
     }
   }
 
+  async function requestPermissionAndSubscribe() {
+    if (!getSlug() || !getCustomerId()) throw new Error(COPY.messages.missingCustomer);
+    if (!('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator) || !window.isSecureContext) {
+      throw new Error(COPY.messages.failed);
+    }
+    const permissionRequest = Notification.permission === 'granted'
+      ? Promise.resolve('granted')
+      : Notification.requestPermission();
+    const permission = await permissionRequest;
+    if (permission !== 'granted') throw new Error(COPY.messages.denied);
+
+    const registration = await navigator.serviceWorker.ready;
+    const config = await getPushConfig();
+    let subscription = await registration.pushManager.getSubscription();
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: decodeApplicationServerKey(config.publicKey)
+      });
+    }
+    await saveSubscription(subscription);
+    return true;
+  }
+
   async function initialize() {
     if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
 
@@ -235,8 +259,12 @@
   window.DaimiPush = {
     open() {
       if (!getSlug() || !getCustomerId()) return false;
-      createPrompt(isIosSafari() && !isStandalone() ? 'install' : 'push');
+      if (isIosSafari() && !isStandalone()) createPrompt('install');
       return true;
+    },
+    requestPermissionAndSubscribe,
+    canRequestPermission() {
+      return !(isIosSafari() && !isStandalone());
     },
     async syncCustomer() {
       if (!getSlug() || !getCustomerId() || !('serviceWorker' in navigator) || !('Notification' in window) || Notification.permission !== 'granted') return;
@@ -249,6 +277,7 @@
       }
     }
   };
+  window.dispatchEvent(new Event('daimi-pwa-ready'));
 
   window.addEventListener('daimi-language-change', () => {
     const overlay = document.getElementById('daimiPwaPrompt');

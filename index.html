@@ -546,9 +546,9 @@
       cursor: pointer;
       transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background .16s ease;
     }
-    .customer-card-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 9px; margin-bottom: 14px; }
+    .customer-card-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 9px; margin-bottom: 14px; }
     .customer-card-actions .btn-secondary { width: auto; min-width: 142px; }
-    #pushOptInBtn { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); background: color-mix(in srgb, var(--surface) 88%, var(--accent)); }
+    #pushOptInBtn { margin-right: auto; border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); background: color-mix(in srgb, var(--surface) 88%, var(--accent)); }
 
     .btn-redeem {
       background: #D97706;
@@ -1099,6 +1099,7 @@
     .loyalty-card-top[data-card-theme="plum"] .reward-banner { background:#62417f;color:#fff6eb;border-color:#62417f; }
     .member-qr-card[data-card-theme="amber"] { background:linear-gradient(145deg,#fffaf0,#f4ead5); }
     .member-qr-card[data-card-theme="midnight"] { background:linear-gradient(145deg,#282437,#1c1a28); border-color:rgba(214,186,255,.28); }
+    .member-qr-card[data-card-theme="midnight"], .member-qr-card[data-card-theme="midnight"] .about-title, .member-qr-card[data-card-theme="midnight"] #customerName, .member-qr-card[data-card-theme="midnight"] .qr-name-label, .member-qr-card[data-card-theme="midnight"] .customer-id { color:#faf6ff; }
     .member-qr-card[data-card-theme="citrus"] { background:linear-gradient(145deg,#f5f5df,#e6edda); }
     .member-qr-card[data-card-theme="terracotta"] { background:linear-gradient(145deg,#fff3e8,#f1ded2); }
     .member-qr-card[data-card-theme="forest"] { background:linear-gradient(145deg,#f0f3e8,#dfe9d9); }
@@ -1279,6 +1280,22 @@
   <style id="daimi-premium-customer-design">
     :root { --accent: #f59e0b; --accent-text: #21170b; --surface: #fffdf8; --surface-soft: #f6f0e4; --border: #e8decb; --shadow: 0 22px 56px rgba(69,48,18,.12); }
     body:not(.light-mode) { --accent: #fbbf24; --accent-text: #21170b; --surface: #191b20; --surface-soft: #22252b; --border: #353840; --shadow: 0 24px 60px rgba(0,0,0,.34); }
+    body[data-restaurant-theme="amber"] { --page-bg:#faf5eb;--surface:#fffdf8;--surface-soft:#f6f0e4;--accent:#d19a36;--accent-text:#24190b;--bonus-ink:#9a6918;--border:#e5d5b4;--leaf:rgba(209,154,54,.12);--toggle-active:#d19a36;--toggle-active-text:#24190b; }
+    body[data-restaurant-theme="midnight"] { --page-bg:#eef0f2;--surface:#fcfcfb;--surface-soft:#e8eaed;--accent:#aeb8c7;--accent-text:#181c23;--bonus-ink:#8f7335;--border:#c8cbd0;--leaf:rgba(174,184,199,.12);--toggle-active:#aeb8c7;--toggle-active-text:#181c23; }
+    body[data-restaurant-theme="citrus"] { --page-bg:#f2f4e9;--surface:#fbfcf7;--surface-soft:#e9efdc;--accent:#7b9849;--accent-text:#f9faef;--bonus-ink:#687e37;--border:#d4dfb9;--leaf:rgba(123,152,73,.14);--toggle-active:#7b9849;--toggle-active-text:#fff; }
+    body[data-restaurant-theme="terracotta"] { --page-bg:#f6eee7;--surface:#fffaf6;--surface-soft:#f1e4d9;--accent:#bd7048;--accent-text:#fff8ee;--bonus-ink:#a55b37;--border:#e5c9b8;--leaf:rgba(189,112,72,.12);--toggle-active:#bd7048;--toggle-active-text:#fff8ee; }
+    body[data-restaurant-theme="forest"] { --page-bg:#edf2eb;--surface:#fbfcf8;--surface-soft:#e3ece2;--accent:#43835d;--accent-text:#f7fff8;--bonus-ink:#397650;--border:#c8ddcc;--leaf:rgba(67,131,93,.14);--toggle-active:#43835d;--toggle-active-text:#fff; }
+    body[data-restaurant-theme="ocean"] { --page-bg:#ebf2f4;--surface:#fbfdfe;--surface-soft:#e1edf0;--accent:#347f9e;--accent-text:#f4fbff;--bonus-ink:#276d89;--border:#c6dce2;--leaf:rgba(52,127,158,.13);--toggle-active:#347f9e;--toggle-active-text:#fff; }
+    body[data-restaurant-theme="rose"] { --page-bg:#f4edef;--surface:#fffafb;--surface-soft:#f0e4e8;--accent:#aa6578;--accent-text:#fff8f5;--bonus-ink:#985669;--border:#e4cbd0;--leaf:rgba(170,101,120,.12);--toggle-active:#aa6578;--toggle-active-text:#fff; }
+    body[data-restaurant-theme="plum"] { --page-bg:#f0edf4;--surface:#fdfbff;--surface-soft:#e9e2f0;--accent:#775a9c;--accent-text:#fff9ff;--bonus-ink:#684a8c;--border:#d9cde6;--leaf:rgba(119,90,156,.13);--toggle-active:#775a9c;--toggle-active-text:#fff; }
+    body:not(.light-mode)[data-restaurant-theme="amber"] { --page-bg:#171612;--surface:#201e19;--surface-soft:#2b2820;--accent:#e6b44e;--accent-text:#201808;--bonus-ink:#e6b44e;--border:#49402f;--leaf:rgba(230,180,78,.1);--toggle-active:#e6b44e;--toggle-active-text:#201808; }
+    body:not(.light-mode)[data-restaurant-theme="midnight"] { --page-bg:#101216;--surface:#191c22;--surface-soft:#242830;--accent:#bfc7d2;--accent-text:#191c22;--bonus-ink:#e0c478;--border:#424852;--leaf:rgba(191,199,210,.09);--toggle-active:#bfc7d2;--toggle-active-text:#191c22; }
+    body:not(.light-mode)[data-restaurant-theme="citrus"] { --page-bg:#131812;--surface:#1c231b;--surface-soft:#272f25;--accent:#9fbc62;--accent-text:#18210f;--bonus-ink:#b4cd77;--border:#414b35;--leaf:rgba(159,188,98,.1);--toggle-active:#9fbc62;--toggle-active-text:#18210f; }
+    body:not(.light-mode)[data-restaurant-theme="terracotta"] { --page-bg:#191411;--surface:#241c18;--surface-soft:#30251f;--accent:#d58b60;--accent-text:#25150e;--bonus-ink:#e3a077;--border:#4c3932;--leaf:rgba(213,139,96,.1);--toggle-active:#d58b60;--toggle-active-text:#25150e; }
+    body:not(.light-mode)[data-restaurant-theme="forest"] { --page-bg:#111713;--surface:#19221c;--surface-soft:#232e26;--accent:#70b487;--accent-text:#102017;--bonus-ink:#82c69a;--border:#34483c;--leaf:rgba(112,180,135,.11);--toggle-active:#70b487;--toggle-active-text:#102017; }
+    body:not(.light-mode)[data-restaurant-theme="ocean"] { --page-bg:#10171b;--surface:#192329;--surface-soft:#243137;--accent:#69b0cf;--accent-text:#10202a;--bonus-ink:#7dc4dc;--border:#34464f;--leaf:rgba(105,176,207,.1);--toggle-active:#69b0cf;--toggle-active-text:#10202a; }
+    body:not(.light-mode)[data-restaurant-theme="rose"] { --page-bg:#191417;--surface:#241b20;--surface-soft:#30242a;--accent:#cb8999;--accent-text:#28141b;--bonus-ink:#d597a6;--border:#4c3b42;--leaf:rgba(203,137,153,.1);--toggle-active:#cb8999;--toggle-active-text:#28141b; }
+    body:not(.light-mode)[data-restaurant-theme="plum"] { --page-bg:#15121a;--surface:#201b28;--surface-soft:#2b2435;--accent:#a98acb;--accent-text:#21172c;--bonus-ink:#b99bda;--border:#463a52;--leaf:rgba(169,138,203,.1);--toggle-active:#a98acb;--toggle-active-text:#21172c; }
     body { font-family: Inter, "SF Pro Display", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.01em; }
     .app { max-width: 520px; gap: 22px; padding-top: 10px; }
     .top-bar { padding: 12px 15px; border: 1px solid color-mix(in srgb,var(--border) 76%,var(--accent)); border-radius: 22px; background: color-mix(in srgb,var(--surface) 94%,transparent); box-shadow: 0 12px 34px rgba(51,38,17,.075),inset 0 1px 0 rgba(255,255,255,.62); backdrop-filter: blur(18px); }
@@ -1294,7 +1311,7 @@
     .input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent); }
     button, .cashier-link { transition: transform .18s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease; }
     button:not(:disabled):active { transform: scale(.985); }
-    .btn-primary { min-height: 54px; border-radius: 15px; background: linear-gradient(115deg,#fbbf24,#f59e0b 58%,#ea580c); box-shadow: 0 12px 25px rgba(226,128,8,.22),inset 0 1px 0 rgba(255,255,255,.35); }
+    .btn-primary { min-height: 54px; border-radius: 15px; background: linear-gradient(115deg,color-mix(in srgb,var(--accent) 78%,white),var(--accent) 62%,color-mix(in srgb,var(--accent) 72%,black)); color:var(--accent-text); box-shadow: 0 12px 25px color-mix(in srgb,var(--accent) 22%,transparent),inset 0 1px 0 rgba(255,255,255,.35); }
     .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 16px 30px rgba(226,128,8,.3),inset 0 1px 0 rgba(255,255,255,.4); }
     .theme-switch { padding: 5px; border-radius: 16px; background: color-mix(in srgb,var(--surface-soft) 90%,transparent); }
     .theme-btn { border-radius: 12px; }
@@ -1519,6 +1536,14 @@
       const venueDetails = document.getElementById('venueDetails');
       const loadingOverlay = document.getElementById('loadingOverlay');
       const t = (text, replacements) => window.DaimiI18n.t(text, replacements);
+      function requestAutomaticNotifications() {
+        if (pendingLoadingRequests > 0 || !customer || customerCard.classList.contains('hidden') || customer.id === autoPushRequestForCustomer || !window.DaimiPush?.canRequestPermission?.() || !('Notification' in window) || Notification.permission !== 'default') return;
+        autoPushRequestForCustomer = customer.id;
+        window.DaimiPush.requestPermissionAndSubscribe().catch(error => {
+          console.warn('Avtomatik bildiriş icazəsi alınmadı:', error);
+        });
+      }
+      window.addEventListener('daimi-pwa-ready', requestAutomaticNotifications);
       venueAboutToggle.addEventListener('click', () => {
         const expanded = venueAboutToggle.getAttribute('aria-expanded') !== 'true';
         venueAboutToggle.setAttribute('aria-expanded', String(expanded));
@@ -1530,6 +1555,7 @@
       };
       let pendingLoadingRequests = 0;
       let loadingDelay = null;
+      let autoPushRequestForCustomer = '';
       let cardUpdateChannel = null;
       try {
         if (typeof BroadcastChannel === 'function') {
@@ -1582,6 +1608,12 @@
         document.getElementById('lightThemeBtn').setAttribute('aria-pressed', String(isLight));
         document.getElementById('darkThemeBtn').setAttribute('aria-pressed', String(!isLight));
       };
+      const restaurantThemeNames = ['amber', 'midnight', 'citrus', 'terracotta', 'forest', 'ocean', 'rose', 'plum'];
+      const applyRestaurantTheme = theme => {
+        const selected = restaurantThemeNames.includes(theme) ? theme : 'amber';
+        document.body.dataset.restaurantTheme = selected;
+        return selected;
+      };
       document.getElementById('darkThemeBtn').addEventListener('click', () => applyTheme('dark'));
       document.getElementById('lightThemeBtn').addEventListener('click', () => applyTheme('light'));
       cashierLink.href = `kassir.html?slug=${encodeURIComponent(slug)}`;
@@ -1623,6 +1655,7 @@
             loadingDelay = null;
           }
           loadingOverlay.classList.add('hidden');
+          window.setTimeout(requestAutomaticNotifications, 0);
         }
       }
 
@@ -1700,8 +1733,7 @@
         document.getElementById('venueBadgeName').textContent = venueName || t('Məkan');
         document.getElementById('venueBadge').classList.remove('hidden');
         document.getElementById('aboutVenueName').textContent = venueName;
-        const cardTheme = ['amber', 'midnight', 'citrus', 'terracotta', 'forest', 'ocean', 'rose', 'plum'].includes(restaurant.stamp_card_theme)
-          ? restaurant.stamp_card_theme : 'amber';
+        const cardTheme = applyRestaurantTheme(restaurant.stamp_card_theme);
         const stampCard = document.querySelector('.loyalty-card-top');
         stampCard.dataset.cardTheme = cardTheme;
         const qrSection = document.querySelector('.member-qr-card');
@@ -1992,8 +2024,22 @@
         }
       });
 
-      document.getElementById('pushOptInBtn').addEventListener('click', () => {
-        if (!window.DaimiPush?.open()) showMessage(mainMsg, t('Bildirişləri aktivləşdirmək üçün əvvəl hesabınıza daxil olun.'), true);
+      document.getElementById('pushOptInBtn').addEventListener('click', async event => {
+        const button = event.currentTarget;
+        if (!customer || !window.DaimiPush?.open()) {
+          showMessage(mainMsg, 'Bildirişləri aktivləşdirmək üçün əvvəl hesabınıza daxil olun.', true);
+          return;
+        }
+        if (!window.DaimiPush.canRequestPermission()) return;
+        button.disabled = true;
+        try {
+          await window.DaimiPush.requestPermissionAndSubscribe();
+          showMessage(mainMsg, 'Bildirişlər aktivdir.', false);
+        } catch (error) {
+          showMessage(mainMsg, error.message || 'Bildirişləri aktivləşdirmək alınmadı. Yenidən cəhd edin.', true);
+        } finally {
+          button.disabled = false;
+        }
       });
 
       document.getElementById('logoutBtn').addEventListener('click', () => {
@@ -2035,6 +2081,10 @@
       } catch (error) {
         showMessage(authMsg, 'Bu cihazda müştəri məlumatını oxumaq mümkün olmadı.', true);
       }
+
+      requestJson(`/.netlify/functions/get-card?slug=${encodeURIComponent(slug)}`, {}, false)
+        .then(data => { if (data.restaurant) applyRestaurantTheme(data.restaurant.stamp_card_theme); })
+        .catch(error => console.warn('Restoran rəng mövzusu yüklənmədi:', error));
 
       window.addEventListener('pagehide', () => {
         if (cardPollTimer !== null) {

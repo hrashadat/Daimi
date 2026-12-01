@@ -22,11 +22,23 @@ exports.handler = async event => {
     }
 
     const { url, key } = getSupabaseConfig();
-    const rows = await sbFetch(
-      url,
-      key,
-      `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,name,pin_code,stamp_goal,reward_text,about,address,phone,instagram,menu_json,bonus_mode,bonus_fixed_amount,bonus_percent`
-    );
+    let rows;
+    let stampThemeAvailable = true;
+    try {
+      rows = await sbFetch(
+        url,
+        key,
+        `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,name,pin_code,stamp_goal,stamp_card_theme,reward_text,about,address,phone,instagram,menu_json,bonus_mode,bonus_fixed_amount,bonus_percent`
+      );
+    } catch (error) {
+      if (!['42703', 'PGRST204'].includes(error.code)) throw error;
+      stampThemeAvailable = false;
+      rows = await sbFetch(
+        url,
+        key,
+        `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,name,pin_code,stamp_goal,reward_text,about,address,phone,instagram,menu_json,bonus_mode,bonus_fixed_amount,bonus_percent`
+      );
+    }
     const restaurant = rows?.[0];
     if (!restaurant) {
       return { statusCode: 404, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Restoran tapılmadı.' }) };
@@ -35,6 +47,7 @@ exports.handler = async event => {
       return { statusCode: 401, headers: JSON_HEADERS, body: JSON.stringify({ error: 'PİN kod yanlışdır.' }) };
     }
     const { pin_code, ...safeRestaurant } = restaurant;
+    if (!stampThemeAvailable) safeRestaurant.stamp_card_theme = 'amber';
     return {
       statusCode: 200,
       headers: { ...JSON_HEADERS, 'Cache-Control': 'no-store' },
