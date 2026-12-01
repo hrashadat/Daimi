@@ -52,7 +52,7 @@ exports.handler = secureHandler('broadcast-push', {
   try {
     const { url, key } = getSupabaseConfig();
     const restaurants = await sbFetch(url, key,
-      `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,admin_code&limit=1`);
+      `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,name,admin_code&limit=1`);
     const restaurant = restaurants?.[0];
     if (!restaurant || !String(restaurant.admin_code || '').trim() ||
         !constantTimeEqual(String(restaurant.admin_code).trim(), accessCode)) {
@@ -69,7 +69,8 @@ exports.handler = secureHandler('broadcast-push', {
 
     webPush.setVapidDetails(vapid.subject, vapid.publicKey, vapid.privateKey);
     const payload = JSON.stringify({
-      title,
+      // Native push UIs emphasize the title, so lead with the restaurant brand.
+      title: String(restaurant.name || restaurant.slug).trim().slice(0, 120),
       body: message,
       url: `./index.html?slug=${encodeURIComponent(restaurant.slug)}`,
       tag: `daimi-${restaurant.slug}`

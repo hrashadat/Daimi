@@ -1877,13 +1877,9 @@
           showMessage(message, 'Hələ müştəri yoxdur.', false);
         } else if (query && visibleCount === 0) {
           showMessage(message, 'Axtarışa uyğun müştəri tapılmadı.', false);
-        } else if (query) {
-          showMessage(message, t('{{shown}} / {{count}} müştəri göstərilir.', {
-            shown: visibleCount,
-            count: rows.length
-          }), false);
         } else {
-          showMessage(message, t('{{count}} müştəri göstərilir.', { count: rows.length }), false);
+          message.textContent = '';
+          message.className = 'msg';
         }
         updateCustomerSelectionSummary();
       }
@@ -1934,7 +1930,7 @@
           : ({ double: '2 qat bonus fürsəti', free_item: 'Pulsuz içki / şirniyyat', discount: 'Xüsusi endirim' })[offerType];
         const selected = getSelectedCustomerIds();
         const message = document.getElementById('campaignText').value.trim();
-        const notificationMessage = `${message}\n\nEtibarlıdır: ${hours} saat`;
+        const notificationMessage = `${offerName}\n${message}\n\nEtibarlıdır: ${hours} saat`;
         if (!Number.isInteger(hours) || hours < 1 || hours > 720) { showMessage(status, 'Kampaniya müddəti 1–720 saat aralığında olmalıdır.', true); return; }
         if (!offerName) { showMessage(status, 'Təklifin adını yazın.', true); return; }
         if (!message) { showMessage(status, 'Müştərilərə göndəriləcək mesajı yazın.', true); return; }
