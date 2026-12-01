@@ -1550,10 +1550,20 @@
       const loadingOverlay = document.getElementById('loadingOverlay');
       const t = (text, replacements) => window.DaimiI18n.t(text, replacements);
       function requestAutomaticNotifications() {
-        if (pendingLoadingRequests > 0 || !customer || customerCard.classList.contains('hidden') || customer.id === autoPushRequestForCustomer || !window.DaimiPush?.canRequestPermission?.() || !('Notification' in window) || Notification.permission !== 'default') return;
+        if (pendingLoadingRequests > 0 || !customer || customerCard.classList.contains('hidden') || customer.id === autoPushRequestForCustomer || !window.DaimiPush) return;
+        if ('Notification' in window && Notification.permission === 'granted') {
+          window.DaimiPush?.syncCustomer?.();
+          return;
+        }
         autoPushRequestForCustomer = customer.id;
+        if (!window.DaimiPush?.canRequestPermission?.()) {
+          showMessage(mainMsg, window.DaimiPush?.getInstallGuidance?.() || 'Bildirişləri aktiv etmək üçün Ana ekrana qısa yol yaradın (Paylaş → Ana Ekrana Əlavə Et) və yenidən sınayın.', true);
+          return;
+        }
+        if (!('Notification' in window)) return;
         window.DaimiPush.requestPermissionAndSubscribe().catch(error => {
           console.warn('Avtomatik bildiriş icazəsi alınmadı:', error);
+          showMessage(mainMsg, error.message || 'Bildiriş sorğusu tamamlanmadı. “Bildirişləri aktiv et” düyməsinə toxunaraq yenidən sınayın.', true);
         });
       }
       window.addEventListener('daimi-pwa-ready', requestAutomaticNotifications);
@@ -2043,12 +2053,12 @@
           showMessage(mainMsg, 'Bildirişləri aktivləşdirmək üçün əvvəl hesabınıza daxil olun.', true);
           return;
         }
-        if (!window.DaimiPush.canRequestPermission()) return;
         button.disabled = true;
         try {
           await window.DaimiPush.requestPermissionAndSubscribe();
           showMessage(mainMsg, 'Bildirişlər aktivdir.', false);
         } catch (error) {
+          console.error('Push bildirişlərini aktivləşdirmək alınmadı:', error);
           showMessage(mainMsg, error.message || 'Bildirişləri aktivləşdirmək alınmadı. Yenidən cəhd edin.', true);
         } finally {
           button.disabled = false;

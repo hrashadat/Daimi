@@ -18,6 +18,9 @@
     messages: {
       working: 'Bildirişlər aktivləşdirilir…',
       denied: 'Bildiriş icazəsi verilmədi. İcazəni brauzer ayarlarından dəyişə bilərsiniz.',
+      iosInstall: 'Bildirişləri aktiv etmək üçün Ana ekrana qısa yol yaradın (Paylaş → Ana Ekrana Əlavə Et) və yenidən sınayın.',
+      permissionNeedsGesture: 'Brauzer icazə sorğusunu avtomatik blokladı. “Bildirişləri aktiv et” düyməsinə toxunaraq yenidən sınayın.',
+      unsupported: 'Bu brauzer push bildirişlərini dəstəkləmir. Saytı dəstəklənən brauzerdə və HTTPS bağlantısı ilə açın.',
       saved: 'Bildirişlər aktivdir.',
       missingKeys: 'Bildiriş xidməti qurulmayıb. Sayt administratoruna müraciət edin.',
       missingRestaurant: 'Bildiriş abunəliyi üçün restoran linki tələb olunur.',
@@ -205,14 +208,24 @@
 
   async function requestPermissionAndSubscribe() {
     if (!getSlug() || !getCustomerId()) throw new Error(COPY.messages.missingCustomer);
-    if (!('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator) || !window.isSecureContext) {
-      throw new Error(COPY.messages.failed);
+    if (isIosSafari() && !isStandalone()) {
+      throw new Error(COPY.messages.iosInstall);
     }
-    const permissionRequest = Notification.permission === 'granted'
-      ? Promise.resolve('granted')
-      : Notification.requestPermission();
-    const permission = await permissionRequest;
-    if (permission !== 'granted') throw new Error(COPY.messages.denied);
+    if (!('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator) || !window.isSecureContext) {
+      throw new Error(COPY.messages.unsupported);
+    }
+    let permission;
+    try {
+      permission = Notification.permission === 'granted'
+        ? 'granted'
+        : await Notification.requestPermission();
+    } catch (error) {
+      if (error?.name === 'NotAllowedError') throw new Error(COPY.messages.permissionNeedsGesture);
+      throw error;
+    }
+    if (permission !== 'granted') {
+      throw new Error(permission === 'default' ? COPY.messages.permissionNeedsGesture : COPY.messages.denied);
+    }
 
     const registration = await navigator.serviceWorker.ready;
     const config = await getPushConfig();
@@ -247,7 +260,8 @@
 
     if (!('Notification' in window) || !registration.pushManager) return;
     const customerId = getCustomerId();
-    if (!customerId || Notification.permission !== 'granted') return;
+    if (!customerId) return;
+    if (Notification.permission !== 'granted') return;
     try {
       const subscription = await registration.pushManager.getSubscription();
       if (subscription) await saveSubscription(subscription, customerId);
@@ -265,6 +279,9 @@
     requestPermissionAndSubscribe,
     canRequestPermission() {
       return !(isIosSafari() && !isStandalone());
+    },
+    getInstallGuidance() {
+      return COPY.messages.iosInstall;
     },
     async syncCustomer() {
       if (!getSlug() || !getCustomerId() || !('serviceWorker' in navigator) || !('Notification' in window) || Notification.permission !== 'granted') return;
