@@ -193,7 +193,7 @@ function secureHandler(name, options, handler) {
         body: JSON.stringify({ error: 'Xidmət müvəqqəti əlçatan deyil.', code: 'SERVER_ERROR' })
       };
     }
-    if (response.statusCode >= 500) {
+    if (response.statusCode >= 500 && !config.preserveServerErrorResponse) {
       response = {
         ...response,
         body: JSON.stringify({ error: 'Xidmət müvəqqəti əlçatan deyil.', code: 'SERVER_ERROR' })
