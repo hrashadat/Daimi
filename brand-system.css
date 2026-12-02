@@ -137,6 +137,8 @@ body.daimi-customer .app {
 .brand-pill strong { font-size: 22px; font-weight: 760; letter-spacing: -.8px; }
 .brand-pill span { margin-top: 2px; color: var(--daimi-muted); font-size: 11px; font-weight: 650; letter-spacing: .08em; }
 .top-actions { flex-flow: row wrap; align-items: center; gap: 8px; }
+body.daimi-customer .top-actions .theme-appearance-switch .theme-btn { display: inline-flex; flex: 0 0 40px; align-items: center; justify-content: center; width: 40px; height: 38px; padding: 7px; gap: 0; font-size: 0; }
+body.daimi-customer .top-actions .theme-appearance-switch .theme-btn svg { width: 18px; height: 18px; flex: 0 0 18px; }
 .theme-switch {
   gap: 2px;
   padding: 3px;
@@ -507,8 +509,8 @@ body:not(.daimi-customer) select { min-width: 0; }
 @media (min-width: 681px) and (max-width: 900px) {
   body.daimi-customer .top-bar {
     display: grid;
-    grid-template-columns: minmax(0,1fr) auto;
-    grid-template-areas: "brand theme" "language cashier";
+    grid-template-columns: minmax(0,1fr) max-content max-content;
+    grid-template-areas: "brand theme ." "brand language cashier";
     align-items: center;
     gap: 10px 12px;
     min-height: 0;
@@ -534,16 +536,17 @@ body:not(.daimi-customer) select { min-width: 0; }
 @media (min-width: 901px) {
   body.daimi-customer .top-bar {
     display: grid;
-    grid-template-columns: minmax(0,1fr) max-content;
+    grid-template-columns: minmax(0,1fr) max-content max-content;
+    grid-template-areas: "brand theme ." "brand language cashier";
     align-items: center;
-    gap: 14px;
+    gap: 8px 10px;
     min-width: 0;
   }
-  body.daimi-customer .brand-pill { min-width: 0; gap: 12px; }
-  body.daimi-customer .top-actions { display: flex; flex-flow: row nowrap; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; }
-  body.daimi-customer .top-actions > .theme-switch,
-  body.daimi-customer .top-actions > .cashier-link { flex: 0 0 auto; }
-  body.daimi-customer #cashierLink { white-space: nowrap; }
+  body.daimi-customer .top-actions { display: contents; }
+  body.daimi-customer .brand-pill { grid-area: brand; min-width: 0; gap: 12px; }
+  body.daimi-customer .top-bar > .top-actions > .theme-appearance-switch { grid-area: theme; justify-self: end; width: max-content; min-width: 0; }
+  body.daimi-customer .top-bar > .top-actions > .theme-language-switch { grid-area: language; justify-self: start; width: max-content; min-width: 0; }
+  body.daimi-customer #cashierLink { grid-area: cashier; justify-self: end; width: max-content; white-space: nowrap; }
 }
 
 @media (max-width: 680px) {
