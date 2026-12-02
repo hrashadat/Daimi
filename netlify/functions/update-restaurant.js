@@ -67,7 +67,12 @@ exports.handler = async (event) => {
     if (Array.from(bonusModeText).length > 120 || (bonusMode === 'text' && !bonusModeText)) {
       return fieldError('bonusModeTextInput', 'Bonus mətnini 1-120 simvol arasında daxil edin.');
     }
-    if (!['amber', 'midnight', 'citrus', 'terracotta', 'forest', 'ocean', 'rose', 'plum'].includes(stampCardTheme)) {
+    if (![
+      'amber', 'midnight', 'citrus', 'terracotta', 'forest', 'ocean', 'rose', 'plum',
+      'sunset-ember', 'midnight-carbon', 'emerald-matcha', 'royal-cobalt',
+      'berry-velvet', 'espresso-roast', 'ocean-teal', 'solar-amber',
+      'slate-minimal', 'neon-violet'
+    ].includes(stampCardTheme)) {
       return fieldError('stampThemeField', 'Kart dizaynını siyahıdan seçin.');
     }
     if (!Number.isInteger(campaignHours) || campaignHours < 1 || campaignHours > 720 || campaignMessage.length > 2000) {

@@ -12,8 +12,8 @@
   <meta property="og:type" content="website" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./pwa.css" />
-  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./logo/erasebg-transformed.png" />
+  <link rel="apple-touch-icon" href="./logo/erasebg-transformed.png" />
   <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -633,14 +633,6 @@
     .preview-stamps i { display: grid; flex: 0 0 23px; width: 23px; height: 23px; place-items: center; border: 1px solid currentColor; border-radius: 50%; font-size: 9px; font-style: normal; font-weight: 900; line-height: 1; box-sizing:border-box; background-clip:border-box; }
     .preview-stamps i:nth-child(-n+2) { border-color: transparent; background: var(--preview-stamp); color: var(--preview-stamp-ink); }
     .stamp-theme-preview b { font-size: 8px; letter-spacing: 1.5px; opacity: .78; }
-    .theme-amber { --preview-stamp: #f59e0b; --preview-stamp-ink: #281b08; background: linear-gradient(145deg,#fff9ed,#eeddb6); color: #392b15; }
-    .theme-midnight { --preview-stamp: #fbbf24; --preview-stamp-ink: #21170d; background: radial-gradient(circle at top right,#51416a,#1c1c2d 75%); color: #fff8e9; }
-    .theme-citrus { --preview-stamp: #e89324; --preview-stamp-ink: #fffaf0; background: linear-gradient(145deg,#f8f5d9,#dce8c8); color: #294434; }
-    .theme-terracotta { --preview-stamp: #c75d3e; --preview-stamp-ink: #fff8ee; background: linear-gradient(145deg,#fff2e5,#e9c5ae); color: #542c25; }
-    .theme-forest { --preview-stamp: #678b62; --preview-stamp-ink: #fffdf2; background: linear-gradient(145deg,#eef1e1,#cadbc4); color: #2f4937; }
-    .theme-ocean { --preview-stamp:#197b87;--preview-stamp-ink:#f2fbf5;background:linear-gradient(140deg,#eaf8f6,#9fd2d2 63%,#d9ecdf);color:#163f4a; }
-    .theme-rose { --preview-stamp:#bd596b;--preview-stamp-ink:#fff8f1;background:linear-gradient(140deg,#fff1ed,#f1c9c5 58%,#f5dfd2);color:#592e39; }
-    .theme-plum { --preview-stamp:#7452a0;--preview-stamp-ink:#fff8ed;background:linear-gradient(140deg,#f8f0ff,#d7c1e7 58%,#efe0d7);color:#3c2d52; }
     .stamp-theme-name { color: var(--text); font-size: 11px; font-weight: 780; text-align: center; }
     .campaign-panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
     .section-kicker { display: block; margin: 0 0 7px; color: var(--bonus-gold); font-size: 9px; font-weight: 900; letter-spacing: 1.8px; }
@@ -675,7 +667,6 @@
       .customer-selection-actions { display: grid; grid-template-columns: 1fr 1fr; }
       .customer-selection-actions .btn { width: 100%; }
       .stamp-theme-options { grid-template-columns: repeat(2,minmax(0,1fr)); }
-      .stamp-theme-option:last-child { grid-column: 1 / -1; }
       .campaign-panel-heading { align-items: center; }
     }
   </style>
@@ -695,7 +686,7 @@
   <div class="app">
     <header class="topbar">
       <div class="brand">
-        <img src="icons/icon-192.png" alt="Daimi loqosu" />
+        <span class="brand-logo-frame"><img src="logo/erasebg-transformed.png" alt="Daimi loqosu" /></span>
         <div><strong>Daimi</strong><span>PERSONEL VƏ ADMİN</span></div>
       </div>
       <div class="top-actions">
@@ -798,14 +789,16 @@
               <legend>Müştəri kartının dizaynı</legend>
               <p class="field-help">Kartın rəng və möhür görünüşü müştəri səhifəsində tətbiq olunacaq.</p>
               <div class="stamp-theme-options">
-                <label class="stamp-theme-option is-selected" data-stamp-choice="amber"><input type="radio" name="stamp_card_theme" value="amber" checked /><span class="stamp-theme-preview theme-amber"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>✓</i><i>✓</i><i>3</i><i>4</i><i>5</i></span><b>ZƏFƏRAN</b></span><span class="stamp-theme-name">Zəfəran</span></label>
-                <label class="stamp-theme-option" data-stamp-choice="midnight"><input type="radio" name="stamp_card_theme" value="midnight" /><span class="stamp-theme-preview theme-midnight"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>✦</i><i>✦</i><i>3</i><i>4</i><i>5</i></span><b>GECƏ İŞIQLARI</b></span><span class="stamp-theme-name">Gecə</span></label>
-                <label class="stamp-theme-option" data-stamp-choice="citrus"><input type="radio" name="stamp_card_theme" value="citrus" /><span class="stamp-theme-preview theme-citrus"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>✿</i><i>✿</i><i>3</i><i>4</i><i>5</i></span><b>SİTRUS BAĞI</b></span><span class="stamp-theme-name">Sitrus</span></label>
-                <label class="stamp-theme-option" data-stamp-choice="terracotta"><input type="radio" name="stamp_card_theme" value="terracotta" /><span class="stamp-theme-preview theme-terracotta"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>◆</i><i>◆</i><i>3</i><i>4</i><i>5</i></span><b>TERRAKOTA</b></span><span class="stamp-theme-name">Terrakota</span></label>
-                <label class="stamp-theme-option" data-stamp-choice="forest"><input type="radio" name="stamp_card_theme" value="forest" /><span class="stamp-theme-preview theme-forest"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>❧</i><i>❧</i><i>3</i><i>4</i><i>5</i></span><b>MEŞƏ YOLU</b></span><span class="stamp-theme-name">Meşə</span></label>
-                <label class="stamp-theme-option" data-stamp-choice="ocean"><input type="radio" name="stamp_card_theme" value="ocean" /><span class="stamp-theme-preview theme-ocean"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>≈</i><i>≈</i><i>3</i><i>4</i><i>5</i></span><b>SAHİL DALĞASI</b></span><span class="stamp-theme-name">Okean</span></label>
-                <label class="stamp-theme-option" data-stamp-choice="rose"><input type="radio" name="stamp_card_theme" value="rose" /><span class="stamp-theme-preview theme-rose"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>✿</i><i>✿</i><i>3</i><i>4</i><i>5</i></span><b>GÜL BAĞI</b></span><span class="stamp-theme-name">Gül bağı</span></label>
-                <label class="stamp-theme-option" data-stamp-choice="plum"><input type="radio" name="stamp_card_theme" value="plum" /><span class="stamp-theme-preview theme-plum"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>✧</i><i>✧</i><i>3</i><i>4</i><i>5</i></span><b>GECƏ BƏNÖVŞƏSİ</b></span><span class="stamp-theme-name">Bənövşə</span></label>
+                <label class="stamp-theme-option is-selected" data-stamp-choice="sunset-ember"><input type="radio" name="stamp_card_theme" value="sunset-ember" checked /><span class="stamp-theme-preview theme-sunset-ember"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>✓</i><i>✓</i><i>3</i><i>4</i><i>5</i></span><b>SUNSET EMBER</b></span><span class="stamp-theme-name">Sunset Ember</span></label>
+                <label class="stamp-theme-option" data-stamp-choice="midnight-carbon"><input type="radio" name="stamp_card_theme" value="midnight-carbon" /><span class="stamp-theme-preview theme-midnight-carbon"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>✓</i><i>✓</i><i>3</i><i>4</i><i>5</i></span><b>MIDNIGHT CARBON</b></span><span class="stamp-theme-name">Midnight Carbon</span></label>
+                <label class="stamp-theme-option" data-stamp-choice="emerald-matcha"><input type="radio" name="stamp_card_theme" value="emerald-matcha" /><span class="stamp-theme-preview theme-emerald-matcha"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>✓</i><i>✓</i><i>3</i><i>4</i><i>5</i></span><b>EMERALD MATCHA</b></span><span class="stamp-theme-name">Emerald Matcha</span></label>
+                <label class="stamp-theme-option" data-stamp-choice="royal-cobalt"><input type="radio" name="stamp_card_theme" value="royal-cobalt" /><span class="stamp-theme-preview theme-royal-cobalt"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>✓</i><i>✓</i><i>3</i><i>4</i><i>5</i></span><b>ROYAL COBALT</b></span><span class="stamp-theme-name">Royal Cobalt</span></label>
+                <label class="stamp-theme-option" data-stamp-choice="berry-velvet"><input type="radio" name="stamp_card_theme" value="berry-velvet" /><span class="stamp-theme-preview theme-berry-velvet"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>✓</i><i>✓</i><i>3</i><i>4</i><i>5</i></span><b>BERRY VELVET</b></span><span class="stamp-theme-name">Berry Velvet</span></label>
+                <label class="stamp-theme-option" data-stamp-choice="espresso-roast"><input type="radio" name="stamp_card_theme" value="espresso-roast" /><span class="stamp-theme-preview theme-espresso-roast"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>✓</i><i>✓</i><i>3</i><i>4</i><i>5</i></span><b>ESPRESSO ROAST</b></span><span class="stamp-theme-name">Espresso Roast</span></label>
+                <label class="stamp-theme-option" data-stamp-choice="ocean-teal"><input type="radio" name="stamp_card_theme" value="ocean-teal" /><span class="stamp-theme-preview theme-ocean-teal"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>✓</i><i>✓</i><i>3</i><i>4</i><i>5</i></span><b>OCEAN TEAL</b></span><span class="stamp-theme-name">Ocean Teal</span></label>
+                <label class="stamp-theme-option" data-stamp-choice="solar-amber"><input type="radio" name="stamp_card_theme" value="solar-amber" /><span class="stamp-theme-preview theme-solar-amber"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>✓</i><i>✓</i><i>3</i><i>4</i><i>5</i></span><b>SOLAR AMBER</b></span><span class="stamp-theme-name">Solar Amber</span></label>
+                <label class="stamp-theme-option" data-stamp-choice="slate-minimal"><input type="radio" name="stamp_card_theme" value="slate-minimal" /><span class="stamp-theme-preview theme-slate-minimal"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>✓</i><i>✓</i><i>3</i><i>4</i><i>5</i></span><b>SLATE MINIMAL</b></span><span class="stamp-theme-name">Slate Minimal</span></label>
+                <label class="stamp-theme-option" data-stamp-choice="neon-violet"><input type="radio" name="stamp_card_theme" value="neon-violet" /><span class="stamp-theme-preview theme-neon-violet"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>✓</i><i>✓</i><i>3</i><i>4</i><i>5</i></span><b>NEON VIOLET</b></span><span class="stamp-theme-name">Neon Violet</span></label>
               </div>
             </fieldset>
             <div class="field">
@@ -1061,9 +1054,10 @@
         document.getElementById('lightThemeBtn').setAttribute('aria-pressed', String(isLight));
         document.getElementById('darkThemeBtn').setAttribute('aria-pressed', String(!isLight));
       };
-      const restaurantThemeNames = ['amber', 'midnight', 'citrus', 'terracotta', 'forest', 'ocean', 'rose', 'plum'];
+      const restaurantThemeNames = ['sunset-ember', 'midnight-carbon', 'emerald-matcha', 'royal-cobalt', 'berry-velvet', 'espresso-roast', 'ocean-teal', 'solar-amber', 'slate-minimal', 'neon-violet'];
+      const legacyRestaurantThemeNames = { amber: 'solar-amber', midnight: 'midnight-carbon', citrus: 'emerald-matcha', terracotta: 'sunset-ember', forest: 'emerald-matcha', ocean: 'ocean-teal', rose: 'berry-velvet', plum: 'neon-violet' };
       const applyRestaurantTheme = theme => {
-        const selected = restaurantThemeNames.includes(theme) ? theme : 'amber';
+        const selected = restaurantThemeNames.includes(theme) ? theme : legacyRestaurantThemeNames[theme] || 'solar-amber';
         document.body.dataset.restaurantTheme = selected;
         return selected;
       };
@@ -1740,7 +1734,7 @@
 
       function fillSettings(data) {
         document.getElementById('stampGoalInput').value = String(data.stamp_goal || 5);
-        const selectedTheme = ['amber', 'midnight', 'citrus', 'terracotta', 'forest', 'ocean', 'rose', 'plum'].includes(data.stamp_card_theme) ? data.stamp_card_theme : 'amber';
+        const selectedTheme = restaurantThemeNames.includes(data.stamp_card_theme) ? data.stamp_card_theme : legacyRestaurantThemeNames[data.stamp_card_theme] || 'solar-amber';
         applyRestaurantTheme(selectedTheme);
         document.querySelectorAll('input[name="stamp_card_theme"]').forEach(input => {
           input.checked = input.value === selectedTheme;
@@ -2086,7 +2080,7 @@
           menu_json: menu,
           campaign_default_hours: Number(document.getElementById('campaignDefaultHoursInput').value || 1),
           campaign_default_message: document.getElementById('campaignDefaultMessageInput').value.trim(),
-          stamp_card_theme: document.querySelector('input[name="stamp_card_theme"]:checked')?.value || 'amber',
+          stamp_card_theme: document.querySelector('input[name="stamp_card_theme"]:checked')?.value || 'solar-amber',
         };
         button.disabled = true;
         showMessage(message, '', false);

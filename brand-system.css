@@ -72,6 +72,19 @@ body:not(.light-mode) {
   --accent-soft: #302018;
 }
 
+/* The restaurant's saved card preset is also the accent system for its pages. */
+body[data-restaurant-theme="sunset-ember"] { --daimi-accent: #d94f16; --daimi-accent-strong: #b83b0c; --daimi-accent-ink: #fff8ef; --daimi-focus: #e76b32; --accent-soft: #fbe5da; }
+body[data-restaurant-theme="midnight-carbon"] { --daimi-accent: #767fff; --daimi-accent-strong: #5964ed; --daimi-accent-ink: #11152b; --daimi-focus: #8b93ff; --accent-soft: #e9eaff; }
+body[data-restaurant-theme="emerald-matcha"] { --daimi-accent: #72d29c; --daimi-accent-strong: #3d9c6a; --daimi-accent-ink: #103a28; --daimi-focus: #4ba875; --accent-soft: #e2f5e9; }
+body[data-restaurant-theme="royal-cobalt"] { --daimi-accent: #6bb7f3; --daimi-accent-strong: #317bb9; --daimi-accent-ink: #082849; --daimi-focus: #3984c9; --accent-soft: #e3f1fc; }
+body[data-restaurant-theme="berry-velvet"] { --daimi-accent: #efadc4; --daimi-accent-strong: #b85a7b; --daimi-accent-ink: #39172b; --daimi-focus: #c66a8c; --accent-soft: #f8e7ee; }
+body[data-restaurant-theme="espresso-roast"] { --daimi-accent: #dfbd98; --daimi-accent-strong: #996644; --daimi-accent-ink: #342014; --daimi-focus: #a47755; --accent-soft: #f2e8dc; }
+body[data-restaurant-theme="ocean-teal"] { --daimi-accent: #8ce7e2; --daimi-accent-strong: #278d91; --daimi-accent-ink: #073b40; --daimi-focus: #2e9998; --accent-soft: #def4f2; }
+body[data-restaurant-theme="solar-amber"] { --daimi-accent: #ffbd57; --daimi-accent-strong: #ce650e; --daimi-accent-ink: #2d1708; --daimi-focus: #d96f17; --accent-soft: #fff0d4; }
+body[data-restaurant-theme="slate-minimal"] { --daimi-accent: #536a7e; --daimi-accent-strong: #34495d; --daimi-accent-ink: #ffffff; --daimi-focus: #405b72; --accent-soft: #e6ecf1; }
+body[data-restaurant-theme="neon-violet"] { --daimi-accent: #d2b1ff; --daimi-accent-strong: #8154b5; --daimi-accent-ink: #2a1645; --daimi-focus: #9666cc; --accent-soft: #eee5f8; }
+body[data-restaurant-theme] { --accent: var(--daimi-accent); --accent-text: var(--daimi-accent-ink); --gold: var(--daimi-accent); --bonus-gold: var(--daimi-accent-strong); --toggle-active: var(--daimi-accent); --toggle-active-text: var(--daimi-accent-ink); }
+
 html { min-height: 100%; background: var(--daimi-bg); }
 body {
   min-height: 100vh;
@@ -94,27 +107,33 @@ select:focus-visible, summary:focus-visible {
 /* Customer card and account entry */
 body.daimi-customer { padding: max(22px, env(safe-area-inset-top)) 24px 36px; }
 body.daimi-customer .app {
-  width: min(100%, 1000px);
+  width: min(100%, 800px);
   max-width: none;
   margin: 0 auto;
+  box-sizing: border-box;
   gap: 22px;
   align-items: stretch;
 }
 .top-bar {
+  width: 100%;
+  box-sizing: border-box;
   min-height: 76px;
   padding: 12px 0;
   border-bottom: 1px solid var(--daimi-line);
 }
 .brand-pill { gap: 12px; }
-.brand-pill img {
-  width: 48px;
-  height: 48px;
-  padding: 2px;
-  border: 1px solid var(--daimi-line);
-  border-radius: 15px;
+.brand-logo-frame {
+  position: relative;
+  display: block;
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 18px;
   background: #fff;
-  object-fit: contain;
+  box-shadow: 0 6px 16px rgba(20,35,47,.13);
 }
+.brand-logo-frame img { position: absolute; top: 50%; left: 50%; display: block; width: 102px; height: 102px; max-width: none; padding: 0; border: 0; border-radius: 0; background: transparent; object-fit: contain; transform: translate(-50%,-50%); }
 .brand-pill strong { font-size: 22px; font-weight: 760; letter-spacing: -.8px; }
 .brand-pill span { margin-top: 2px; color: var(--daimi-muted); font-size: 11px; font-weight: 650; letter-spacing: .08em; }
 .top-actions { flex-flow: row wrap; align-items: center; gap: 8px; }
@@ -207,30 +226,125 @@ body.light-mode .input { background: #ffffff !important; border-color: #cbd4dc; 
 .about-title, .title { color: var(--daimi-ink); letter-spacing: -.035em; }
 .about-desc, .sub, .about-meta { color: var(--daimi-muted); }
 body.daimi-customer .loyalty-card-top {
-  --loyalty-ink: #24140b;
-  --loyalty-border: #d84a00;
-  --stamp-empty: #fff5ee;
-  --stamp-empty-border: #ffd3b8;
-  --stamp-empty-ink: #7c3100;
-  --stamp-filled: #24140b;
-  --stamp-filled-ink: #fff4e8;
-  --loyalty-shadow: none;
+  isolation: isolate;
   border: 1px solid var(--loyalty-border);
-  border-radius: 19px;
-  background: var(--daimi-accent) !important;
-  box-shadow: none;
+  border-radius: 22px;
+  background: var(--loyalty-panel) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.13), 0 18px 38px color-mix(in srgb, var(--loyalty-border) 18%, transparent);
+}
+body.daimi-customer .loyalty-card-top::after {
+  position: absolute;
+  z-index: 0;
+  top: -61px;
+  right: -40px;
+  width: 150px;
+  height: 150px;
+  border: 1px solid color-mix(in srgb, var(--loyalty-ink) 7%, transparent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 12px color-mix(in srgb, var(--loyalty-ink) 1.5%, transparent), 0 0 0 28px color-mix(in srgb, var(--loyalty-ink) 1%, transparent);
+  content: "";
+  pointer-events: none;
+}
+body.daimi-customer .loyalty-card-top > * { position: relative; z-index: 1; }
+body.daimi-customer .loyalty-card-top .merchant-heading {
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 21px;
 }
 .loyalty-card-top .rest-name, .loyalty-card-top .progress-text { color: var(--loyalty-ink); }
-#bonusMainAmount { color: #9a7200 !important; }
-body:not(.light-mode) #bonusMainAmount { color: #ffd34e !important; }
+body.daimi-customer .loyalty-card-top .rest-name { font-size: clamp(17px, 4.4vw, 20px); font-weight: 850; letter-spacing: -.45px; text-shadow: 0 1px 12px color-mix(in srgb, var(--loyalty-ink) 12%, transparent); }
+.loyalty-card-top .reward-banner { min-height: 29px; padding: 6px 13px; background: var(--badge-bg); color: var(--badge-ink); border-color: var(--badge-border); box-shadow: inset 0 1px 0 rgba(255,255,255,.11), 0 4px 12px rgba(0,0,0,.12); }
+.stamps-grid { width: 100%; max-width: 100%; flex-wrap: wrap; justify-content: center; gap: 8px 7px; }
+.stamp-slot { flex: 0 0 42px; width: 42px; height: 42px; border-width: 1.5px; box-shadow: inset 0 2px 3px rgba(255,255,255,.7), 0 5px 12px color-mix(in srgb, var(--stamp-empty-border) 20%, transparent); }
+.stamp-slot.filled { border-color: color-mix(in srgb, var(--stamp-filled-ink) 28%, var(--stamp-filled)); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -4px 8px rgba(0,0,0,.16), 0 0 0 3px color-mix(in srgb, var(--stamp-filled) 22%, transparent), 0 7px 15px color-mix(in srgb, var(--stamp-filled) 38%, transparent); }
+.loyalty-card-top .progress-text { width: max-content; max-width: 100%; margin: 3px auto 0; padding: 7px 13px; border: 1px solid color-mix(in srgb, var(--loyalty-ink) 27%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--loyalty-ink) 11%, transparent); font-size: 11px; font-weight: 850; letter-spacing: .2px; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--loyalty-ink) 12%, transparent); }
+.stamp-theme-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.stamp-theme-preview[class*="theme-"] { background: var(--loyalty-panel); color: var(--loyalty-ink); }
+.stamp-theme-preview[class*="theme-"] strong, .stamp-theme-preview[class*="theme-"] b { position: relative; z-index: 1; color: inherit; }
+.stamp-theme-preview[class*="theme-"] .preview-stamps i { background: var(--stamp-empty); border-color: var(--stamp-empty-border); color: var(--stamp-empty-ink); }
+.stamp-theme-preview[class*="theme-"] .preview-stamps i:nth-child(-n+2) { background: var(--stamp-filled); border-color: var(--stamp-filled); color: var(--stamp-filled-ink); }
+
+@media (max-width: 430px) {
+  body.daimi-customer .loyalty-card-top { padding: 17px 13px 15px; border-radius: 20px; }
+  body.daimi-customer .loyalty-card-top .merchant-heading { margin-bottom: 18px; }
+  .stamps-grid { gap: 8px 7px; }
+  .stamp-slot { flex-basis: 41px; width: 41px; height: 41px; }
+}
+
+@media (max-width: 360px) {
+  body.daimi-customer .loyalty-card-top { padding-inline: 11px; }
+  body.daimi-customer .loyalty-card-top .merchant-heading { align-items: flex-start; }
+  .stamp-slot { flex-basis: 39px; width: 39px; height: 39px; }
+}
+
+.loyalty-card-top[data-card-theme="sunset-ember"], .stamp-theme-preview.theme-sunset-ember {
+  --loyalty-panel: radial-gradient(circle at 88% 14%, rgba(255,197,135,.13) 0 2px, transparent 3px), repeating-linear-gradient(135deg, transparent 0 22px, rgba(255,241,221,.025) 22px 23px), linear-gradient(135deg,#8c2b0b 0%,#d94f16 56%,#4b1c15 100%);
+  --loyalty-ink: #fff8ef; --loyalty-border: #f08b58; --stamp-empty: #fff4e7; --stamp-empty-border: #ffd0a6; --stamp-empty-ink: #603014; --stamp-filled: #28140e; --stamp-filled-ink: #fff4e6; --badge-bg: #32150e; --badge-ink: #ffe0b2; --badge-border: #6f321e;
+}
+.loyalty-card-top[data-card-theme="midnight-carbon"], .stamp-theme-preview.theme-midnight-carbon {
+  --loyalty-panel: radial-gradient(circle at 88% 16%, rgba(125,137,255,.24), transparent 26%), repeating-linear-gradient(90deg, transparent 0 30px, rgba(224,228,255,.018) 30px 31px), linear-gradient(135deg,#11141b 0%,#292d3a 54%,#171a22 100%);
+  --loyalty-ink: #f7f8ff; --loyalty-border: #777fba; --stamp-empty: #f5f4ff; --stamp-empty-border: #c6c9ff; --stamp-empty-ink: #33376f; --stamp-filled: #767fff; --stamp-filled-ink: #11152b; --badge-bg: #10121b; --badge-ink: #e3e5ff; --badge-border: #686fc0;
+}
+.loyalty-card-top[data-card-theme="emerald-matcha"], .stamp-theme-preview.theme-emerald-matcha {
+  --loyalty-panel: repeating-radial-gradient(circle at 92% 12%, transparent 0 18px, rgba(207,255,224,.025) 19px 20px), linear-gradient(135deg,#0d352b 0%,#1b6045 55%,#102c27 100%);
+  --loyalty-ink: #f2fff7; --loyalty-border: #69bd92; --stamp-empty: #edfff4; --stamp-empty-border: #b8f3cf; --stamp-empty-ink: #1d5039; --stamp-filled: #9af0bd; --stamp-filled-ink: #113528; --badge-bg: #09271f; --badge-ink: #dfffea; --badge-border: #57a57b;
+}
+.loyalty-card-top[data-card-theme="royal-cobalt"], .stamp-theme-preview.theme-royal-cobalt {
+  --loyalty-panel: radial-gradient(circle at 92% 13%, rgba(121,201,255,.2) 0 2px, transparent 3px), repeating-linear-gradient(0deg, transparent 0 27px, rgba(218,239,255,.022) 27px 28px), linear-gradient(135deg,#08294e 0%,#145da1 55%,#071b36 100%);
+  --loyalty-ink: #f5fbff; --loyalty-border: #65a9e2; --stamp-empty: #f6fbff; --stamp-empty-border: #c1ddf6; --stamp-empty-ink: #154778; --stamp-filled: #8dcaff; --stamp-filled-ink: #082849; --badge-bg: #061d39; --badge-ink: #d9efff; --badge-border: #4e92cf;
+}
+.loyalty-card-top[data-card-theme="berry-velvet"], .stamp-theme-preview.theme-berry-velvet {
+  --loyalty-panel: radial-gradient(ellipse at 98% 4%, rgba(255,176,204,.16), transparent 38%), repeating-linear-gradient(45deg, transparent 0 28px, rgba(255,231,238,.02) 28px 29px), linear-gradient(140deg,#41172d 0%,#782b4c 55%,#2c1028 100%);
+  --loyalty-ink: #fff4f7; --loyalty-border: #bd7190; --stamp-empty: #fff3f6; --stamp-empty-border: #edbfd0; --stamp-empty-ink: #6a2c45; --stamp-filled: #f0bfd1; --stamp-filled-ink: #39172b; --badge-bg: #2c1023; --badge-ink: #ffe7ef; --badge-border: #aa587a;
+}
+.loyalty-card-top[data-card-theme="espresso-roast"], .stamp-theme-preview.theme-espresso-roast {
+  --loyalty-panel: radial-gradient(ellipse at 90% 14%, rgba(255,225,187,.15), transparent 28%), repeating-linear-gradient(125deg, transparent 0 25px, rgba(255,242,223,.02) 25px 26px), linear-gradient(135deg,#392117 0%,#70432c 55%,#291914 100%);
+  --loyalty-ink: #fff5e8; --loyalty-border: #bd8d68; --stamp-empty: #f9ead5; --stamp-empty-border: #e8c8a4; --stamp-empty-ink: #5c3927; --stamp-filled: #dfbd98; --stamp-filled-ink: #342014; --badge-bg: #24140d; --badge-ink: #f5d9b8; --badge-border: #9a6c4c;
+}
+.loyalty-card-top[data-card-theme="ocean-teal"], .stamp-theme-preview.theme-ocean-teal {
+  --loyalty-panel: repeating-radial-gradient(ellipse at 100% 100%, transparent 0 17px, rgba(190,255,252,.03) 18px 19px), linear-gradient(135deg,#063a40 0%,#08747a 54%,#052c38 100%);
+  --loyalty-ink: #efffff; --loyalty-border: #4bc5c2; --stamp-empty: #f0ffff; --stamp-empty-border: #b9eeee; --stamp-empty-ink: #10545a; --stamp-filled: #8ce7e2; --stamp-filled-ink: #073b40; --badge-bg: #042d32; --badge-ink: #d7ffff; --badge-border: #36aaa9;
+}
+.loyalty-card-top[data-card-theme="solar-amber"], .stamp-theme-preview.theme-solar-amber {
+  --loyalty-panel: radial-gradient(circle at 88% 14%, rgba(255,245,182,.22), transparent 24%), repeating-linear-gradient(135deg, transparent 0 24px, rgba(85,37,4,.028) 24px 25px), linear-gradient(135deg,#f15a08 0%,#ffad32 55%,#ca4505 100%);
+  --loyalty-ink: #2d1708; --loyalty-border: #b83f04; --stamp-empty: #fff1d9; --stamp-empty-border: #f6d0a1; --stamp-empty-ink: #67310b; --stamp-filled: #21160e; --stamp-filled-ink: #fff3df; --badge-bg: #21160e; --badge-ink: #ffe08a; --badge-border: #58341a;
+}
+.loyalty-card-top[data-card-theme="slate-minimal"], .stamp-theme-preview.theme-slate-minimal {
+  --loyalty-panel: radial-gradient(circle at 90% 10%, rgba(255,255,255,.85), transparent 28%), repeating-linear-gradient(135deg, transparent 0 30px, rgba(45,62,79,.018) 30px 31px), linear-gradient(145deg,#f7fafc 0%,#e4ebf2 58%,#d3dde7 100%);
+  --loyalty-ink: #172433; --loyalty-border: #6d8193; --stamp-empty: #ffffff; --stamp-empty-border: #778b9d; --stamp-empty-ink: #273d50; --stamp-filled: #263b4e; --stamp-filled-ink: #ffffff; --badge-bg: #172433; --badge-ink: #f5f9fc; --badge-border: #405568;
+}
+.loyalty-card-top[data-card-theme="neon-violet"], .stamp-theme-preview.theme-neon-violet {
+  --loyalty-panel: radial-gradient(circle at 90% 12%, rgba(205,165,255,.21), transparent 26%), repeating-linear-gradient(135deg, transparent 0 23px, rgba(247,229,255,.024) 23px 24px), linear-gradient(135deg,#241039 0%,#57308a 56%,#1d0e31 100%);
+  --loyalty-ink: #fff8ff; --loyalty-border: #ba94e6; --stamp-empty: #fbf5ff; --stamp-empty-border: #e0caf6; --stamp-empty-ink: #51356f; --stamp-filled: #d2b1ff; --stamp-filled-ink: #2a1645; --badge-bg: #190c2b; --badge-ink: #f2e4ff; --badge-border: #9e75cf;
+}
+#bonusMainAmount {
+  color: #a66b00 !important;
+  background-image: linear-gradient(105deg,#9b6200 0%,#dfa900 30%,#ffe16b 49%,#c88400 72%,#9b6200 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -.025em;
+}
+body:not(.light-mode) #bonusMainAmount {
+  color: #ffd84d !important;
+  background-image: linear-gradient(105deg,#f0b91e 0%,#ffe875 34%,#fff4b0 50%,#f5c535 74%,#ffe875 100%);
+}
 #bonusCarryoverText {
   gap: 6px;
   align-items: center;
-  padding: 5px 9px;
-  border-radius: 8px;
-  background: #fff1bd !important;
-  color: #5c4300 !important;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  color: #a66b00 !important;
+  box-shadow: none;
+  font-weight: 750;
 }
+body:not(.light-mode) #bonusCarryoverText { color: #ffd84d !important; }
+.stat-box:has(#bonusBalanceText) > small,
+.stat-box:has(#bonusBalanceText) > small .stat-icon { color: #a66b00; }
+body:not(.light-mode) .stat-box:has(#bonusBalanceText) > small,
+body:not(.light-mode) .stat-box:has(#bonusBalanceText) > small .stat-icon { color: #ffd84d; }
 #bonusCarryoverText::before {
   content: "";
   flex: 0 0 14px;
@@ -240,8 +354,10 @@ body:not(.light-mode) #bonusMainAmount { color: #ffd34e !important; }
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 2.64-6.36'/%3E%3Cpath d='M3 4v5h5'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 2.64-6.36'/%3E%3Cpath d='M3 4v5h5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.stat-box small { display: flex; align-items: center; gap: 7px; color: var(--daimi-muted); }
-.stat-box .stat-icon { width: 16px; height: 16px; flex: 0 0 16px; color: var(--daimi-accent-strong); }
+.stat-box small { display: flex; align-items: center; gap: 8px; color: var(--daimi-muted); }
+.stat-box .stat-icon { width: 20px; height: 20px; flex: 0 0 20px; color: var(--daimi-accent-strong); }
+body.daimi-customer #pushOptInBtn { border-color: var(--border); background: var(--surface); color: var(--text-main); box-shadow: none; }
+body.daimi-customer #pushOptInBtn:hover:not(:disabled) { border-color: var(--text-muted); background: var(--surface-soft); color: var(--text-main); transform: translateY(-1px); }
 .reward-banner { border-radius: 10px; }
 .stamps-grid > * { transition: transform .18s ease; }
 .stamps-grid > *:hover { transform: translateY(-2px); }
@@ -263,14 +379,16 @@ body:not(.daimi-customer) .app.admin-expanded { width: min(100%, 1160px); }
 }
 .brand { gap: 12px; }
 .brand > img {
-  width: 46px;
-  height: 46px;
-  padding: 2px;
-  border: 1px solid var(--daimi-line);
-  border-radius: 13px;
+  display: block;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
   background: #fff;
   object-fit: contain;
-  box-shadow: none;
+  object-position: center;
+  box-shadow: 0 6px 16px rgba(20,35,47,.13);
 }
 .brand strong { color: var(--daimi-ink); font-size: 20px; letter-spacing: -.7px; }
 .brand span { color: var(--daimi-muted); font-size: 10px; letter-spacing: .11em; }
@@ -349,8 +467,46 @@ tbody tr:hover { background: var(--accent-soft); }
 .sa-panel input, .sa-panel select { border-color: var(--daimi-line); border-radius: 10px; background: var(--daimi-surface); color: var(--daimi-ink); }
 .sa-restaurant, .sa-credentials { border-color: var(--daimi-line); background: var(--daimi-surface-2); color: var(--daimi-ink); }
 
+/* Quiet depth and consistent touch targets across account and staff screens. */
+body:not(.daimi-customer) .topbar,
+body:not(.daimi-customer) .card,
+body:not(.daimi-customer) #cashierPanel,
+body:not(.daimi-customer) #adminPanel {
+  border-radius: 22px;
+  box-shadow: 0 18px 44px rgba(10, 16, 22, .09), inset 0 1px 0 rgba(255,255,255,.48);
+}
+body:not(.daimi-customer):not(.light-mode) .topbar,
+body:not(.daimi-customer):not(.light-mode) .card,
+body:not(.daimi-customer):not(.light-mode) #cashierPanel,
+body:not(.daimi-customer):not(.light-mode) #adminPanel {
+  box-shadow: 0 22px 52px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.045);
+}
+body:not(.daimi-customer) .btn,
+body:not(.daimi-customer) .btn-primary,
+body:not(.daimi-customer) .btn.btn-primary { border-radius: 12px; letter-spacing: .005em; }
+body:not(.daimi-customer) .btn:active:not(:disabled),
+body:not(.daimi-customer) .btn-primary:active:not(:disabled) { transform: translateY(1px) scale(.99); }
+body:not(.daimi-customer) .tabs { scrollbar-width: thin; scrollbar-color: var(--daimi-line) transparent; }
+body:not(.daimi-customer) .tab { transition: background .18s ease, color .18s ease, box-shadow .18s ease; }
+body:not(.daimi-customer) .customer,
+body:not(.daimi-customer) .campaign-panel,
+body:not(.daimi-customer) .settings-theme-field { border-radius: 18px; }
+body:not(.daimi-customer) .table-wrap { border-radius: 15px; }
+body:not(.daimi-customer) thead th { position: sticky; top: 0; z-index: 1; }
+body:not(.daimi-customer) input:not([type="checkbox"]):not([type="radio"]),
+body:not(.daimi-customer) textarea,
+body:not(.daimi-customer) select { min-width: 0; }
+
+@media (min-width: 681px) and (max-width: 900px) {
+  body:not(.daimi-customer) { padding-inline: 16px; }
+  body:not(.daimi-customer) .app.admin-expanded { width: 100%; }
+  body:not(.daimi-customer) .stamp-theme-options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+}
+
 @media (max-width: 680px) {
   body.daimi-customer, body:not(.daimi-customer) { padding: max(12px, env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom)); }
+  .brand-logo-frame { flex-basis: 54px; width: 54px; height: 54px; border-radius: 16px; }
+  .brand-logo-frame img { width: 86px; height: 86px; }
   body.daimi-customer .app, body:not(.daimi-customer) .app { width: 100%; gap: 14px; }
   .top-bar, .topbar { min-height: 0; padding: 8px 0 12px; gap: 12px; }
   body:not(.daimi-customer) .topbar { padding: 10px 12px; }
@@ -365,6 +521,10 @@ tbody tr:hover { background: var(--accent-soft); }
   .btn, .btn-primary, .btn.btn-primary { min-height: 48px; }
   .customer-selection-toolbar { align-items: stretch; }
   .customer-selection-actions { display: grid; grid-template-columns: 1fr; }
+  body:not(.daimi-customer) .topbar,
+  body:not(.daimi-customer) .card,
+  body:not(.daimi-customer) #cashierPanel,
+  body:not(.daimi-customer) #adminPanel { border-radius: 19px; }
   .confirmation-panel { padding: 22px 18px; border-radius: 18px; }
 }
 
