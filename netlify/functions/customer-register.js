@@ -4,7 +4,8 @@ const {
   getCustomerColumns,
   hashAccessCode,
   isValidAccessCode,
-  resolveCustomerSchemaColumns
+  resolveCustomerSchemaColumns,
+  verifyAccessCode
 } = require('../lib/customer-credentials');
 const { normalizeAzerbaijanPhone } = require('../lib/phone');
 const { encodeQueryValue, isValidRestaurantSlug, parseJsonObject } = require('../lib/request');
@@ -67,16 +68,22 @@ exports.handler = async event => {
     const customerColumns = await getCustomerColumns(url, key);
     const { accountColumn, credentialColumns } = resolveCustomerSchemaColumns(customerColumns);
 
-    const existing = await sbFetch(
-      url,
-      key,
-      `customers?restaurant_id=eq.${encodeQueryValue(restaurant.id)}&phone=eq.${encodeQueryValue(phone)}&select=id`
-    );
-    if (existing?.length) {
-      return jsonResponse(409, { error: 'Bu telefon nömrəsi artıq qeydiyyatdan keçib. Daxil olun.' });
-    }
-
     const accessCodeHash = await hashAccessCode(accessCode);
+    const knownSelect = [...new Set(['id', accountColumn, ...credentialColumns, ...['first_name', 'last_name', 'phone'].filter(column => customerColumns.has(column))])];
+    const knownAccounts = await sbFetch(url, key,
+      `customers?phone=eq.${encodeQueryValue(phone)}&select=${knownSelect.join(',')}&limit=10`);
+    let matchedAccount = null;
+    for (const candidate of knownAccounts || []) {
+      for (const column of credentialColumns) {
+        if (candidate[column] && await verifyAccessCode(accessCode, candidate[column])) { matchedAccount = candidate; break; }
+      }
+      if (matchedAccount) break;
+    }
+    if (knownAccounts?.length && !matchedAccount) return jsonResponse(409, { error: 'Bu telefonla hesab artıq var. Mövcud giriş kodunuzla daxil olun.' });
+    if (matchedAccount) {
+      await ensureCustomerCard(url, key, restaurant.id, matchedAccount.id, legacyToken);
+      return jsonResponse(200, { customer: { id: matchedAccount.id, account_name: matchedAccount[accountColumn] || matchedAccount.phone, first_name: matchedAccount.first_name || fullName, last_name: matchedAccount.last_name || '', phone: matchedAccount.phone || phone } });
+    }
     const customerData = {
       restaurant_id: restaurant.id,
       [accountColumn]: phone

@@ -2,6 +2,13 @@
   const translations = {
     'MÜŞTƏRİ KARTI': ['КАРТА КЛИЕНТА', 'CUSTOMER CARD'],
     'Personel/Admin girişi': ['Вход персонала/администратора', 'Staff/Admin login'],
+    'Mətn': ['Текст', 'Text'],
+    'Bonus mətni': ['Текст бонуса', 'Bonus text'],
+    'Məsələn, 1 Kofe': ['Например, 1 кофе', 'For example, 1 coffee'],
+    'Bonus mətnini daxil edin.': ['Введите текст бонуса.', 'Enter the bonus text.'],
+    'Bonus mətnini 1-120 simvol arasında daxil edin.': ['Введите текст бонуса длиной от 1 до 120 символов.', 'Enter bonus text between 1 and 120 characters.'],
+    'Maksimum 120 simvol ola bilər.': ['Максимум 120 символов.', 'Maximum 120 characters.'],
+    'Bu QR kod başqa restorana aiddir. Bu restoranda xidmət almaq üçün müştəriyə məhz bu restoranın səhifəsindəki şəxsi QR kodunu açıb göstərməsini bildirin.': ['Этот QR-код относится к другому ресторану. Чтобы получить обслуживание здесь, откройте страницу именно этого ресторана и покажите его личный QR-код.', 'This QR code belongs to another restaurant. To be served here, open this restaurant’s page and show its own personal QR code.'],
     'Kassir/Admin girişi': ['Вход персонала/администратора', 'Staff/Admin login'],
     'Tema seçimi': ['Выбор темы', 'Theme selection'],
     'Dil seçimi': ['Выбор языка', 'Language selection'],

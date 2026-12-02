@@ -48,6 +48,8 @@ function getBonusCycleBalance(restaurant, card) {
   const storedBonus = getStoredBonusBalance(card);
   const mode = String(restaurant?.bonus_mode || 'fixed').trim().toLowerCase();
 
+  if (mode === 'text') return storedBonus;
+
   if (mode === 'percent') {
     const percentBonus = calculateBonusAmount(restaurant, getTotalSpent(card));
     return roundMoney(Math.max(storedBonus, percentBonus));

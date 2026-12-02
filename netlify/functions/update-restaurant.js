@@ -57,8 +57,15 @@ exports.handler = async (event) => {
       return fieldError('stampGoalInput', 'Möhür sayı 1-20 arası tam ədəd olmalıdır.');
     }
 
-    if (bonusMode !== 'fixed' && bonusMode !== 'percent') {
+    if (bonusMode !== 'fixed' && bonusMode !== 'percent' && bonusMode !== 'text') {
       return fieldError('bonusModeInput', 'Bonus rejimi düzgün seçilməyib.');
+    }
+    if (body.bonus_mode_text !== undefined && typeof body.bonus_mode_text !== 'string') {
+      return fieldError('bonusModeTextInput', 'Bonus mətni düzgün formatda daxil edin.');
+    }
+    const bonusModeText = typeof body.bonus_mode_text === 'string' ? body.bonus_mode_text.trim() : '';
+    if (Array.from(bonusModeText).length > 120 || (bonusMode === 'text' && !bonusModeText)) {
+      return fieldError('bonusModeTextInput', 'Bonus mətnini 1-120 simvol arasında daxil edin.');
     }
     if (!['amber', 'midnight', 'citrus', 'terracotta', 'forest', 'ocean', 'rose', 'plum'].includes(stampCardTheme)) {
       return fieldError('stampThemeField', 'Kart dizaynını siyahıdan seçin.');
@@ -74,6 +81,7 @@ exports.handler = async (event) => {
     const bonusValueInput = bonusMode === 'percent' ? body.bonus_percent : body.bonus_fixed_amount;
     const bonusValue = Number(bonusValueInput);
     if (
+      bonusMode !== 'text' && (
       bonusValueInput === undefined ||
       bonusValueInput === null ||
       (typeof bonusValueInput === 'string' && !bonusValueInput.trim()) ||
@@ -83,6 +91,7 @@ exports.handler = async (event) => {
       Math.round(bonusValue * 100) !== bonusValue * 100 ||
       (bonusMode === 'percent' && bonusValue > 100) ||
       (bonusMode === 'fixed' && bonusValue > 99999999.99)
+      )
     ) {
       return fieldError(
         'bonusValueInput',
@@ -99,6 +108,7 @@ exports.handler = async (event) => {
       { key: 'about', field: 'aboutInput', minimum: 2, maximum: 10000, optional: true },
       { key: 'address', field: 'addressInput', minimum: 2, maximum: 1000 },
       { key: 'reward_text', field: 'rewardTextInput', minimum: 0, maximum: 80, optional: true },
+      { key: 'bonus_description', field: 'bonusDescriptionInput', minimum: 0, maximum: 500, optional: true },
       { key: 'phone', field: 'restaurantPhoneInput', minimum: 0, maximum: 50, optional: true },
       { key: 'instagram', field: 'instagramInput', minimum: 0, maximum: 255, optional: true }
     ];
@@ -129,7 +139,9 @@ exports.handler = async (event) => {
     const patchPayload = {
       stamp_goal: stampGoal,
       bonus_mode: bonusMode,
+      bonus_mode_text: bonusModeText,
       reward_text: String(body.reward_text ?? 'BONUS').trim(),
+      bonus_description: String(body.bonus_description ?? '').trim(),
       name: String(body.name ?? '').trim(),
       about: String(body.about ?? '').trim(),
       address: String(body.address ?? '').trim(),
@@ -142,7 +154,8 @@ exports.handler = async (event) => {
     if (body.menu_json !== undefined) patchPayload.menu_json = body.menu_json;
     if (cashierPin) patchPayload.pin_code = cashierPin;
 
-    patchPayload[bonusMode === 'percent' ? 'bonus_percent' : 'bonus_fixed_amount'] = bonusValue;
+    if (bonusMode === 'percent') patchPayload.bonus_percent = bonusValue;
+    if (bonusMode === 'fixed') patchPayload.bonus_fixed_amount = bonusValue;
 
     let updated;
     const omittedSettings = new Set();
@@ -160,6 +173,8 @@ exports.handler = async (event) => {
         const missingColumn = missingMatch?.[1] || '';
         const columnsToOmit = missingColumn === 'campaign_default_hours' || missingColumn === 'campaign_default_message'
           ? ['campaign_default_hours', 'campaign_default_message']
+          : missingColumn === 'bonus_description' ? [missingColumn]
+          : missingColumn === 'bonus_mode_text' ? [missingColumn]
           : missingColumn === 'stamp_card_theme' ? [missingColumn] : [];
         if (!columnsToOmit.length || columnsToOmit.every(column => !(column in updatePayload))) throw error;
         columnsToOmit.forEach(column => { delete updatePayload[column]; omittedSettings.add(column); });
@@ -180,6 +195,8 @@ exports.handler = async (event) => {
     if (omittedSettings.has('stamp_card_theme')) {
       warnings.push('Kart dizaynı 20261201110000_card_design_and_qr_color.sql migration-ı tətbiq edilənədək saxlanmadı.');
     }
+    if (omittedSettings.has('bonus_description')) warnings.push('Bonus təsviri üçün 20261202100000_restaurant_payment_and_bonus_text.sql migration-ını tətbiq edin.');
+    if (omittedSettings.has('bonus_mode_text')) warnings.push('Bonus mətn rejimi üçün 20261202120000_add_bonus_mode_text.sql migration-ını tətbiq edin.');
     return {
       statusCode: 200,
       headers: JSON_HEADERS,

@@ -32,9 +32,9 @@ exports.handler = secureHandler('push-subscription', {
       `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id&limit=1`);
     const restaurant = restaurants?.[0];
     if (!restaurant) return jsonResponse(404, { error: 'Restoran tapılmadı.' });
-    const customers = await sbFetch(url, key,
-      `customers?id=eq.${encodeURIComponent(customerId)}&restaurant_id=eq.${encodeURIComponent(restaurant.id)}&select=id&limit=1`);
-    if (!customers?.[0]) return jsonResponse(404, { error: 'Müştəri bu restoranda tapılmadı.' });
+    const cards = await sbFetch(url, key,
+      `loyalty_cards?restaurant_id=eq.${encodeURIComponent(restaurant.id)}&visitor_token=eq.${encodeURIComponent(customerId)}&select=id&limit=1`);
+    if (!cards?.[0]) return jsonResponse(404, { error: 'Müştəri kartı bu restoranda tapılmadı.' });
 
     await sbFetch(url, key, 'push_subscriptions?on_conflict=restaurant_id%2Cendpoint', {
       method: 'POST',

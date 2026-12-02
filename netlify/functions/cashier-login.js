@@ -28,7 +28,7 @@ exports.handler = async event => {
       rows = await sbFetch(
         url,
         key,
-        `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,name,pin_code,stamp_goal,stamp_card_theme,reward_text,about,address,phone,instagram,menu_json,bonus_mode,bonus_fixed_amount,bonus_percent`
+        `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,name,pin_code,stamp_goal,stamp_card_theme,reward_text,bonus_mode_text,about,address,phone,instagram,menu_json,bonus_mode,bonus_fixed_amount,bonus_percent`
       );
     } catch (error) {
       if (!['42703', 'PGRST204'].includes(error.code)) throw error;

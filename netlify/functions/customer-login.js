@@ -65,26 +65,24 @@ exports.handler = async event => {
       ...['first_name', 'last_name', 'phone'].filter(column => customerColumns.has(column))
     ];
 
-    let customer = null;
+    let customer = [];
     if (phone && customerColumns.has('phone')) {
       const candidates = [...new Set([phone, `+994${phone}`, `0${phone}`])];
       for (const candidate of candidates) {
-        const matches = await sbFetch(url, key, `customers?restaurant_id=eq.${encodeQueryValue(restaurant.id)}&phone=eq.${encodeQueryValue(candidate)}&select=${selectColumns.join(',')}`);
-        if (matches?.[0]) { customer = matches[0]; break; }
+        const matches = await sbFetch(url, key, `customers?phone=eq.${encodeQueryValue(candidate)}&select=${selectColumns.join(',')}&limit=20`);
+        customer.push(...(matches || []));
       }
     } else if (accountName) {
       const { accountColumn } = resolveCustomerSchemaColumns(customerColumns);
-      const matches = await sbFetch(url, key, `customers?restaurant_id=eq.${encodeQueryValue(restaurant.id)}&${accountColumn}=eq.${encodeQueryValue(accountName)}&select=${selectColumns.join(',')}`);
-      customer = matches?.[0] || null;
+      const matches = await sbFetch(url, key, `customers?${accountColumn}=eq.${encodeQueryValue(accountName)}&select=${selectColumns.join(',')}&limit=20`);
+      customer = matches || [];
     }
     let codeMatches = false;
-    if (customer) {
-      for (const column of credentialColumns) {
-        if (customer[column] && await verifyAccessCode(accessCode, customer[column])) {
-          codeMatches = true;
-          break;
-        }
-      }
+    const candidates = customer;
+    customer = null;
+    for (const candidate of candidates) {
+      for (const column of credentialColumns) if (candidate[column] && await verifyAccessCode(accessCode, candidate[column])) { customer = candidate; codeMatches = true; break; }
+      if (codeMatches) break;
     }
     if (!customer || !codeMatches) {
       return jsonResponse(401, { error: 'Telefon nömrəsi və ya kod yanlışdır.' });

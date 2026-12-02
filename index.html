@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>Daimi — Rəqəmsal Sadiqlik Kartı</title>
+  <meta name="description" content="Daimi rəqəmsal sadiqlik kartı və restoran idarəetmə paneli." />
+  <meta name="page-type" content="software" />
+  <meta name="site-kind" content="software" />
+  <meta property="og:title" content="Daimi — Rəqəmsal Sadiqlik Kartı" />
+  <meta property="og:description" content="Rəqəmsal möhür kartı, bonuslar və restoran idarəetməsi." />
+  <meta property="og:type" content="website" />
   <link rel="icon" type="image/png" href="logo/erasebg-transformed.png" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./pwa.css" />
@@ -32,7 +38,7 @@
       }
     })();
   </script>
-  <style>
+<style>
     :root {
       color-scheme: light;
       --page-bg: #FAF5EB;
@@ -1287,75 +1293,65 @@
       #customerCard { padding: 12px; border-radius: 26px; }
       #customerCard .loyalty-card-top { padding: 20px 14px 18px; border-radius: 23px; }
     }
+
+    /* Super Admin panel styling; isolated from the customer page theme */
+    .sa-overlay { position:fixed; inset:0; z-index:7000; display:grid; place-items:center; padding:clamp(12px,3vw,28px); background:rgba(15,17,21,.66); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); }
+    .sa-panel { width:min(100%,1120px); max-height:min(92svh,920px); overflow:auto; padding:clamp(18px,3vw,30px); border:1px solid var(--border); border-radius:24px; background:var(--surface); color:var(--text-main); box-shadow:var(--shadow); }
+    .sa-header { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; margin-bottom:20px; padding-bottom:17px; border-bottom:1px solid var(--border); }
+    .sa-heading { margin:0; color:var(--text-main); font-size:clamp(23px,3vw,30px); font-weight:800; letter-spacing:-.04em; }
+    .sa-subtitle { margin:6px 0 0; color:var(--text-muted); font-size:14px; line-height:1.5; }
+    .sa-actions, .sa-row-actions, .sa-qr-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .sa-button { display:inline-flex; min-height:42px; align-items:center; justify-content:center; padding:9px 13px; border:1px solid var(--border); border-radius:12px; background:var(--surface); color:var(--text-main); font:700 13px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif; text-align:center; text-decoration:none; cursor:pointer; transition:transform .16s ease,border-color .16s ease,background .16s ease; }
+    .sa-button:hover:not(:disabled) { transform:translateY(-1px); border-color:var(--accent); }
+    .sa-button:focus-visible, .sa-search:focus-visible, .sa-create-field input:focus-visible { outline:3px solid color-mix(in srgb,var(--accent) 48%,transparent); outline-offset:2px; }
+    .sa-button-primary { border-color:var(--accent); background:var(--accent); color:var(--accent-text); }
+    .sa-button-primary:hover:not(:disabled) { background:color-mix(in srgb,var(--accent) 88%,var(--text-main)); }
+    .sa-button-danger { border-color:#a33d32; background:#a33d32; color:#fff; }
+    .sa-button-danger:hover:not(:disabled) { background:#872e26; }
+    .sa-button:disabled { cursor:wait; opacity:.6; }
+    .sa-search { display:block; width:100%; min-height:48px; margin:0 0 14px; padding:11px 14px; border:1px solid var(--border); border-radius:13px; outline:none; background:var(--surface-soft); color:var(--text-main); font:15px system-ui,-apple-system,"Segoe UI",sans-serif; }
+    .sa-search:focus, .sa-create-field input:focus { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent); }
+    .sa-create-form { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto auto; align-items:end; gap:10px; margin:0 0 14px; padding:15px; border:1px solid var(--border); border-radius:16px; background:var(--surface-soft); }
+    .sa-create-field, .sa-credentials label { display:grid; min-width:0; gap:7px; color:var(--text-muted); font-size:13px; font-weight:700; }
+    .sa-create-field input { width:100%; min-width:0; min-height:43px; padding:10px 12px; border:1px solid var(--border); border-radius:11px; outline:none; background:var(--surface); color:var(--text-main); font:15px system-ui,-apple-system,"Segoe UI",sans-serif; }
+    .sa-notice { margin:0 0 14px; padding:12px 14px; border:1px solid color-mix(in srgb,var(--accent) 35%,var(--border)); border-radius:12px; background:var(--surface-soft); color:var(--text-main); font-size:14px; }
+    .sa-list { display:grid; gap:10px; }
+    .sa-row { display:grid; grid-template-columns:minmax(180px,1fr) auto; align-items:center; gap:14px; padding:15px; border:1px solid var(--border); border-radius:16px; background:var(--surface); }
+    .sa-name { color:var(--text-main); font-size:15px; font-weight:800; }
+    .sa-slug { margin-top:4px; color:var(--text-muted); font-size:13px; overflow-wrap:anywhere; }
+    .sa-status { display:inline-flex; align-items:center; gap:7px; margin-top:9px; padding:5px 9px; border:1px solid rgba(61,107,78,.3); border-radius:999px; background:rgba(61,107,78,.09); color:#3d6b4e; font-size:12px; font-weight:750; }
+    .sa-status::before { width:7px; height:7px; border-radius:50%; background:currentColor; content:""; }
+    .sa-status.is-off { border-color:rgba(163,61,50,.3); background:rgba(163,61,50,.08); color:#a33d32; }
+    .sa-credentials { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; align-items:end; gap:10px; margin-top:-2px; padding:14px; border:1px solid var(--border); border-top:0; border-radius:0 0 15px 15px; background:var(--surface-soft); color:var(--text-main); }
+    .sa-credentials .sa-search { margin:0; }
+    .sa-qr-tools { display:grid; grid-template-columns:182px minmax(0,1fr); align-items:center; gap:16px; margin-top:-2px; padding:14px; border:1px solid var(--border); border-top:0; border-radius:0 0 15px 15px; background:var(--surface-soft); }
+    .sa-qr-preview { display:grid; width:182px; height:182px; place-items:center; padding:9px; border:1px solid var(--border); border-radius:13px; background:#fff; }
+    .sa-qr-preview img, .sa-qr-preview canvas { display:block; max-width:100%; height:auto; }
+    .sa-qr-copy { color:var(--text-muted); font-size:14px; line-height:1.55; overflow-wrap:anywhere; }
+    .sa-qr-copy strong { display:block; margin-bottom:6px; color:var(--text-main); font-size:16px; }
+    .sa-qr-actions { margin-top:12px; }
+    .sa-qr-status { min-height:20px; margin-top:8px; color:var(--text-muted); font-size:13px; }
+    .sa-empty { padding:24px 16px; border:1px dashed var(--border); border-radius:15px; color:var(--text-muted); text-align:center; }
+    @media (max-width:760px) {
+      .sa-overlay { place-items:end center; padding:0; }
+      .sa-panel { width:100%; max-height:94svh; padding:18px 14px calc(18px + env(safe-area-inset-bottom)); border-radius:22px 22px 0 0; }
+      .sa-header { align-items:flex-start; }
+      .sa-actions { flex-direction:column; align-items:stretch; }
+      .sa-actions .sa-button { width:100%; }
+      .sa-row { grid-template-columns:minmax(0,1fr); }
+      .sa-row-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .sa-row-actions .sa-button { width:100%; }
+      .sa-create-form { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .sa-create-field { grid-column:1 / -1; }
+      .sa-credentials { grid-template-columns:1fr; }
+      .sa-qr-tools { grid-template-columns:1fr; }
+      .sa-qr-preview { width:min(100%,182px); margin:auto; }
+    }
+    @media (max-width:420px) { .sa-header { flex-direction:column; } .sa-actions { width:100%; flex-direction:row; } .sa-actions .sa-button { flex:1; } .sa-create-form { grid-template-columns:1fr; } }
+
   </style>
-  <style id="daimi-premium-customer-design">
-    :root { --accent: #f59e0b; --accent-text: #21170b; --surface: #fffdf8; --surface-soft: #f6f0e4; --border: #e8decb; --shadow: 0 22px 56px rgba(69,48,18,.12); }
-    body:not(.light-mode) { --accent: #fbbf24; --accent-text: #21170b; --surface: #191b20; --surface-soft: #22252b; --border: #353840; --shadow: 0 24px 60px rgba(0,0,0,.34); }
-    body[data-restaurant-theme="amber"] { --page-bg:#faf5eb;--surface:#fffdf8;--surface-soft:#f6f0e4;--accent:#d19a36;--accent-text:#24190b;--bonus-ink:#9a6918;--border:#e5d5b4;--leaf:rgba(209,154,54,.12);--toggle-active:#d19a36;--toggle-active-text:#24190b; }
-    body[data-restaurant-theme="midnight"] { --page-bg:#eef0f2;--surface:#fcfcfb;--surface-soft:#e8eaed;--accent:#aeb8c7;--accent-text:#181c23;--bonus-ink:#8f7335;--border:#c8cbd0;--leaf:rgba(174,184,199,.12);--toggle-active:#aeb8c7;--toggle-active-text:#181c23; }
-    body[data-restaurant-theme="citrus"] { --page-bg:#f2f4e9;--surface:#fbfcf7;--surface-soft:#e9efdc;--accent:#7b9849;--accent-text:#f9faef;--bonus-ink:#687e37;--border:#d4dfb9;--leaf:rgba(123,152,73,.14);--toggle-active:#7b9849;--toggle-active-text:#fff; }
-    body[data-restaurant-theme="terracotta"] { --page-bg:#f6eee7;--surface:#fffaf6;--surface-soft:#f1e4d9;--accent:#bd7048;--accent-text:#fff8ee;--bonus-ink:#a55b37;--border:#e5c9b8;--leaf:rgba(189,112,72,.12);--toggle-active:#bd7048;--toggle-active-text:#fff8ee; }
-    body[data-restaurant-theme="forest"] { --page-bg:#edf2eb;--surface:#fbfcf8;--surface-soft:#e3ece2;--accent:#43835d;--accent-text:#f7fff8;--bonus-ink:#397650;--border:#c8ddcc;--leaf:rgba(67,131,93,.14);--toggle-active:#43835d;--toggle-active-text:#fff; }
-    body[data-restaurant-theme="ocean"] { --page-bg:#ebf2f4;--surface:#fbfdfe;--surface-soft:#e1edf0;--accent:#347f9e;--accent-text:#f4fbff;--bonus-ink:#276d89;--border:#c6dce2;--leaf:rgba(52,127,158,.13);--toggle-active:#347f9e;--toggle-active-text:#fff; }
-    body[data-restaurant-theme="rose"] { --page-bg:#f4edef;--surface:#fffafb;--surface-soft:#f0e4e8;--accent:#aa6578;--accent-text:#fff8f5;--bonus-ink:#985669;--border:#e4cbd0;--leaf:rgba(170,101,120,.12);--toggle-active:#aa6578;--toggle-active-text:#fff; }
-    body[data-restaurant-theme="plum"] { --page-bg:#f0edf4;--surface:#fdfbff;--surface-soft:#e9e2f0;--accent:#775a9c;--accent-text:#fff9ff;--bonus-ink:#684a8c;--border:#d9cde6;--leaf:rgba(119,90,156,.13);--toggle-active:#775a9c;--toggle-active-text:#fff; }
-    body:not(.light-mode)[data-restaurant-theme="amber"] { --page-bg:#171612;--surface:#201e19;--surface-soft:#2b2820;--accent:#e6b44e;--accent-text:#201808;--bonus-ink:#e6b44e;--border:#49402f;--leaf:rgba(230,180,78,.1);--toggle-active:#e6b44e;--toggle-active-text:#201808; }
-    body:not(.light-mode)[data-restaurant-theme="midnight"] { --page-bg:#101216;--surface:#191c22;--surface-soft:#242830;--accent:#bfc7d2;--accent-text:#191c22;--bonus-ink:#e0c478;--border:#424852;--leaf:rgba(191,199,210,.09);--toggle-active:#bfc7d2;--toggle-active-text:#191c22; }
-    body:not(.light-mode)[data-restaurant-theme="citrus"] { --page-bg:#131812;--surface:#1c231b;--surface-soft:#272f25;--accent:#9fbc62;--accent-text:#18210f;--bonus-ink:#b4cd77;--border:#414b35;--leaf:rgba(159,188,98,.1);--toggle-active:#9fbc62;--toggle-active-text:#18210f; }
-    body:not(.light-mode)[data-restaurant-theme="terracotta"] { --page-bg:#191411;--surface:#241c18;--surface-soft:#30251f;--accent:#d58b60;--accent-text:#25150e;--bonus-ink:#e3a077;--border:#4c3932;--leaf:rgba(213,139,96,.1);--toggle-active:#d58b60;--toggle-active-text:#25150e; }
-    body:not(.light-mode)[data-restaurant-theme="forest"] { --page-bg:#111713;--surface:#19221c;--surface-soft:#232e26;--accent:#70b487;--accent-text:#102017;--bonus-ink:#82c69a;--border:#34483c;--leaf:rgba(112,180,135,.11);--toggle-active:#70b487;--toggle-active-text:#102017; }
-    body:not(.light-mode)[data-restaurant-theme="ocean"] { --page-bg:#10171b;--surface:#192329;--surface-soft:#243137;--accent:#69b0cf;--accent-text:#10202a;--bonus-ink:#7dc4dc;--border:#34464f;--leaf:rgba(105,176,207,.1);--toggle-active:#69b0cf;--toggle-active-text:#10202a; }
-    body:not(.light-mode)[data-restaurant-theme="rose"] { --page-bg:#191417;--surface:#241b20;--surface-soft:#30242a;--accent:#cb8999;--accent-text:#28141b;--bonus-ink:#d597a6;--border:#4c3b42;--leaf:rgba(203,137,153,.1);--toggle-active:#cb8999;--toggle-active-text:#28141b; }
-    body:not(.light-mode)[data-restaurant-theme="plum"] { --page-bg:#15121a;--surface:#201b28;--surface-soft:#2b2435;--accent:#a98acb;--accent-text:#21172c;--bonus-ink:#b99bda;--border:#463a52;--leaf:rgba(169,138,203,.1);--toggle-active:#a98acb;--toggle-active-text:#21172c; }
-    body { font-family: Inter, "SF Pro Display", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.01em; }
-    .app { max-width: 520px; gap: 22px; padding-top: 10px; }
-    .top-bar { padding: 12px 15px; border: 1px solid color-mix(in srgb,var(--border) 76%,var(--accent)); border-radius: 22px; background: color-mix(in srgb,var(--surface) 94%,transparent); box-shadow: 0 12px 34px rgba(18,22,28,.07),0 3px 12px var(--accent-shadow-soft),inset 0 1px 0 rgba(255,255,255,.62); backdrop-filter: blur(18px); }
-    body:not(.light-mode) .top-bar { box-shadow: 0 16px 38px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.04); }
-    .brand-pill > img { width: 46px; height: 46px; border-radius: 15px; box-shadow: 0 7px 18px rgba(18,22,28,.13),0 2px 8px var(--accent-shadow-soft); }
-    .cashier-link { min-height: 42px; padding-inline: 15px; border-radius: 13px; font-size: 12px; font-weight: 800; }
-    .card, .about-card { border: 1px solid color-mix(in srgb,var(--border) 84%,var(--accent)); border-radius: 25px; background: linear-gradient(155deg,color-mix(in srgb,var(--surface) 98%,var(--accent)),var(--surface) 68%); box-shadow: var(--shadow),inset 0 1px 0 rgba(255,255,255,.48); transition: transform .2s ease,border-color .2s ease,box-shadow .2s ease; }
-    @media (hover:hover) { .card:hover,.about-card:hover { border-color:color-mix(in srgb,var(--border) 60%,var(--accent));box-shadow:0 18px 42px rgba(18,22,28,.09),0 5px 18px var(--accent-shadow-soft),inset 0 1px 0 rgba(255,255,255,.5); } }
-    #authCard { padding: clamp(23px,6vw,34px); }
-    #authCard .about-title { font-size: clamp(25px,6vw,32px); font-weight: 850; letter-spacing: -.055em; line-height: 1.1; }
-    #authCard .about-desc { margin-top: 8px; font-size: 14px; line-height: 1.65; }
-    .input { min-height: 52px; border: 1px solid var(--border); border-radius: 15px; background: color-mix(in srgb,var(--surface) 87%,var(--surface-soft)); transition: border-color .18s ease,box-shadow .18s ease,background .18s ease; }
-    .input:hover { border-color: color-mix(in srgb,var(--accent) 52%,var(--border)); }
-    .input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent); }
-    button, .cashier-link { transition: transform .18s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease; }
-    button:not(:disabled):active { transform: scale(.985); }
-    .btn-primary { min-height: 54px; border-radius: 15px; background: linear-gradient(115deg,color-mix(in srgb,var(--accent) 78%,white),var(--accent) 62%,color-mix(in srgb,var(--accent) 72%,black)); color:var(--accent-text); box-shadow: 0 12px 25px color-mix(in srgb,var(--accent) 22%,transparent),inset 0 1px 0 rgba(255,255,255,.35); }
-    .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 16px 30px color-mix(in srgb,var(--accent) 28%,transparent),inset 0 1px 0 rgba(255,255,255,.4); }
-    .theme-switch { padding: 5px; border-radius: 16px; background: color-mix(in srgb,var(--surface-soft) 90%,transparent); }
-    .theme-btn { border-radius: 12px; }
-    .theme-btn.active { box-shadow: 0 5px 13px rgba(37,29,16,.14),inset 0 0 0 1px color-mix(in srgb,var(--accent) 27%,transparent); }
-    .loyalty-card-top { position: relative; isolation: isolate; overflow: hidden; border: 1px solid var(--loyalty-border); border-radius: 25px; box-shadow: 0 20px 42px color-mix(in srgb,var(--accent) 17%,transparent),0 7px 20px rgba(15,18,24,.08),inset 0 1px 0 rgba(255,255,255,.5); }
-    .loyalty-card-top::after { content:""; position:absolute; z-index:-1; width:200px;height:200px;right:-92px;top:-112px;border:1px solid color-mix(in srgb,var(--loyalty-ink) 19%,transparent);border-radius:50%;box-shadow:0 0 0 13px color-mix(in srgb,var(--loyalty-ink) 6%,transparent),0 0 0 29px color-mix(in srgb,var(--loyalty-ink) 4%,transparent);pointer-events:none; }
-    .loyalty-card-top[data-card-theme="midnight"]::after { border-radius:28% 72% 46% 54%; transform:rotate(34deg); }
-    .loyalty-card-top[data-card-theme="citrus"]::after { width:150px;height:150px;border-style:dashed; }
-    .loyalty-card-top[data-card-theme="terracotta"]::after { border-radius:35% 65% 55% 45%;transform:rotate(20deg); }
-    .loyalty-card-top[data-card-theme="forest"]::after { border-radius:8% 92% 18% 82%;transform:rotate(28deg); }
-    .loyalty-card-top[data-card-theme="ocean"]::after { width:240px;height:90px;right:-60px;top:-22px;border-radius:50%;transform:rotate(-18deg);box-shadow:0 13px 0 -12px color-mix(in srgb,var(--loyalty-ink) 18%,transparent),0 28px 0 -26px color-mix(in srgb,var(--loyalty-ink) 15%,transparent); }
-    .loyalty-card-top[data-card-theme="rose"]::after { border-radius:50% 50% 12% 50%;transform:rotate(36deg); }
-    .loyalty-card-top[data-card-theme="plum"]::after { width:148px;height:148px;border-style:dotted; }
-    .stamp-slot { box-sizing:border-box; aspect-ratio:1/1; display:grid; place-items:center; line-height:1; }
-    .member-qr-card { border-radius:22px; box-shadow:0 12px 30px rgba(18,22,28,.065),0 3px 12px var(--accent-shadow-soft); }
-    .member-qr-card .qr-frame { padding:15px; border:1px solid color-mix(in srgb,var(--border) 85%,var(--accent)); border-radius:21px; background:#fff; box-shadow:0 8px 24px rgba(26,26,24,.08),0 2px 8px var(--accent-shadow-soft); }
-    .stats-row { gap:12px; }
-    .stat-box { padding:15px 14px; border:1px solid color-mix(in srgb,var(--border) 78%,var(--accent)); border-radius:17px; background:color-mix(in srgb,var(--surface) 82%,var(--surface-soft)); box-shadow:0 5px 14px rgba(18,22,28,.045),0 2px 8px var(--accent-shadow-soft); transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease; }
-    @media (hover:hover) { .stat-box:hover { transform:translateY(-2px);border-color:color-mix(in srgb,var(--border) 54%,var(--accent));box-shadow:0 9px 20px rgba(18,22,28,.07),0 3px 10px var(--accent-shadow-soft); } }
-    .stat-box small { font-size:10px; letter-spacing:.045em; text-transform:uppercase; }
-    .stat-box strong { letter-spacing:-.035em; }
-    .venue-about-card { overflow:hidden; }
-    .venue-about-toggle { min-height:68px; padding-inline:17px; }
-    .venue-details { padding:0 17px 17px; }
-    body:not(.light-mode) .card, body:not(.light-mode) .about-card { background:linear-gradient(155deg,color-mix(in srgb,var(--surface) 97%,var(--accent)),var(--surface) 72%); border-color:color-mix(in srgb,var(--border) 88%,var(--accent)); box-shadow:0 24px 60px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.035); }
-    body:not(.light-mode) .loyalty-card-top[data-card-theme="midnight"] { --loyalty-panel:radial-gradient(circle at 92% 8%,rgba(197,143,255,.25),transparent 35%),linear-gradient(145deg,#29243c,#171a2c 72%,#323046); }
-    @media (max-width:520px) { .app { gap:16px;padding-top:2px; } .top-bar { padding:9px 11px;border-radius:19px; } #authCard { padding:23px 19px; } .card,.about-card { border-radius:22px; } .loyalty-card-top { border-radius:21px; } }
-    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition-duration:.01ms!important;scroll-behavior:auto!important; } }
-  </style>
-<style>#nl-badge,.nl-badge,#nl-card,.nl-card{display:none!important}</style>
 </head>
-<body class="light-mode">
+<body class="daimi-customer">
   <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="polite" aria-label="Yüklənir">
     <div class="loading-panel">
       <span class="loading-spinner" aria-hidden="true"></span>
@@ -1366,6 +1362,7 @@
     <h1 class="about-title">Restoran linki tələb olunur</h1>
     <p class="about-desc">Səhifəyə daxil olmaq üçün restoranın linkində ?slug=restoran-kodu olmalıdır.</p>
   </section>
+  <section id="servicePaused" class="card slug-error hidden" role="status"><h1 class="about-title">Xidmət müvəqqəti dayandırılıb</h1><p class="about-desc">Bu restoranın xidməti ödəniş gözlənildiyinə görə hazırda aktiv deyil. Zəhmət olmasa restoranla əlaqə saxlayın.</p></section>
   <div class="app">
     <div class="top-bar">
       <div class="brand-pill">
@@ -1382,8 +1379,8 @@
           <button type="button" class="theme-btn" data-language="en" aria-pressed="false">EN</button>
         </div>
         <div class="theme-switch" role="group" aria-label="Tema seçimi">
-          <button id="lightThemeBtn" type="button" class="theme-btn active" aria-pressed="true">İşıqlı</button>
-          <button id="darkThemeBtn" type="button" class="theme-btn" aria-pressed="false">Qaranlıq</button>
+          <button id="lightThemeBtn" type="button" class="theme-btn" aria-pressed="false">İşıqlı</button>
+          <button id="darkThemeBtn" type="button" class="theme-btn active" aria-pressed="true">Qaranlıq</button>
         </div>
         <a id="cashierLink" class="cashier-link" href="kassir.html" aria-label="Personel/Admin girişi">Personel/Admin girişi</a>
       </div>
@@ -1473,6 +1470,7 @@
           </strong>
         </div>
       </div>
+      <p id="bonusDescription" class="about-desc"></p>
       <div class="about-card member-qr-card">
         <div class="about-title">Şəxsi QR kodunuz</div>
         <div class="qr-name-label">Ad və soyad</div>
@@ -1529,6 +1527,174 @@
       const params = new URLSearchParams(window.location.search);
       const requestedSlug = params.get('slug');
       const slug = typeof requestedSlug === 'string' ? requestedSlug.trim().toLowerCase() : '';
+      async function openSuperAdmin() {
+        const code = prompt('Super Admin kodunu daxil edin');
+        if (code === null) return;
+        const call = async payload => {
+          const response = await fetch('/.netlify/functions/super-admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload, code }) });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.error || 'Əməliyyat alınmadı.');
+          return data;
+        };
+        try {
+          document.querySelector('.sa-overlay')?.remove();
+          const overlay = document.createElement('div'); overlay.className = 'sa-overlay';
+          const panel = document.createElement('section'); panel.className = 'sa-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-labelledby', 'saTitle');
+          const header = document.createElement('header'); header.className = 'sa-header';
+          const headingGroup = document.createElement('div');
+          const title = document.createElement('h2'); title.id = 'saTitle'; title.className = 'sa-heading'; title.textContent = 'Rəşadət · Super Admin';
+          const subtitle = document.createElement('p'); subtitle.className = 'sa-subtitle'; subtitle.textContent = 'Restoranların ödəniş və xidmət vəziyyəti'; headingGroup.append(title, subtitle);
+          const actions = document.createElement('div'); actions.className = 'sa-actions';
+          const add = document.createElement('button'); add.className = 'sa-button sa-button-primary'; add.textContent = 'Yeni restoran'; add.onclick = async () => {
+            let form = panel.querySelector('.sa-create-form');
+            if (form) { form.remove(); add.setAttribute('aria-expanded', 'false'); return; }
+            form = document.createElement('form'); form.className = 'sa-create-form'; add.setAttribute('aria-expanded', 'true');
+            const makeField = (labelText, name, placeholder, maxLength) => {
+              const label = document.createElement('label'); label.className = 'sa-create-field'; label.textContent = labelText;
+              const input = document.createElement('input'); input.name = name; input.placeholder = placeholder; input.maxLength = maxLength; input.required = true; label.append(input); return { label, input };
+            };
+            const nameField = makeField('Restoran adı', 'name', 'Məsələn, Daimi Cafe', 200);
+            const slugField = makeField('Slug', 'slug', 'daimi-cafe', 80); slugField.input.pattern = '[a-z0-9-]+';
+            const adminField = makeField('Admin kodu', 'admin_code', 'Öz admin kodunuzu daxil edin', 256);
+            const submit = document.createElement('button'); submit.className = 'sa-button sa-button-primary'; submit.type = 'submit'; submit.textContent = 'Yarat';
+            const cancel = document.createElement('button'); cancel.className = 'sa-button'; cancel.type = 'button'; cancel.textContent = 'Ləğv et'; cancel.onclick = () => { form.remove(); add.setAttribute('aria-expanded', 'false'); };
+            form.append(nameField.label, slugField.label, adminField.label, submit, cancel);
+            form.addEventListener('submit', async event => {
+              event.preventDefault(); submit.disabled = true;
+              try {
+                const result = await call({ action: 'create', name: nameField.input.value, slug: slugField.input.value, admin_code: adminField.input.value });
+                form.remove(); add.setAttribute('aria-expanded', 'false');
+                notice.textContent = `Restoran yaradıldı. Kassir PİN kodu: ${result.credentials.pin_code}`; notice.classList.remove('hidden');
+                await renderRestaurants(true);
+              } catch (error) { alert(error.message); }
+              finally { submit.disabled = false; }
+            });
+            header.after(form); nameField.input.focus();
+          };
+          const close = document.createElement('button'); close.className = 'sa-button'; close.textContent = 'Bağla'; close.onclick = () => overlay.remove();
+          actions.append(add, close); header.append(headingGroup, actions); panel.append(header);
+          const search = document.createElement('input'); search.className = 'sa-search'; search.type = 'search'; search.placeholder = 'Restoran adı və ya slug ilə axtar'; search.setAttribute('aria-label', 'Restoran axtarışı');
+          const notice = document.createElement('p'); notice.className = 'sa-notice hidden'; notice.setAttribute('role', 'status');
+          const list = document.createElement('div'); list.className = 'sa-list';
+          panel.append(notice, search, list); overlay.append(panel); overlay.addEventListener('click', event => { if (event.target === overlay) overlay.remove(); });
+          const restaurantRows = []; let restaurantsLoaded = false;
+          const renderRestaurants = async (refresh = false) => {
+            if (refresh || !restaurantsLoaded) {
+              const data = await call({ action: 'list' });
+              restaurantRows.splice(0, restaurantRows.length, ...(data.restaurants || []));
+              restaurantsLoaded = true;
+            }
+            list.replaceChildren();
+            const term = search.value.trim().toLocaleLowerCase();
+            const matches = restaurantRows.filter(item => `${item.name} ${item.slug}`.toLocaleLowerCase().includes(term));
+            for (const restaurant of matches) {
+            const active = restaurant.is_paid && restaurant.payment_status === 'active';
+            const row = document.createElement('article'); row.className = 'sa-row';
+            row.dataset.credentialsOpen = 'false';
+            const info = document.createElement('div');
+            const name = document.createElement('div'); name.className = 'sa-name'; name.textContent = restaurant.name || 'Restoran';
+            const slugLabel = document.createElement('div'); slugLabel.className = 'sa-slug'; slugLabel.textContent = `/${restaurant.slug}`;
+            const badge = document.createElement('span'); badge.className = `sa-status${active ? '' : ' is-off'}`; badge.textContent = active ? 'Ödənişli · aktiv' : (restaurant.payment_status === 'suspended' ? 'Dayandırılıb' : 'Ödəniş gözlənilir');
+            info.append(name, slugLabel, badge);
+            const rowActions = document.createElement('div'); rowActions.className = 'sa-row-actions';
+            const whatsapp = document.createElement('button'); whatsapp.className = 'sa-button'; whatsapp.textContent = 'WP göndər'; whatsapp.onclick = async () => {
+              const popup = window.open('about:blank', '_blank');
+              if (!popup) { alert('WhatsApp pəncərəsini açmaq üçün pop-up icazəsi verin.'); return; }
+              popup.opener = null; popup.document.title = 'WhatsApp açılır…';
+              try {
+                const result = await call({ action: 'credentials', id: restaurant.id });
+                const origin = window.location.origin;
+                const customerUrl = `${origin}/index.html?slug=${encodeURIComponent(result.restaurant.slug)}`;
+                const cashierUrl = `${origin}/kassir.html?slug=${encodeURIComponent(result.restaurant.slug)}`;
+                const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(customerUrl)}`;
+                const message = [
+                  `Restoran: ${result.restaurant.name}`,
+                  `Restoran səhifəsi: ${customerUrl}`,
+                  `Restoran QR kodu (PNG): ${qrImageUrl}`,
+                  `Admin kodu: ${result.credentials.admin_code}`,
+                  `Kassir PİN kodu: ${result.credentials.pin_code}`,
+                  `Personel / kassir girişi: ${cashierUrl}`,
+                  `Admin girişi: ${cashierUrl}`
+                ].join('\n');
+                popup.location.href = `https://wa.me/994507093370?text=${encodeURIComponent(message)}`;
+                let qrTools = row.nextElementSibling?.classList.contains('sa-qr-tools') ? row.nextElementSibling : null;
+                if (!qrTools) {
+                  qrTools = document.createElement('div'); qrTools.className = 'sa-qr-tools'; qrTools.dataset.restaurantId = restaurant.id;
+                  const preview = document.createElement('div'); preview.className = 'sa-qr-preview'; preview.setAttribute('aria-label', 'Restoran səhifəsinin QR kodu');
+                  const copy = document.createElement('div'); copy.className = 'sa-qr-copy';
+                  const copyTitle = document.createElement('strong'); copyTitle.textContent = `${result.restaurant.name} — QR kod`;
+                  const description = document.createElement('span'); description.textContent = 'Şəkli kopyalayıb WhatsApp yazışmasına paste edə və ya PNG kimi yükləyə bilərsiniz.';
+                  const actions = document.createElement('div'); actions.className = 'sa-qr-actions';
+                  const download = document.createElement('a'); download.className = 'sa-button sa-button-primary'; download.textContent = 'PNG yüklə'; download.download = `${result.restaurant.slug}-qr.png`;
+                  const copyImage = document.createElement('button'); copyImage.className = 'sa-button'; copyImage.type = 'button'; copyImage.textContent = 'Şəkli kopyala';
+                  const status = document.createElement('div'); status.className = 'sa-qr-status'; status.setAttribute('role', 'status');
+                  actions.append(download, copyImage); copy.append(copyTitle, description, actions, status); qrTools.append(preview, copy); row.after(qrTools);
+                  try {
+                    const libraryReady = await (window.qrCodeLibraryReady || Promise.resolve(typeof window.QRCode === 'function'));
+                    if (!libraryReady || typeof window.QRCode !== 'function') throw new Error('QR kitabxanası yüklənmədi.');
+                    new window.QRCode(preview, { text: customerUrl, width: 160, height: 160, correctLevel: window.QRCode.CorrectLevel.M });
+                    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                    const canvas = preview.querySelector('canvas');
+                    if (!canvas) throw new Error('QR şəkli yaradıla bilmədi.');
+                    download.href = canvas.toDataURL('image/png');
+                    copyImage.onclick = async () => {
+                      try {
+                        if (!navigator.clipboard?.write || typeof ClipboardItem !== 'function') throw new Error('Bu brauzer şəkli panoya kopyalamağı dəstəkləmir; PNG yüklə düyməsindən istifadə edin.');
+                        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                        if (!blob) throw new Error('PNG şəkli hazırlana bilmədi.');
+                        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                        status.textContent = 'QR şəkli panoya kopyalandı.';
+                      } catch (error) { status.textContent = error.message; }
+                    };
+                  } catch (error) {
+                    const link = document.createElement('a'); link.href = qrImageUrl; link.target = '_blank'; link.rel = 'noopener'; link.className = 'sa-button'; link.textContent = 'QR şəklini aç'; actions.append(link);
+                    status.textContent = 'QR şəkli ayrıca keçiddə açılacaq.';
+                  }
+                }
+              } catch (error) { popup.close(); alert(error.message); }
+            };
+            const credentials = document.createElement('button'); credentials.className = 'sa-button'; credentials.textContent = 'Kodlar'; credentials.dataset.open = 'false'; credentials.setAttribute('aria-expanded', 'false'); credentials.onclick = async () => {
+              if (row.dataset.credentialsOpen === 'true') {
+                row.nextElementSibling?.classList.contains('sa-credentials') && row.nextElementSibling.remove();
+                row.dataset.credentialsOpen = 'false'; credentials.dataset.open = 'false'; credentials.setAttribute('aria-expanded', 'false');
+                return;
+              }
+              if (credentials.disabled) return;
+              credentials.disabled = true;
+              try {
+                const result = await call({ action: 'credentials', id: restaurant.id });
+                const editor = document.createElement('div'); editor.className = 'sa-credentials';
+                editor.dataset.restaurantId = restaurant.id;
+                const adminLabel = document.createElement('label'); adminLabel.textContent = 'Admin kodu';
+                const adminInput = document.createElement('input'); adminInput.className = 'sa-search'; adminInput.value = result.credentials.admin_code || ''; adminInput.maxLength = 256; adminLabel.append(adminInput);
+                const pinLabel = document.createElement('label'); pinLabel.textContent = 'Kassir PİN kodu';
+                const pinInput = document.createElement('input'); pinInput.className = 'sa-search'; pinInput.value = result.credentials.pin_code || ''; pinInput.inputMode = 'numeric'; pinInput.maxLength = 4; pinLabel.append(pinInput);
+                const save = document.createElement('button'); save.className = 'sa-button sa-button-primary'; save.textContent = 'Yadda saxla'; save.onclick = async () => { try { await call({ action: 'update-credentials', id: restaurant.id, admin_code: adminInput.value, pin_code: pinInput.value }); editor.remove(); row.dataset.credentialsOpen = 'false'; credentials.dataset.open = 'false'; credentials.setAttribute('aria-expanded', 'false'); alert('Kodlar yadda saxlanıldı.'); } catch (error) { alert(error.message); } };
+                editor.append(adminLabel, pinLabel, save); row.after(editor); row.dataset.credentialsOpen = 'true'; credentials.dataset.open = 'true'; credentials.setAttribute('aria-expanded', 'true');
+              } catch (error) { alert(error.message); }
+              finally { credentials.disabled = false; }
+            };
+            const toggle = document.createElement('button'); toggle.className = `sa-button ${active ? 'sa-button-danger' : 'sa-button-primary'}`; toggle.textContent = active ? 'Saytı dayandır' : 'Saytı aktiv et'; toggle.onclick = async () => { try { await call({ action: 'payment', id: restaurant.id, payment_status: active ? 'inactive' : 'active' }); await renderRestaurants(true); } catch (error) { alert(error.message); } };
+            const remove = document.createElement('button'); remove.className = 'sa-button sa-button-danger'; remove.textContent = 'Sil'; remove.onclick = async () => { if (!confirm(`${restaurant.name} restoranını silmək istəyirsiniz?`)) return; try { await call({ action: 'delete', id: restaurant.id }); await renderRestaurants(true); } catch (error) { alert(error.message); } };
+            rowActions.append(whatsapp, credentials, toggle, remove); row.append(info, rowActions); list.append(row);
+          }
+            if (!matches.length) { const empty = document.createElement('p'); empty.className = 'sa-empty'; empty.textContent = term ? 'Axtarışa uyğun restoran tapılmadı.' : 'Hələ restoran əlavə edilməyib.'; list.append(empty); }
+          };
+          search.addEventListener('input', () => renderRestaurants().catch(error => alert(error.message)));
+          document.addEventListener('keydown', event => { if (event.key === 'Escape' && overlay.isConnected) overlay.remove(); }, { once: true });
+          document.body.append(overlay);
+          await renderRestaurants(true);
+        } catch (error) { alert(error.message); }
+      }
+      window.addEventListener('keydown', event => {
+        if (event.altKey && event.key.toLowerCase() === 'r') { event.preventDefault(); openSuperAdmin(); }
+      });
+      if (params.get('r') === 'seid7') {
+        params.delete('r');
+        const cleanQuery = params.toString();
+        window.history.replaceState(window.history.state, '', `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ''}${window.location.hash}`);
+        openSuperAdmin();
+      }
       if (!/^[a-z0-9-]{1,80}$/.test(slug)) {
         document.querySelector('.app').classList.add('hidden');
         document.getElementById('invalidRestaurantLink').classList.remove('hidden');
@@ -1639,6 +1805,7 @@
       };
       document.getElementById('darkThemeBtn').addEventListener('click', () => applyTheme('dark'));
       document.getElementById('lightThemeBtn').addEventListener('click', () => applyTheme('light'));
+      applyTheme('dark');
       cashierLink.href = `kassir.html?slug=${encodeURIComponent(slug)}`;
 
       function bindCodeVisibilityToggle(toggle) {
@@ -1728,6 +1895,10 @@
             error.status = response.status;
             error.code = data.code;
             error.field = data.field;
+            if (data.code === 'PAYMENT_REQUIRED') {
+              document.querySelector('.app').classList.add('hidden');
+              document.getElementById('servicePaused').classList.remove('hidden');
+            }
             throw error;
           }
           return data;
@@ -1765,7 +1936,7 @@
         const defaultReward = String(restaurant.bonus_mode || '').toLowerCase() === 'percent' && Number.isFinite(bonusPercent) && bonusPercent > 0
           ? `ÜMUMİ HESABIN ${bonusPercent} FAİZİ BONUS`
           : 'BONUS';
-        document.getElementById('rewardBanner').textContent = (restaurant.reward_text || defaultReward).replace(/\bVIP\s+/gi, '');
+        document.getElementById('rewardBanner').textContent = (restaurant.bonus_mode === 'text' && restaurant.bonus_mode_text ? restaurant.bonus_mode_text : restaurant.reward_text || defaultReward).replace(/\bVIP\s+/gi, '');
         const configuredGoal = Number(restaurant.stamp_goal);
         const goal = Number.isInteger(configuredGoal) && configuredGoal > 0 ? configuredGoal : 5;
         const stampsValue = Number(card.stamps_count);
@@ -1839,6 +2010,8 @@
           restaurant: {
             name: restaurant.name,
             reward_text: restaurant.reward_text,
+            bonus_mode: restaurant.bonus_mode,
+            bonus_mode_text: restaurant.bonus_mode_text,
             stamp_goal: restaurant.stamp_goal,
             stamp_card_theme: restaurant.stamp_card_theme,
             about: restaurant.about,

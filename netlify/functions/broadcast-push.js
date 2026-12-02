@@ -69,8 +69,7 @@ exports.handler = secureHandler('broadcast-push', {
 
     webPush.setVapidDetails(vapid.subject, vapid.publicKey, vapid.privateKey);
     const payload = JSON.stringify({
-      // Native push UIs emphasize the title, so lead with the restaurant brand.
-      title: String(restaurant.name || restaurant.slug).trim().slice(0, 120),
+      title,
       body: message,
       url: `./index.html?slug=${encodeURIComponent(restaurant.slug)}`,
       tag: `daimi-${restaurant.slug}`
@@ -78,6 +77,7 @@ exports.handler = secureHandler('broadcast-push', {
     let sent = 0;
     let failed = 0;
     const expiredIds = [];
+    const failureReasons = {};
 
     for (let offset = 0; offset < subscriptions.length; offset += 25) {
       const batch = subscriptions.slice(offset, offset + 25);
@@ -93,6 +93,8 @@ exports.handler = secureHandler('broadcast-push', {
         if (result.ok) sent += 1;
         else {
           failed += 1;
+          const reason = String(result.statusCode || 'network_error');
+          failureReasons[reason] = (failureReasons[reason] || 0) + 1;
           if (result.statusCode === 404 || result.statusCode === 410) expiredIds.push(result.id);
         }
       }
@@ -113,7 +115,8 @@ exports.handler = secureHandler('broadcast-push', {
       total: subscriptions.length,
       sent,
       failed,
-      removed: expiredIds.length
+      removed: expiredIds.length,
+      failureReasons
     });
   } catch (error) {
     console.error('broadcast-push error:', error);

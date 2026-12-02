@@ -45,7 +45,7 @@ exports.handler = async event => {
     const customers = await sbFetch(
       url,
       key,
-      `customers?id=eq.${encodeURIComponent(customerId)}&restaurant_id=eq.${encodeURIComponent(restaurant.id)}&select=id,account_name,first_name,last_name,phone`
+      `customers?id=eq.${encodeURIComponent(customerId)}&select=id,account_name,first_name,last_name,phone`
     );
     const customer = customers?.[0];
     if (!customer) {
@@ -58,6 +58,11 @@ exports.handler = async event => {
     );
     const card = cards?.[0];
     if (!card) {
+      const otherCards = await sbFetch(url, key,
+        `loyalty_cards?visitor_token=eq.${encodeURIComponent(customer.id)}&restaurant_id=neq.${encodeURIComponent(restaurant.id)}&select=id&limit=1`);
+      if (otherCards?.[0]) {
+        return { statusCode: 409, headers: { ...JSON_HEADERS, 'Cache-Control': 'no-store' }, body: JSON.stringify({ error: 'Bu QR kod başqa restorana aiddir. Bu restoranda xidmət almaq üçün müştəriyə məhz bu restoranın səhifəsindəki şəxsi QR kodunu açıb göstərməsini bildirin.', code: 'WRONG_RESTAURANT_QR' }) };
+      }
       return { statusCode: 404, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Müştəri kartı tapılmadı.' }) };
     }
     return {

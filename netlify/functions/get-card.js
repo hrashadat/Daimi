@@ -76,15 +76,18 @@ exports.handler = async (event) => {
       restaurants = await sbFetch(
         url,
         key,
-        `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,name,stamp_goal,stamp_card_theme,reward_text,about,address,phone,instagram,menu_json,bonus_mode,bonus_fixed_amount,bonus_percent`
+        `restaurants?slug=eq.${encodeURIComponent(slug)}&select=id,slug,name,is_active,stamp_goal,stamp_card_theme,reward_text,bonus_description,bonus_mode_text,is_paid,payment_status,about,address,phone,instagram,menu_json,bonus_mode,bonus_fixed_amount,bonus_percent`
       );
     } catch (error) {
       if (!['42703', 'PGRST204'].includes(error.code)) throw error;
+      const payment = await sbFetch(url, key,
+        `restaurants?slug=eq.${encodeURIComponent(slug)}&select=is_paid,payment_status&limit=1`);
       restaurants = await sbFetch(
         url,
         key,
-        `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,name,stamp_goal,reward_text,about,address,phone,instagram,menu_json,bonus_mode,bonus_fixed_amount,bonus_percent`
+        `restaurants?slug=eq.${encodeURIComponent(slug)}&select=id,slug,name,is_active,stamp_goal,reward_text,about,address,phone,instagram,menu_json,bonus_mode,bonus_fixed_amount,bonus_percent`
       );
+      if (restaurants?.[0] && payment?.[0]) Object.assign(restaurants[0], payment[0]);
     }
 
     const restaurant = restaurants?.[0];
@@ -96,6 +99,10 @@ exports.handler = async (event) => {
       };
 
     }
+    if (restaurant.is_paid === false || ['inactive', 'suspended'].includes(String(restaurant.payment_status || '').toLowerCase())) {
+      return { statusCode: 402, headers: { ...JSON_HEADERS, 'Cache-Control': 'no-store' }, body: JSON.stringify({ error: 'Bu restoranın xidməti müvəqqəti dayandırılıb. Ödəniş gözlənilir.', code: 'PAYMENT_REQUIRED' }) };
+    }
+    if (restaurant.is_active === false) return { statusCode: 404, headers: { ...JSON_HEADERS, 'Cache-Control': 'no-store' }, body: JSON.stringify({ error: 'Restoran tapılmadı.' }) };
 
     let card = {
       stamps_count: 0,
