@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="./pwa.css" />
   <link rel="icon" type="image/png" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <meta name="theme-color" content="#faf5eb" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Daimi" />
@@ -679,6 +679,7 @@
       .campaign-panel-heading { align-items: center; }
     }
   </style>
+  <link rel="stylesheet" href="./brand-system.css" />
 </head>
 <body class="daimi-operations">
   <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="polite" aria-label="Yüklənir">
@@ -694,7 +695,7 @@
   <div class="app">
     <header class="topbar">
       <div class="brand">
-        <img src="logo/erasebg-transformed.png" alt="Daimi loqosu" />
+        <img src="icons/icon-192.png" alt="Daimi loqosu" />
         <div><strong>Daimi</strong><span>PERSONEL VƏ ADMİN</span></div>
       </div>
       <div class="top-actions">
@@ -1053,6 +1054,8 @@
       const applyTheme = mode => {
         const isLight = mode !== 'dark';
         document.body.classList.toggle('light-mode', isLight);
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isLight ? '#ffffff' : '#090b0e');
+        try { localStorage.setItem('daimi_display_theme', isLight ? 'light' : 'dark'); } catch {}
         document.getElementById('lightThemeBtn').classList.toggle('active', isLight);
         document.getElementById('darkThemeBtn').classList.toggle('active', !isLight);
         document.getElementById('lightThemeBtn').setAttribute('aria-pressed', String(isLight));
@@ -1066,7 +1069,7 @@
       };
       document.getElementById('lightThemeBtn').addEventListener('click', () => applyTheme('light'));
       document.getElementById('darkThemeBtn').addEventListener('click', () => applyTheme('dark'));
-      applyTheme('dark');
+      try { applyTheme(localStorage.getItem('daimi_display_theme') || 'light'); } catch { applyTheme('light'); }
       requestJson(`/.netlify/functions/get-card?slug=${encodeURIComponent(slug)}`, {}, false)
         .then(data => { if (data.restaurant && !restaurant) applyRestaurantTheme(data.restaurant.stamp_card_theme); })
         .catch(error => console.warn('Restoran rəng mövzusu yüklənmədi:', error));

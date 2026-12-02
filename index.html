@@ -10,11 +10,11 @@
   <meta property="og:title" content="Daimi — Rəqəmsal Sadiqlik Kartı" />
   <meta property="og:description" content="Rəqəmsal möhür kartı, bonuslar və restoran idarəetməsi." />
   <meta property="og:type" content="website" />
-  <link rel="icon" type="image/png" href="logo/erasebg-transformed.png" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./pwa.css" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <meta name="theme-color" content="#faf5eb" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Daimi" />
@@ -1350,6 +1350,7 @@
     @media (max-width:420px) { .sa-header { flex-direction:column; } .sa-actions { width:100%; flex-direction:row; } .sa-actions .sa-button { flex:1; } .sa-create-form { grid-template-columns:1fr; } }
 
   </style>
+  <link rel="stylesheet" href="./brand-system.css" />
 </head>
 <body class="daimi-customer">
   <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="polite" aria-label="Yüklənir">
@@ -1366,7 +1367,7 @@
   <div class="app">
     <div class="top-bar">
       <div class="brand-pill">
-        <img src="logo/erasebg-transformed.png" alt="" aria-hidden="true">
+        <img src="icons/icon-192.png" alt="" aria-hidden="true">
         <div>
           <strong>Daimi</strong>
           <span>MÜŞTƏRİ KARTI</span>
@@ -1792,6 +1793,8 @@
       const applyTheme = mode => {
         const isLight = mode !== 'dark';
         document.body.classList.toggle('light-mode', isLight);
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isLight ? '#ffffff' : '#090b0e');
+        try { localStorage.setItem('daimi_display_theme', isLight ? 'light' : 'dark'); } catch {}
         document.getElementById('darkThemeBtn').classList.toggle('active', !isLight);
         document.getElementById('lightThemeBtn').classList.toggle('active', isLight);
         document.getElementById('lightThemeBtn').setAttribute('aria-pressed', String(isLight));
@@ -1805,7 +1808,7 @@
       };
       document.getElementById('darkThemeBtn').addEventListener('click', () => applyTheme('dark'));
       document.getElementById('lightThemeBtn').addEventListener('click', () => applyTheme('light'));
-      applyTheme('dark');
+      try { applyTheme(localStorage.getItem('daimi_display_theme') || 'light'); } catch { applyTheme('light'); }
       cashierLink.href = `kassir.html?slug=${encodeURIComponent(slug)}`;
 
       function bindCodeVisibilityToggle(toggle) {
