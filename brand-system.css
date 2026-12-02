@@ -130,8 +130,8 @@ body.daimi-customer .app {
   height: 64px;
   overflow: hidden;
   border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 6px 16px rgba(20,35,47,.13);
+  background: transparent;
+  box-shadow: none;
 }
 .brand-logo-frame img { position: absolute; top: 50%; left: 50%; display: block; width: 102px; height: 102px; max-width: none; padding: 0; border: 0; border-radius: 0; background: transparent; object-fit: contain; transform: translate(-50%,-50%); }
 .brand-pill strong { font-size: 22px; font-weight: 760; letter-spacing: -.8px; }
@@ -154,6 +154,7 @@ body.daimi-customer .app {
   box-shadow: none;
 }
 .top-actions .theme-btn.active:hover { background: var(--daimi-accent-strong); }
+body.daimi-customer:not([data-restaurant-theme]) .top-actions .theme-btn.active { border-color: var(--daimi-ink); background: var(--daimi-ink); color: var(--daimi-surface); }
 .cashier-link {
   min-height: 42px;
   padding: 10px 15px;
@@ -195,7 +196,7 @@ body.daimi-customer:not(.light-mode) #authCard {
 #authCard .about-desc { max-width: 48ch; color: var(--daimi-muted); font-size: 16px; }
 .auth-modes { width: fit-content; margin: 24px 0 22px; }
 .auth-modes .theme-btn { min-width: 112px; }
-body.daimi-customer #authCard .auth-mode-btn.active { background: var(--daimi-ink); color: var(--daimi-surface); box-shadow: none; }
+body.daimi-customer #authCard .auth-mode-btn.active { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-text); box-shadow: 0 6px 16px var(--accent-shadow); }
 body.daimi-customer #authCard .btn-primary { min-height: 48px; border-radius: 11px; box-shadow: none; }
 body.daimi-customer #authCard .input { min-height: 50px; border-radius: 11px; background: var(--daimi-surface) !important; box-shadow: none; }
 .input, body.daimi-customer .input {
@@ -508,6 +509,34 @@ body:not(.daimi-customer) select { min-width: 0; }
   .brand-logo-frame { flex-basis: 54px; width: 54px; height: 54px; border-radius: 16px; }
   .brand-logo-frame img { width: 86px; height: 86px; }
   body.daimi-customer .app, body:not(.daimi-customer) .app { width: 100%; gap: 14px; }
+  body.daimi-customer .top-bar {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    grid-template-areas: "brand theme" "language language" "cashier cashier";
+    align-items: center;
+    gap: 9px 8px;
+    min-height: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--daimi-line);
+    border-radius: 20px;
+    background: var(--daimi-surface);
+    box-shadow: var(--daimi-shadow);
+  }
+  body.daimi-customer .top-actions { display: contents; }
+  body.daimi-customer .brand-pill { grid-area: brand; gap: 14px; margin-left: 3px; }
+  body.daimi-customer .brand-pill strong { font-size: 21px; }
+  body.daimi-customer .brand-pill span { margin-top: 3px; font-size: 10px; letter-spacing: .13em; }
+  body.daimi-customer .top-bar > .top-actions > .theme-appearance-switch { grid-area: theme; width: max-content; justify-self: end; min-width: 0; justify-content: center; gap: 2px; padding: 3px; }
+  body.daimi-customer .top-bar > .top-actions > .theme-language-switch { grid-area: language; width: max-content; justify-self: end; min-width: 0; justify-content: center; gap: 2px; padding: 3px; }
+  body.daimi-customer .top-actions .theme-btn { min-width: 0; min-height: 38px; padding: 8px 9px; font-size: 12px; }
+  body.daimi-customer .top-actions .theme-appearance-switch .theme-btn { display: inline-flex; flex: 0 0 40px; align-items: center; justify-content: center; gap: 0; width: 40px; height: 38px; padding: 7px; font-size: 0; }
+  body.daimi-customer .top-actions .theme-appearance-switch .theme-btn svg { width: 18px; height: 18px; flex: 0 0 18px; }
+  body.daimi-customer #cashierLink { grid-area: cashier; justify-self: end; width: auto; min-height: 40px; padding: 9px 13px; }
+  body.daimi-customer #authCard { width: 100%; margin: 4px auto 18px; padding: 24px 20px; border-radius: 24px; }
+  body.daimi-customer #authCard .about-title { font-size: clamp(26px,7vw,31px); }
+  body.daimi-customer .auth-modes { width: 100%; margin: 20px 0; }
+  body.daimi-customer .auth-modes .auth-mode-btn { flex: 1 1 0; min-width: 0; min-height: 46px; }
+  body.daimi-customer #authCard .btn-primary { min-height: 50px; }
   .top-bar, .topbar { min-height: 0; padding: 8px 0 12px; gap: 12px; }
   body:not(.daimi-customer) .topbar { padding: 10px 12px; }
   .top-actions { justify-content: flex-end; gap: 6px; }
