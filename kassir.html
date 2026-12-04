@@ -1165,6 +1165,25 @@
           qrPanel.classList.add('hidden');
         }
       }
+      function showUnrecognizedCustomerQrWarning(message) {
+        message.replaceChildren();
+        const heading = document.createElement('p');
+        heading.className = 'wrong-restaurant-copy';
+        heading.textContent = t('Müştəri yanlış restoranın QR kodunu göstərir.');
+        const resume = document.createElement('button');
+        resume.className = 'btn';
+        resume.type = 'button';
+        resume.textContent = t('Skanerə qayıt');
+        resume.addEventListener('click', () => {
+          message.textContent = '';
+          message.classList.remove('wrong-restaurant-qr', 'scanner-warning-card');
+          message.setAttribute('role', 'status');
+          startScanner();
+        });
+        message.append(heading, resume);
+        message.classList.add('err', 'wrong-restaurant-qr', 'scanner-warning-card');
+        message.setAttribute('role', 'alert');
+      }
       const formatSlug = value => {
         const clean = String(value || '').trim().replace(/^\/+/, '');
         return clean ? `/${clean}` : '';
@@ -1918,7 +1937,8 @@
                 const scopedQrMatch = /^DAIMI-CUSTOMER\|([a-z0-9-]{1,80})\|([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.exec(rawQr);
                 const id = scopedQrMatch ? scopedQrMatch[2] : rawQr;
                 if (!customerQrPattern.test(id)) {
-                  showMessage(message, 'Bu QR kod Daimi müştəri kartına aid deyil.', true);
+                  await stopScanner();
+                  showUnrecognizedCustomerQrWarning(message);
                   return;
                 }
                 if (scanLookupInProgress) return;
