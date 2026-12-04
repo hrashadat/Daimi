@@ -276,6 +276,18 @@
       if (isIosSafari() && !isStandalone()) createPrompt('install');
       return true;
     },
+    promptOnStartup() {
+      if (!getSlug() || !getCustomerId()) return false;
+      if (!('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator) || !window.isSecureContext) return false;
+      if (Notification.permission === 'granted') {
+        this.syncCustomer();
+        return true;
+      }
+      if (Notification.permission !== 'default') return false;
+      if (isIosSafari() && !isStandalone()) createPrompt('install');
+      else createPrompt('push');
+      return true;
+    },
     requestPermissionAndSubscribe,
     canRequestPermission() {
       return !(isIosSafari() && !isStandalone());

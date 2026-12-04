@@ -39,6 +39,8 @@ function groupCampaigns(rows) {
       const messageCode = message.match(/(?:kampaniya|campaign)\s+(?:kodu|code)\s*:\s*(\d{4})/i)?.[1];
       groups.set(key, {
         id: String(campaignId || row.id || key),
+        campaign_id: campaignId ? String(campaignId) : '',
+        log_ids: [],
         code: code || messageCode || '',
         name: name || type || 'Kampaniya',
         type,
@@ -50,10 +52,27 @@ function groupCampaigns(rows) {
     }
     const campaign = groups.get(key);
     campaign.recipient_count += 1;
+    if (row.id) campaign.log_ids.push(String(row.id));
     if (createdAt && (!campaign.created_at || Date.parse(createdAt) < Date.parse(campaign.created_at))) campaign.created_at = createdAt;
     if (expiresAt && (!campaign.expires_at || Date.parse(expiresAt) < Date.parse(campaign.expires_at))) campaign.expires_at = expiresAt;
   }
   return [...groups.values()].sort((a, b) => Date.parse(b.created_at || 0) - Date.parse(a.created_at || 0));
+}
+
+async function deleteCampaign(url, key, restaurantId, campaign) {
+  const restaurantFilter = `restaurant_id=eq.${encodeURIComponent(restaurantId)}`;
+  if (campaign.campaign_id) {
+    await sbFetch(url, key, `campaign_logs?${restaurantFilter}&campaign_id=eq.${encodeURIComponent(campaign.campaign_id)}`, { method: 'DELETE' });
+    try {
+      await sbFetch(url, key, `bonus_boosts?${restaurantFilter}&campaign_id=eq.${encodeURIComponent(campaign.campaign_id)}`, { method: 'DELETE' });
+    } catch (error) {
+      if (!['42P01', '42703', 'PGRST204', 'PGRST205'].includes(error.code)) throw error;
+    }
+    return;
+  }
+  const ids = [...new Set((campaign.log_ids || []).filter(id => /^[0-9a-f-]{36}$/i.test(id)))];
+  if (!ids.length) throw new Error('Kampaniyanın qeydləri tapılmadı.');
+  await sbFetch(url, key, `campaign_logs?${restaurantFilter}&id=in.(${ids.map(encodeURIComponent).join(',')})`, { method: 'DELETE' });
 }
 
 exports.handler = secureHandler('admin-campaigns', { limit: 30, preserveServerErrorResponse: true }, async event => {
@@ -72,7 +91,22 @@ exports.handler = secureHandler('admin-campaigns', { limit: 30, preserveServerEr
       return { statusCode: 401, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Admin kodu yanlışdır.' }) };
     }
     const rows = await loadAll(url, key, 'campaign_logs', `restaurant_id=eq.${encodeURIComponent(restaurant.id)}&select=*&order=created_at.desc`);
-    return { statusCode: 200, headers: JSON_HEADERS, body: JSON.stringify({ campaigns: groupCampaigns(rows) }) };
+    const campaigns = groupCampaigns(rows);
+    if (body.action === 'delete') {
+      const requestedId = typeof body.campaignId === 'string' ? body.campaignId.trim() : '';
+      const campaign = campaigns.find(item => item.id === requestedId || item.campaign_id === requestedId);
+      if (!campaign) return { statusCode: 404, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Kampaniya tapılmadı.' }) };
+      await deleteCampaign(url, key, restaurant.id, campaign);
+      return { statusCode: 200, headers: JSON_HEADERS, body: JSON.stringify({ deleted: true }) };
+    }
+    if (body.action && body.action !== 'list') return { statusCode: 400, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Əməliyyat tanınmadı.' }) };
+    const now = Date.now();
+    const expired = campaigns.filter(campaign => {
+      const expiry = Date.parse(campaign.expires_at || '');
+      return Number.isFinite(expiry) && expiry <= now;
+    });
+    for (const campaign of expired) await deleteCampaign(url, key, restaurant.id, campaign);
+    return { statusCode: 200, headers: JSON_HEADERS, body: JSON.stringify({ campaigns: campaigns.filter(campaign => !expired.includes(campaign)) }) };
   } catch (error) {
     console.error('admin-campaigns error:', { code: error.code || null, message: error.message || null });
     const schemaMissing = ['42703', '42P01', 'PGRST204', 'PGRST205'].includes(error.code);

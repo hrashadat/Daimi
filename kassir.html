@@ -412,6 +412,8 @@
     .campaign-history-card h5 { min-width:0; margin:0; font-size:14px; overflow-wrap:anywhere; }
     .campaign-history-state { flex:0 0 auto; padding:5px 9px; border-radius:999px; background:color-mix(in srgb,var(--success) 14%,var(--surface)); color:var(--success); font-size:11px; font-weight:800; }
     .campaign-history-state.is-ended { background:color-mix(in srgb,var(--muted) 13%,var(--surface)); color:var(--muted); }
+    .campaign-history-delete { flex:0 0 auto; min-height:32px; padding:6px 10px; border:1px solid color-mix(in srgb,var(--danger) 42%,var(--border)); border-radius:9px; background:color-mix(in srgb,var(--danger) 8%,var(--surface)); color:var(--danger); font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+    .campaign-history-delete:disabled { opacity:.6; cursor:wait; }
     .campaign-history-code { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:12px 0; padding:10px 12px; border-radius:12px; background:color-mix(in srgb,var(--accent) 9%,var(--surface)); }
     .campaign-history-code span { color:var(--muted); font-size:11px; font-weight:700; }
     .campaign-history-code strong { font-size:20px; letter-spacing:.12em; }
@@ -1544,7 +1546,27 @@
           const badge = document.createElement('span');
           badge.className = `campaign-history-state${ended ? ' is-ended' : ''}`;
           badge.textContent = hasExpiry ? (ended ? t('Kampaniya bitib') : t('Aktivdir')) : t('Müddət məlum deyil');
-          top.append(heading, badge);
+          const deleteButton = document.createElement('button');
+          deleteButton.type = 'button';
+          deleteButton.className = 'campaign-history-delete';
+          deleteButton.textContent = t('Sil');
+          deleteButton.setAttribute('aria-label', t('Kampaniyanı sil'));
+          deleteButton.addEventListener('click', async () => {
+            if (!window.confirm(t('Bu kampaniyanı silmək istəyirsiniz?'))) return;
+            deleteButton.disabled = true;
+            try {
+              await requestJson('/.netlify/functions/admin-campaigns', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ slug, accessCode: adminCode, action: 'delete', campaignId: campaign.campaign_id || campaign.id })
+              });
+              adminCampaigns = adminCampaigns.filter(item => item.id !== campaign.id);
+              renderCampaignHistory();
+            } catch (error) {
+              showMessage(status, error.message || t('Kampaniyanı silmək alınmadı.'), true);
+              deleteButton.disabled = false;
+            }
+          });
+          top.append(heading, badge, deleteButton);
           const code = document.createElement('div');
           code.className = 'campaign-history-code';
           const codeLabel = document.createElement('span');
@@ -1578,7 +1600,7 @@
         else showMessage(status, 'Hələ kampaniya göndərilməyib.', false);
         if (campaignExpiryTimer) window.clearTimeout(campaignExpiryTimer);
         const nextExpiry = adminCampaigns.map(campaign => Date.parse(campaign.expires_at || '')).filter(value => Number.isFinite(value) && value > now).sort((a, b) => a - b)[0];
-        if (nextExpiry) campaignExpiryTimer = window.setTimeout(renderCampaignHistory, Math.min(2_147_000_000, Math.max(25, nextExpiry - now + 25)));
+        if (nextExpiry) campaignExpiryTimer = window.setTimeout(loadCampaigns, Math.min(2_147_000_000, Math.max(25, nextExpiry - now + 25)));
       }
 
       async function loadCampaigns() {

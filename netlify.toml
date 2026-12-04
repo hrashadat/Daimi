@@ -5,6 +5,9 @@
 [functions]
   directory = "netlify/functions"
 
+[functions."cleanup-expired-campaigns"]
+  schedule = "@hourly"
+
 # Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in Netlify environment variables.
 # ALLOWED_ORIGINS is an optional comma-separated allowlist for trusted external origins.
 [[headers]]
