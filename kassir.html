@@ -466,8 +466,8 @@
       .theme-switch { padding: 2px; }
       .theme-btn { padding: 7px 9px; }
       .actions { grid-template-columns: 1fr; }
-      .tabs { gap: 4px; }
-      .tab { padding: 9px 5px; font-size: 12px; }
+      #adminPanel .tabs { width:100%; min-width:0; gap:3px; padding:4px; }
+      #adminPanel .tabs .tab { flex:1 1 0; min-width:0; padding:8px 3px; font-size:clamp(10px,3.1vw,12px); line-height:1.2; white-space:normal; overflow-wrap:normal; }
     }
     button:focus-visible, a:focus-visible { outline: 2px solid var(--muted); outline-offset: 3px; }
     .input:focus-visible { outline: none; }
