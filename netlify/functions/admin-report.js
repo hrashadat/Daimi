@@ -21,23 +21,31 @@ function periodStart(date, kind) {
   return start;
 }
 
+function stampChange(tx) {
+  const action = String(tx.action || '').toLowerCase();
+  const type = String(tx.tx_type || '').toLowerCase();
+  if (action === 'stamp_removed' || type === 'stamp_removed' || Number(tx.stamp_delta) < 0) return -1;
+  if (action === 'stamp_added' || type === 'stamp_added' || Number(tx.stamp_delta) > 0) return 1;
+  return 0;
+}
+
 function summarize(transactions, start, end) {
   let spend = 0;
   let visits = 0;
-  const customersSeen = new Set();
+  const customerVisitCounts = new Map();
   for (const tx of transactions) {
     const time = Date.parse(tx.created_at);
     if (!Number.isFinite(time) || time < start.getTime() || time >= end.getTime()) continue;
-    if (tx.action !== 'stamp_added' && tx.tx_type !== 'stamp_added') continue;
-    const amount = Number(tx.bill_amount ?? tx.amount ?? 0);
-    if (!(amount > 0)) continue;
-    spend += amount;
-    visits += 1;
-    if (tx.customer_id) {
-      customersSeen.add(tx.customer_id);
-    }
+    const delta = stampChange(tx);
+    if (!delta) continue;
+    const rawAmount = Number(tx.bill_amount ?? tx.amount ?? 0);
+    const amount = Number.isFinite(rawAmount) ? Math.abs(rawAmount) : 0;
+    spend += delta * amount;
+    visits += delta;
+    if (tx.customer_id) customerVisitCounts.set(tx.customer_id, (customerVisitCounts.get(tx.customer_id) || 0) + delta);
   }
-  return { spend: Number(spend.toFixed(2)), visits, active_customers: customersSeen.size };
+  const activeCustomers = [...customerVisitCounts.values()].filter(count => count > 0).length;
+  return { spend: Number(spend.toFixed(2)), visits, active_customers: activeCustomers };
 }
 
 function buildDailyTrend(transactions, now) {
@@ -52,12 +60,14 @@ function buildDailyTrend(transactions, now) {
   });
   const byDate = new Map(days.map(day => [day.date, day]));
   for (const tx of transactions) {
-    if (tx.action !== 'stamp_added' && tx.tx_type !== 'stamp_added') continue;
+    const delta = stampChange(tx);
+    if (!delta) continue;
     const date = new Date(tx.created_at);
     if (!Number.isFinite(date.getTime())) continue;
     const day = byDate.get(date.toISOString().slice(0, 10));
-    const amount = Number(tx.bill_amount ?? tx.amount ?? 0);
-    if (day && amount > 0) { day.spend += amount; day.visits += 1; }
+    const rawAmount = Number(tx.bill_amount ?? tx.amount ?? 0);
+    const amount = Number.isFinite(rawAmount) ? Math.abs(rawAmount) : 0;
+    if (day) { day.spend += delta * amount; day.visits += delta; }
   }
   return days.map(day => ({ ...day, spend: Number(day.spend.toFixed(2)) }));
 }

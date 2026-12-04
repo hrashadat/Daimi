@@ -332,6 +332,7 @@
     .report-chart-wrap { width:100%; overflow:hidden; }
     #reportTrendChart { display:block; width:100%; height:auto; min-height:210px; overflow:visible; }
     .report-chart-grid { stroke:var(--border); stroke-width:1; }
+    .report-chart-zero { stroke:var(--muted); stroke-width:1.4; stroke-dasharray:4 4; opacity:.75; }
     .report-chart-bar { fill:var(--accent); opacity:.82; transition:opacity .15s ease; }
     .report-chart-bar:hover { opacity:1; }
     .report-chart-label { fill:var(--muted); font:11px system-ui,sans-serif; }
@@ -988,7 +989,7 @@
                 <article class="report-kpi"><span>Orta hesab</span><strong id="reportAverageCheck">0 AZN</strong><small>Son 30 gün</small></article>
               </div>
               <section class="report-panel" aria-labelledby="reportTrendTitle">
-                <div class="report-panel-head"><div><h3 id="reportTrendTitle">Son 30 günün satışı</h3><p>Günlük kassada qeydə alınmış məbləğ</p></div><span class="report-chart-legend">Satış · AZN</span></div>
+                <div class="report-panel-head"><div><h3 id="reportTrendTitle">Son 30 günün satışı</h3><p>Günlük satışlar və geri alınmış möhürlər · hər dəqiqə yenilənir</p></div><span class="report-chart-legend">Satış · AZN</span></div>
                 <div class="report-chart-wrap"><svg id="reportTrendChart" viewBox="0 0 900 240" role="img" aria-label="Son 30 gün üzrə günlük satış qrafiki"><title>Son 30 günün günlük satış qrafiki</title><desc>Hər sütun bir günün satış məbləğini göstərir.</desc></svg></div>
               </section>
               <div class="report-periods">
@@ -1463,9 +1464,10 @@
         button.addEventListener('click', () => showAdminSection(button.dataset.adminSection));
       });
 
-      let adminReportLoaded = false;
+      let adminReportLoading = false;
       async function loadAdminReport() {
-        if (adminReportLoaded) return;
+        if (adminReportLoading) return;
+        adminReportLoading = true;
         const status = document.getElementById('reportStatus');
         showMessage(status, 'Hesabat yüklənir...', false);
         try {
@@ -1482,23 +1484,28 @@
             const width = 900, height = 240, left = 52, right = 12, top = 16, bottom = 34;
             const chartWidth = width - left - right, chartHeight = height - top - bottom;
             const max = Math.max(1, ...days.map(day => Number(day.spend) || 0));
+            const min = Math.min(0, ...days.map(day => Number(day.spend) || 0));
+            const range = max - min;
+            const zeroY = top + chartHeight * max / range;
             for (let line = 0; line <= 3; line += 1) {
               const y = top + chartHeight * line / 3;
               svg.append(make('line', { x1:left, y1:y, x2:width-right, y2:y, class:'report-chart-grid' }));
               const label = make('text', { x:left-8, y:y+4, 'text-anchor':'end', class:'report-chart-label' });
-              label.textContent = (max * (1 - line / 3)).toLocaleString('az-AZ', { maximumFractionDigits:0 }); svg.append(label);
+              label.textContent = (max - range * line / 3).toLocaleString('az-AZ', { maximumFractionDigits:0 }); svg.append(label);
             }
+            if (min < 0) svg.append(make('line', { x1:left, y1:zeroY, x2:width-right, y2:zeroY, class:'report-chart-zero' }));
             const step = chartWidth / Math.max(days.length, 1), barWidth = Math.max(4, step * .62);
             days.forEach((day, index) => {
               const amount = Number(day.spend) || 0;
-              const barHeight = amount ? Math.max(2, chartHeight * amount / max) : 1;
-              const x = left + index * step + (step - barWidth) / 2, y = top + chartHeight - barHeight;
+              const barHeight = amount ? Math.max(2, chartHeight * Math.abs(amount) / range) : 1;
+              const x = left + index * step + (step - barWidth) / 2;
+              const y = amount < 0 ? zeroY : zeroY - barHeight;
               const bar = make('rect', { x, y, width:barWidth, height:barHeight, rx:Math.min(4,barWidth/2), class:'report-chart-bar' });
               const date = new Date(`${day.date}T12:00:00`);
               const title = make('title'); title.textContent = `${date.toLocaleDateString('az-AZ',{day:'numeric',month:'long'})}: ${money(amount)} · ${day.visits} ziyarət`; bar.append(title); svg.append(bar);
               if (index % 5 === 0 || index === days.length - 1) { const tick = make('text', { x:x+barWidth/2, y:height-10, 'text-anchor':'middle', class:'report-chart-label' }); tick.textContent = date.toLocaleDateString('az-AZ',{day:'numeric',month:'short'}); svg.append(tick); }
             });
-            if (!days.some(day => Number(day.spend) > 0)) { const empty = make('text', { x:width/2, y:height/2, 'text-anchor':'middle', class:'report-chart-label' }); empty.textContent = 'Son 30 gündə satış qeydə alınmayıb'; svg.append(empty); }
+            if (!days.some(day => Number(day.spend) !== 0 || Number(day.visits) !== 0)) { const empty = make('text', { x:width/2, y:height/2, 'text-anchor':'middle', class:'report-chart-label' }); empty.textContent = 'Son 30 gündə əməliyyat qeydə alınmayıb'; svg.append(empty); }
           };
           document.getElementById('reportCustomerCount').textContent = String(data.customer_count || 0);
           document.getElementById('reportMonthSpend').textContent = money(data.monthly.spend);
@@ -1506,7 +1513,7 @@
           document.getElementById('reportMonthCustomers').textContent = `${data.monthly.active_customers || 0} aktiv müştəri`;
           const last30Total = (data.daily_trend || []).reduce((sum, day) => sum + Number(day.spend || 0), 0);
           const last30Visits = (data.daily_trend || []).reduce((sum, day) => sum + Number(day.visits || 0), 0);
-          document.getElementById('reportAverageCheck').textContent = money(last30Visits ? last30Total / last30Visits : 0);
+          document.getElementById('reportAverageCheck').textContent = money(last30Visits > 0 && last30Total > 0 ? last30Total / last30Visits : 0);
           const previousSpend = Number(data.previous_month?.spend || 0), currentSpend = Number(data.monthly.spend || 0);
           const difference = currentSpend - previousSpend;
           document.getElementById('reportMonthChange').textContent = previousSpend > 0
@@ -1524,12 +1531,18 @@
           document.getElementById('reportGeneratedAt').textContent = `Yenilənib: ${new Date(data.generated_at).toLocaleString('az-AZ')}`;
           document.getElementById('reportContent').classList.remove('hidden');
           showMessage(status, '', false);
-          adminReportLoaded = true;
+          adminReportLoading = false;
         } catch (error) {
+          adminReportLoading = false;
           showMessage(status, error.message || 'Hesabat yüklənmədi.', true);
         }
       }
-      document.getElementById('refreshAdminReportBtn').addEventListener('click', () => { adminReportLoaded = false; loadAdminReport(); });
+      document.getElementById('refreshAdminReportBtn').addEventListener('click', loadAdminReport);
+      window.setInterval(() => {
+        const reportsVisible = !document.getElementById('adminReportsSection').classList.contains('hidden');
+        const adminVisible = !document.getElementById('adminContent').classList.contains('hidden');
+        if (reportsVisible && adminVisible) loadAdminReport();
+      }, 60000);
 
       document.getElementById('entryAdminForm').addEventListener('submit', event => {
         event.preventDefault();
