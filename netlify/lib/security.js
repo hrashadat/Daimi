@@ -75,7 +75,9 @@ function consumeLocalRateLimit(name, addressHash, limit, windowSeconds) {
 
 async function consumeRateLimit(event, name, limit, windowSeconds, scope = '') {
   const addressHash = createHash('sha256')
-    .update(`${name}:${scope}:${getClientAddress(event)}`)
+    .update(scope
+      ? `${name}:${scope}:${getClientAddress(event)}`
+      : `${name}:${getClientAddress(event)}`)
     .digest('hex');
   try {
     const { url, key } = getSupabaseConfig();

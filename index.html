@@ -1670,7 +1670,7 @@
             const lngField = makeField('Uzunluq (longitude)', 'lng', '49.8671', 30); lngField.input.type = 'number'; lngField.input.step = 'any'; lngField.input.required = false;
             const locate = document.createElement('button'); locate.type = 'button'; locate.className = 'sa-button'; locate.textContent = 'Konumumu götür'; locate.onclick = () => { if (!navigator.geolocation) { alert('Konum əlçatan deyil.'); return; } locate.disabled = true; navigator.geolocation.getCurrentPosition(p => { latField.input.value = p.coords.latitude.toFixed(6); lngField.input.value = p.coords.longitude.toFixed(6); locate.disabled = false; }, () => { locate.disabled = false; alert('Konumu almaq mümkün olmadı. Koordinatları əl ilə daxil edin.'); }, { enableHighAccuracy: true, timeout: 12000 }); };
             const adminField = makeField('Admin kodu', 'admin_code', 'Öz admin kodunuzu daxil edin', 256);
-            const rewardField = makeField('Qazanılacaq bonus', 'reward_text', 'Məsələn, 1 Kofe', 80); rewardField.input.value = '1 Kofe';
+            const rewardField = makeField('Qazanılacaq bonus', 'reward_text', 'Məsələn, 1 kofe və ya 10%', 80);
             const bonusModeLabel = document.createElement('label'); bonusModeLabel.className = 'sa-create-field'; bonusModeLabel.append('Bonus rejimi');
             const bonusModeSelect = document.createElement('select'); bonusModeSelect.name = 'bonus_mode';
             [['fixed', 'Sabit məbləğ (AZN)'], ['percent', 'Faiz (%)'], ['text', 'Mətn']].forEach(([value, label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; bonusModeSelect.append(option); });
