@@ -17,12 +17,6 @@
       body: 'Davam etmək üçün bildiriş icazəsini ver və abunəliyi aktiv et.',
       primary: 'İcazə ver'
     },
-    androidInstall: {
-      title: 'Daimi-ni telefonuna əlavə et',
-      body: 'Bonuslarına və kartına daha tez keçmək üçün tətbiqi telefona quraşdır.',
-      primary: 'Tətbiqi telefona əlavə et',
-      secondary: 'İndi yox'
-    },
     messages: {
       working: 'Bildirişlər aktivləşdirilir…',
       denied: 'Bildiriş icazəsi verilmədi. İcazəni brauzer ayarlarından dəyişə bilərsiniz.',
@@ -82,14 +76,6 @@
     } catch { return false; }
   }
 
-  let deferredInstallPrompt = null;
-  let notificationPromptSettled = false;
-
-  function showAndroidInstallPrompt() {
-    if (!deferredInstallPrompt || !isAndroidChrome() || isStandalone() || document.getElementById('daimiPwaPrompt')) return;
-    createPrompt('androidInstall');
-  }
-
   function createPrompt(kind) {
     document.getElementById('daimiPwaPrompt')?.remove();
     const copy = COPY[kind];
@@ -98,7 +84,7 @@
     overlay.className = `daimi-pwa-overlay${kind === 'iosInstall' ? ' is-ios-install' : kind === 'push' ? ' is-sheet' : ''}`;
     overlay.innerHTML = `
       <section class="daimi-pwa-dialog" role="dialog" aria-modal="true" aria-labelledby="daimiPwaTitle" aria-describedby="daimiPwaDescription" tabindex="-1">
-        <div class="daimi-pwa-icon" aria-hidden="true">${kind === 'iosInstall' || kind === 'androidInstall' ? '↥' : '♧'}</div>
+        <div class="daimi-pwa-icon" aria-hidden="true">${kind === 'iosInstall' ? '↥' : '♧'}</div>
         <h2 id="daimiPwaTitle"></h2>
         <p id="daimiPwaDescription"></p>
         ${kind === 'iosInstall' ? '<ol class="daimi-pwa-steps"></ol>' : ''}
@@ -128,12 +114,6 @@
         overlay.remove();
         return;
       }
-      const prompt = deferredInstallPrompt;
-      if (!prompt) { overlay.remove(); return; }
-      deferredInstallPrompt = null;
-      await prompt.prompt();
-      await prompt.userChoice.catch(() => null);
-      overlay.remove();
     });
     if (secondary) secondary.addEventListener('click', () => {
       if (kind === 'iosInstall') {
@@ -226,9 +206,7 @@
         button.disabled = false;
         return;
       }
-      notificationPromptSettled = true;
       overlay.remove();
-      showAndroidInstallPrompt();
     } catch (error) {
       const text = error.message === COPY.messages.missingKeys
         ? COPY.messages.missingKeys
@@ -311,10 +289,7 @@
 
   function initializeEntryPrompts() {
     window.addEventListener('beforeinstallprompt', event => {
-      if (!isAndroidChrome() || isStandalone()) return;
-      event.preventDefault();
-      deferredInstallPrompt = event;
-      if (notificationPromptSettled) showAndroidInstallPrompt();
+      if (/Android/i.test(navigator.userAgent || '') && !isStandalone()) event.preventDefault();
     });
 
     if (isIosSafari() && !isStandalone()) {
@@ -328,8 +303,7 @@
       if (!window.isSecureContext || !('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator)) return;
       if (Notification.permission === 'granted') {
         navigator.serviceWorker.ready.then(registration => registration.pushManager.getSubscription()).then(subscription => {
-          if (subscription) { notificationPromptSettled = true; showAndroidInstallPrompt(); }
-          else createPrompt('push');
+          if (!subscription) createPrompt('push');
         }).catch(() => createPrompt('push'));
       } else createPrompt('push');
     }, 3000);
@@ -373,7 +347,7 @@
   window.addEventListener('daimi-language-change', () => {
     const overlay = document.getElementById('daimiPwaPrompt');
     if (!overlay) return;
-    const kind = overlay.classList.contains('is-ios-install') ? 'iosInstall' : overlay.classList.contains('is-sheet') ? 'push' : 'androidInstall';
+    const kind = overlay.classList.contains('is-ios-install') ? 'iosInstall' : 'push';
     const copy = COPY[kind];
     overlay.querySelector('#daimiPwaTitle').textContent = translate(copy.title);
     overlay.querySelector('#daimiPwaDescription').textContent = translate(copy.body);

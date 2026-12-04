@@ -744,7 +744,7 @@
   </style>
   <link rel="stylesheet" href="./brand-system.css" />
 </head>
-<body class="daimi-operations light-mode">
+<body class="daimi-operations">
   <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="polite" aria-label="Yüklənir">
     <div class="loading-panel">
       <span class="loading-spinner" aria-hidden="true"></span>
@@ -768,8 +768,8 @@
           <button type="button" class="theme-btn" data-language="en" aria-pressed="false">EN</button>
         </div>
         <div class="theme-switch" role="group" aria-label="Tema seçimi">
-          <button id="lightThemeBtn" type="button" class="theme-btn active" aria-pressed="true">İşıqlı</button>
-          <button id="darkThemeBtn" type="button" class="theme-btn" aria-pressed="false">Qaranlıq</button>
+          <button id="lightThemeBtn" type="button" class="theme-btn" aria-pressed="false">İşıqlı</button>
+          <button id="darkThemeBtn" type="button" class="theme-btn active" aria-pressed="true">Qaranlıq</button>
         </div>
         <a id="customerPageLink" class="btn" href="index.html">Müştəri səhifəsi</a>
       </div>
@@ -1216,11 +1216,18 @@
       let stampSubmissionInProgress = false;
       document.getElementById('customerPageLink').href = `index.html?slug=${encodeURIComponent(slug)}`;
 
+      const operationsThemeKey = () => document.body.classList.contains('admin-mode')
+        ? 'daimi_admin_display_theme'
+        : 'daimi_cashier_display_theme';
+      const savedOperationsTheme = (isAdmin = false) => {
+        try { return localStorage.getItem(isAdmin ? 'daimi_admin_display_theme' : 'daimi_cashier_display_theme') || (isAdmin ? 'light' : 'dark'); }
+        catch { return isAdmin ? 'light' : 'dark'; }
+      };
       const applyTheme = mode => {
         const isLight = mode !== 'dark';
         document.body.classList.toggle('light-mode', isLight);
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isLight ? '#ffffff' : '#090b0e');
-        try { localStorage.setItem('daimi_admin_display_theme', isLight ? 'light' : 'dark'); } catch {}
+        try { localStorage.setItem(operationsThemeKey(), isLight ? 'light' : 'dark'); } catch {}
         document.getElementById('lightThemeBtn').classList.toggle('active', isLight);
         document.getElementById('darkThemeBtn').classList.toggle('active', !isLight);
         document.getElementById('lightThemeBtn').setAttribute('aria-pressed', String(isLight));
@@ -1235,7 +1242,7 @@
       };
       document.getElementById('lightThemeBtn').addEventListener('click', () => applyTheme('light'));
       document.getElementById('darkThemeBtn').addEventListener('click', () => applyTheme('dark'));
-      try { applyTheme(localStorage.getItem('daimi_admin_display_theme') || 'light'); } catch { applyTheme('light'); }
+      applyTheme(savedOperationsTheme());
       requestJson(`/.netlify/functions/get-card?slug=${encodeURIComponent(slug)}`, {}, false)
         .then(data => { if (data.restaurant && !restaurant) applyRestaurantTheme(data.restaurant.stamp_card_theme); })
         .catch(error => console.warn('Restoran rəng mövzusu yüklənmədi:', error));
@@ -1557,7 +1564,9 @@
           cashierPin = enteredPin;
           restaurant = data.restaurant;
           applyRestaurantTheme(restaurant.stamp_card_theme);
+          document.body.classList.remove('admin-mode');
           document.body.classList.add('cashier-mode');
+          applyTheme(savedOperationsTheme());
           pinScreen.classList.add('hidden');
           workspace.classList.remove('hidden');
           document.getElementById('cashierPanel').classList.remove('hidden');
@@ -1788,6 +1797,8 @@
       document.getElementById('entryAdminForm').addEventListener('submit', event => {
         event.preventDefault();
         document.body.classList.remove('cashier-mode');
+        document.body.classList.add('admin-mode');
+        applyTheme(savedOperationsTheme(true));
         adminCode = document.getElementById('entryAdminCode').value.trim();
         document.getElementById('adminCodeInput').value = adminCode;
         pinScreen.classList.add('hidden'); workspace.classList.remove('hidden');
@@ -2504,6 +2515,8 @@
 
       document.getElementById('adminLogoutBtn').addEventListener('click', () => {
         adminCode = '';
+        document.body.classList.remove('admin-mode');
+        applyTheme(savedOperationsTheme());
         document.getElementById('adminCodeInput').value = '';
         document.getElementById('adminContent').classList.add('hidden');
         document.getElementById('adminLogin').classList.remove('hidden');
