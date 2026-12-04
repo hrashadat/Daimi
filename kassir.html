@@ -681,7 +681,7 @@
     body:not(.light-mode) #adminPanel .customer-selection-toolbar { background: color-mix(in srgb, var(--surface) 90%, var(--accent)); box-shadow: 0 12px 28px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.035); }
     .settings-theme-field { grid-column: 1 / -1; min-width: 0; min-inline-size: 0; width: 100%; box-sizing: border-box; }
     .settings-theme-field { margin: 0; padding: 19px !important; border: 1px solid color-mix(in srgb, var(--border) 70%, var(--accent)); border-radius: 20px; }
-    .settings-theme-field legend { max-width: 100%; padding: 0 8px; color: var(--text); font-size: 15px; font-weight: 850; }
+    .settings-theme-heading { margin: 0 0 8px; color: var(--text); font-size: 15px; font-weight: 850; }
     .field-help { display: block; margin: 2px 0 14px; color: var(--muted); font-size: 12px; line-height: 1.55; }
     .stamp-theme-options { display: grid; min-width: 0; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
     .stamp-theme-option { position: relative; display: grid; gap: 7px; min-width: 0; margin: 0; cursor: pointer; }
@@ -857,8 +857,8 @@
               <input id="stampGoalInput" class="input" type="number" min="1" max="20" required aria-describedby="stampGoalInputError" />
               <small id="stampGoalInputError" class="field-error" role="alert"></small>
             </div>
-            <fieldset class="field settings-theme-field" id="stampThemeField">
-              <legend>Müştəri kartının dizaynı</legend>
+            <div class="field settings-theme-field" id="stampThemeField" role="group" aria-labelledby="stampThemeHeading">
+              <h3 class="settings-theme-heading" id="stampThemeHeading">Müştəri kartının dizaynı</h3>
               <p class="field-help">Kartın rəng və möhür görünüşü müştəri səhifəsində tətbiq olunacaq.</p>
               <div class="stamp-theme-options">
                 <label class="stamp-theme-option is-selected" data-stamp-choice="sunset-ember"><input type="radio" name="stamp_card_theme" value="sunset-ember" checked /><span class="stamp-theme-preview theme-sunset-ember"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>✓</i><i>✓</i><i>3</i><i>4</i><i>5</i></span><b>SUNSET EMBER</b></span><span class="stamp-theme-name">Sunset Ember</span></label>
@@ -872,7 +872,7 @@
                 <label class="stamp-theme-option" data-stamp-choice="slate-minimal"><input type="radio" name="stamp_card_theme" value="slate-minimal" /><span class="stamp-theme-preview theme-slate-minimal"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>✓</i><i>✓</i><i>3</i><i>4</i><i>5</i></span><b>SLATE MINIMAL</b></span><span class="stamp-theme-name">Slate Minimal</span></label>
                 <label class="stamp-theme-option" data-stamp-choice="neon-violet"><input type="radio" name="stamp_card_theme" value="neon-violet" /><span class="stamp-theme-preview theme-neon-violet"><strong>DAİMİ <i>SADİQLİK KARTI</i></strong><span class="preview-stamps"><i>✓</i><i>✓</i><i>3</i><i>4</i><i>5</i></span><b>NEON VIOLET</b></span><span class="stamp-theme-name">Neon Violet</span></label>
               </div>
-            </fieldset>
+            </div>
             <div class="field">
               <label for="cashierPinInput">Personel PİN kodu (dəyişmək üçün yeni 4 rəqəm daxil edin)</label>
               <input id="cashierPinInput" class="input" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" aria-describedby="cashierPinInputError" />

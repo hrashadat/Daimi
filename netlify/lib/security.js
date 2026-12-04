@@ -73,9 +73,9 @@ function consumeLocalRateLimit(name, addressHash, limit, windowSeconds) {
   return bucket.count <= limit;
 }
 
-async function consumeRateLimit(event, name, limit, windowSeconds) {
+async function consumeRateLimit(event, name, limit, windowSeconds, scope = '') {
   const addressHash = createHash('sha256')
-    .update(`${name}:${getClientAddress(event)}`)
+    .update(`${name}:${scope}:${getClientAddress(event)}`)
     .digest('hex');
   try {
     const { url, key } = getSupabaseConfig();
@@ -120,6 +120,7 @@ function secureHandler(name, options, handler) {
     methods: ['POST'],
     maxBodyBytes: 262144,
     preserveServerErrorResponse: false,
+    rateLimitScope: null,
     ...options
   };
 
@@ -165,7 +166,10 @@ function secureHandler(name, options, handler) {
 
     let rateLimitAllowed = true;
     try {
-      rateLimitAllowed = await consumeRateLimit(event, name, config.limit, config.windowSeconds);
+      const scope = typeof config.rateLimitScope === 'function'
+        ? String(config.rateLimitScope(event) || '')
+        : '';
+      rateLimitAllowed = await consumeRateLimit(event, name, config.limit, config.windowSeconds, scope);
     } catch (error) {
       console.error(`${name} local rate limit fallback failed; allowing request:`, {
         status: error.status || null,

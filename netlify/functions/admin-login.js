@@ -119,7 +119,15 @@ exports.handler = async (event) => {
 };
 
 exports.handler = secureHandler('admin-login', {
-  limit: 5,
+  limit: 100,
   windowSeconds: 300,
+  rateLimitScope: event => {
+    try {
+      const body = JSON.parse(event.body || '{}');
+      return typeof body.slug === 'string' ? body.slug.trim().toLowerCase() : '';
+    } catch {
+      return '';
+    }
+  },
   preserveServerErrorResponse: true
 }, exports.handler);

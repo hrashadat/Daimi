@@ -90,9 +90,12 @@ exports.handler = async event => {
       const isAmountError = /Düzgün hesab məbləği daxil edin/i.test(databaseMessage);
       const isBusinessError = /Müştəri tapılmadı|Müştəri kartı tapılmadı|Möhür silmək üçün kartda möhür yoxdur|Geri alınacaq əməliyyat tapılmadı|Restoran tapılmadı|Möhür əməliyyatı etibarsızdır/i
         .test(databaseMessage) || (stampDelta === 1 && isAmountError);
+      const customerRestaurantMismatch = /Müştəri tapılmadı/i.test(databaseMessage);
       const isRpcSignatureError = ['PGRST202', 'PGRST203', '42883'].includes(error.code);
       const message = isRpcSignatureError
         ? 'Supabase-də apply_customer_stamp_transaction funksiyası və ya parametr imzası tapılmadı. SQL migration-ları yoxlayın.'
+        : customerRestaurantMismatch
+          ? 'Müştəri tapılmadı: yeni restoranlarda müştəri hesabını qəbul edən Supabase migration-ı tətbiq edilməyib. 20261204110000_allow_customer_stamps_across_restaurants.sql migration-ını tətbiq edin.'
         : stampDelta === -1 && isAmountError
           ? 'Supabase-də məbləğsiz möhür silmə SQL migration-ı tətbiq edilməyib. SQL migration-ları yoxlayın.'
         : isBusinessError

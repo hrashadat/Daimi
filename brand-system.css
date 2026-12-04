@@ -225,6 +225,8 @@ body.daimi-customer #authCard .input { min-height: 50px; border-radius: 11px; ba
   box-shadow: none;
 }
 .input::placeholder { color: color-mix(in srgb, var(--daimi-muted) 76%, transparent); }
+.phone-prefix-wrap .input::placeholder,
+#authCard .phone-prefix-wrap .input::placeholder { color: color-mix(in srgb, var(--daimi-muted) 35%, transparent); opacity: 1; }
 body.light-mode .input { background: #ffffff !important; border-color: #cbd4dc; }
 .input:focus, .input:focus-visible { border-color: var(--daimi-focus); background: var(--daimi-surface); box-shadow: 0 0 0 3px color-mix(in srgb, var(--daimi-focus) 15%, transparent); }
 .field label, label { color: var(--daimi-ink); font-size: 13px; font-weight: 650; }
