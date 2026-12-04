@@ -238,6 +238,8 @@
     'Daimi bildirişlərini aktiv edin': ['Включите уведомления Daimi', 'Turn on Daimi notifications'],
     'Yeni bonuslar, kampaniyalar və kart yenilikləri barədə vaxtında xəbər alın.': ['Получайте новости о бонусах, акциях и карте.', 'Get timely updates about bonuses, campaigns, and your card.'],
     'Bildirişləri aktiv et': ['Включить уведомления', 'Enable notifications'],
+    'Bildirişləri aktiv etmək istəyirsiniz?': ['Хотите включить уведомления?', 'Would you like to turn on notifications?'],
+    'Bonus və yeniliklər barədə vaxtında xəbər almaq üçün bildirişlərə icazə verin.': ['Разрешите уведомления, чтобы вовремя узнавать о бонусах и новостях.', 'Allow notifications to get timely updates about bonuses and news.'],
     'Bildirişləri aktiv etmək üçün Ana ekrana qısa yol yaradın (Paylaş → Ana Ekrana Əlavə Et) və yenidən sınayın.': ['Чтобы включить уведомления, добавьте сайт на главный экран (Поделиться → На экран Домой) и попробуйте снова.', 'To enable notifications, add a Home Screen shortcut (Share → Add to Home Screen) and try again.'],
     'Brauzer icazə sorğusunu avtomatik blokladı. “Bildirişləri aktiv et” düyməsinə toxunaraq yenidən sınayın.': ['Браузер заблокировал автоматический запрос. Нажмите «Включить уведомления» и попробуйте снова.', 'The browser blocked the automatic permission request. Tap “Enable notifications” and try again.'],
     'Bu brauzer push bildirişlərini dəstəkləmir. Saytı dəstəklənən brauzerdə və HTTPS bağlantısı ilə açın.': ['Этот браузер не поддерживает push-уведомления. Откройте сайт в поддерживаемом браузере через HTTPS.', 'This browser does not support push notifications. Open the site in a supported browser over HTTPS.'],

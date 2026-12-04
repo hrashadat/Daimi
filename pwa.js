@@ -2,6 +2,8 @@
   const INSTALL_PROMPT_SHOWN_KEY = 'install_prompt_shown';
   const INSTALL_PROMPT_DECLINED_KEY = 'install_prompt_declined';
   const INSTALL_PROMPT_DECLINED_AT_KEY = 'install_prompt_declined_at';
+  const PUSH_PROMPT_DECLINED_KEY = 'push_prompt_declined';
+  const PUSH_PROMPT_DECLINED_AT_KEY = 'push_prompt_declined_at';
   const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
   const PUSH_ENDPOINT = '/.netlify/functions/push-subscription';
   const COPY = {
@@ -13,9 +15,10 @@
       secondary: 'İndi yox'
     },
     push: {
-      title: 'Bonuslardan xəbərdar olmaq üçün bildirişləri aç',
-      body: 'Davam etmək üçün bildiriş icazəsini ver və abunəliyi aktiv et.',
-      primary: 'İcazə ver'
+      title: 'Bildirişləri aktiv etmək istəyirsiniz?',
+      body: 'Bonus və yeniliklər barədə vaxtında xəbər almaq üçün bildirişlərə icazə verin.',
+      primary: 'Bildirişləri aktiv et',
+      secondary: 'İndi yox'
     },
     messages: {
       working: 'Bildirişlər aktivləşdirilir…',
@@ -46,17 +49,13 @@
     return /^[a-z0-9-]{1,80}$/.test(value) ? value : '';
   }
 
-  function isIosSafari() {
+  function isIosDevice() {
     const ua = navigator.userAgent || '';
-    const appleMobile = /iPhone|iPad|iPod/i.test(ua) ||
-      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const safari = /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
-    return appleMobile && safari;
+    return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   }
 
-  function isAndroidChrome() {
-    const ua = navigator.userAgent || '';
-    return /Android/i.test(ua) && /Chrome\//i.test(ua) && !/(EdgA|OPR|SamsungBrowser|Firefox|DuckDuckGo)/i.test(ua);
+  function isPhone() {
+    return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
   }
 
   function isStandalone() {
@@ -119,6 +118,9 @@
       if (kind === 'iosInstall') {
         safeSet(INSTALL_PROMPT_DECLINED_KEY);
         safeSet(INSTALL_PROMPT_DECLINED_AT_KEY, String(Date.now()));
+      } else if (kind === 'push') {
+        safeSet(PUSH_PROMPT_DECLINED_KEY);
+        safeSet(PUSH_PROMPT_DECLINED_AT_KEY, String(Date.now()));
       }
       overlay.remove();
     });
@@ -185,8 +187,13 @@
     button.disabled = true;
     setStatus(overlay, COPY.messages.working, '');
     try {
-      if (!('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator)) {
-        throw new Error(COPY.messages.failed);
+      if (isIosDevice() && !isStandalone()) {
+        overlay.remove();
+        createPrompt('iosInstall');
+        return;
+      }
+      if (!window.isSecureContext || !('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator)) {
+        throw new Error(COPY.messages.unsupported);
       }
 
       // Keep this permission request directly in the click handler's activation.
@@ -223,7 +230,8 @@
 
   async function requestPermissionAndSubscribe() {
     if (!getSlug() || !getCustomerId()) throw new Error(COPY.messages.missingCustomer);
-    if (isIosSafari() && !isStandalone()) {
+    if (isIosDevice() && !isStandalone()) {
+      createPrompt('iosInstall');
       throw new Error(COPY.messages.iosInstall);
     }
     if (!('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator) || !window.isSecureContext) {
@@ -271,7 +279,7 @@
 
     if (!getSlug()) return;
 
-    if (isIosSafari() && !isStandalone()) {
+    if (isIosDevice() && !isStandalone()) {
       return;
     }
 
@@ -291,42 +299,36 @@
     window.addEventListener('beforeinstallprompt', event => {
       if (/Android/i.test(navigator.userAgent || '') && !isStandalone()) event.preventDefault();
     });
-
-    if (isIosSafari() && !isStandalone()) {
-      if (localStorage.getItem(INSTALL_PROMPT_SHOWN_KEY) === 'true' || isWithinSnooze(INSTALL_PROMPT_DECLINED_KEY, INSTALL_PROMPT_DECLINED_AT_KEY)) return;
-      window.setTimeout(() => createPrompt('iosInstall'), 0);
-      return;
-    }
-
-    if (!isAndroidChrome() || isStandalone()) return;
-    window.setTimeout(() => {
-      if (!window.isSecureContext || !('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator)) return;
-      if (Notification.permission === 'granted') {
-        navigator.serviceWorker.ready.then(registration => registration.pushManager.getSubscription()).then(subscription => {
-          if (!subscription) createPrompt('push');
-        }).catch(() => createPrompt('push'));
-      } else createPrompt('push');
-    }, 3000);
   }
 
   window.DaimiPush = {
     open() {
       if (!getSlug() || !getCustomerId()) return false;
-      if (isIosSafari() && !isStandalone()) createPrompt('iosInstall');
       return true;
     },
     promptOnStartup() {
       if (!getSlug() || !getCustomerId()) return false;
-      if (!('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator) || !window.isSecureContext) return false;
-      if (Notification.permission === 'granted') {
+      if (!isPhone() || isWithinSnooze(PUSH_PROMPT_DECLINED_KEY, PUSH_PROMPT_DECLINED_AT_KEY)) return false;
+      if ('Notification' in window && Notification.permission === 'denied') return false;
+      if ('Notification' in window && Notification.permission === 'granted') {
         this.syncCustomer();
+        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !window.isSecureContext) {
+          if (!document.getElementById('daimiPwaPrompt')) createPrompt('push');
+          return true;
+        }
+        navigator.serviceWorker.ready.then(registration => registration.pushManager.getSubscription()).then(subscription => {
+          if (!subscription && !document.getElementById('daimiPwaPrompt')) createPrompt('push');
+        }).catch(() => {
+          if (!document.getElementById('daimiPwaPrompt')) createPrompt('push');
+        });
         return true;
       }
-      return false;
+      if (!document.getElementById('daimiPwaPrompt')) createPrompt('push');
+      return true;
     },
     requestPermissionAndSubscribe,
     canRequestPermission() {
-      return !(isIosSafari() && !isStandalone());
+      return !(isIosDevice() && !isStandalone());
     },
     getInstallGuidance() {
       return COPY.messages.iosInstall;
