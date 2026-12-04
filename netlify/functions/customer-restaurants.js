@@ -19,6 +19,9 @@ exports.handler = secureHandler('customer-restaurants', { methods: ['GET'], limi
       ...(linked || []).map(row => row.restaurant_id),
       ...(customerCards || []).map(row => row.restaurant_id)
     ].filter(Boolean))];
+    const registeredRestaurants = ids.length
+      ? await sbFetch(url, key, `restaurants?id=in.(${ids.map(encodeQueryValue).join(',')})&select=id,slug`)
+      : [];
     const result = [];
     for (const id of ids) {
       const [restaurants, cards] = await Promise.all([
@@ -27,7 +30,7 @@ exports.handler = secureHandler('customer-restaurants', { methods: ['GET'], limi
       ]);
       if (restaurants?.[0]) result.push({ restaurant: restaurants[0], card: normalizeCard(restaurants[0], cards?.[0] || {}) });
     }
-    return { statusCode: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, body: JSON.stringify({ restaurants: result }) };
+    return { statusCode: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, body: JSON.stringify({ restaurants: result, registered_slugs: (registeredRestaurants || []).map(row => row.slug).filter(Boolean) }) };
   } catch (error) {
     console.error('customer-restaurants error:', error.code || error.message);
     return { statusCode: 500, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'Restoran kartlarını yükləmək mümkün olmadı.' }) };

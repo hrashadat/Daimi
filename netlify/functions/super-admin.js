@@ -23,14 +23,49 @@ exports.handler = secureHandler('super-admin', { limit: 20, windowSeconds: 60, m
       const slug = typeof body.slug === 'string' ? body.slug.trim().toLowerCase() : '';
       const adminCode = typeof body.admin_code === 'string' ? body.admin_code.trim() : '';
       const address = typeof body.address === 'string' ? body.address.trim() : '';
-      const lat = body.lat === '' || body.lat === null || body.lat === undefined ? null : Number(body.lat);
-      const lng = body.lng === '' || body.lng === null || body.lng === undefined ? null : Number(body.lng);
-      if (name.length < 2 || name.length > 200 || !isValidRestaurantSlug(slug) || adminCode.length < 4 || adminCode.length > 256 || address.length < 3 || address.length > 500 || lat === null || lng === null || !Number.isFinite(lat) || lat < -90 || lat > 90 || !Number.isFinite(lng) || lng < -180 || lng > 180) {
-        return response(400, { error: 'Restoran adı, slug, ünvan və 4–256 simvolluq admin kodu tələb olunur. Konum koordinatları da düzgün olmalıdır.' });
+      const rewardText = typeof body.reward_text === 'string' ? body.reward_text.trim() : '1 Kofe';
+      const bonusMode = typeof body.bonus_mode === 'string' ? body.bonus_mode.trim().toLowerCase() : 'percent';
+      const bonusModeText = typeof body.bonus_mode_text === 'string' ? body.bonus_mode_text.trim() : '';
+      const bonusValueRaw = body.bonus_value;
+      const bonusValue = Number(bonusValueRaw);
+      const parseCoordinate = value => value === null || value === undefined || (typeof value === 'string' && value.trim() === '') ? null : Number(value);
+      const lat = parseCoordinate(body.lat);
+      const lng = parseCoordinate(body.lng);
+      const invalidLat = lat !== null && (!Number.isFinite(lat) || lat < -90 || lat > 90);
+      const invalidLng = lng !== null && (!Number.isFinite(lng) || lng < -180 || lng > 180);
+      const invalidBonusMode = !['fixed', 'percent', 'text'].includes(bonusMode);
+      const invalidBonusValue = bonusMode === 'text'
+        ? !bonusModeText || Array.from(bonusModeText).length > 120
+        : bonusValueRaw === undefined || bonusValueRaw === null || (typeof bonusValueRaw === 'string' && !bonusValueRaw.trim()) || !Number.isFinite(bonusValue) || bonusValue < 0 || Math.round(bonusValue * 100) !== bonusValue * 100 || (bonusMode === 'percent' && bonusValue > 100) || (bonusMode === 'fixed' && bonusValue > 99999999.99);
+      if (name.length < 2 || name.length > 200 || !isValidRestaurantSlug(slug) || adminCode.length < 4 || adminCode.length > 256 || address.length > 500 || invalidLat || invalidLng || Array.from(rewardText).length > 80) {
+        return response(400, { error: 'Restoran adı, slug və 4–256 simvolluq admin kodu tələb olunur. Ünvanı və koordinatları boş saxlaya və ya daxil etdikdə düzgün yaza bilərsiniz.' });
       }
+      if (invalidBonusMode || invalidBonusValue) return response(400, { error: 'Bonus rejimini və uyğun bonus dəyərini düzgün daxil edin.' });
       let pin;
       do { pin = String(randomBytes(2).readUInt16BE(0) % 9000 + 1000); } while (isWeakPin(pin));
-      const rows = await sbFetch(url, key, 'restaurants?select=id,slug,name,is_active,is_paid,payment_status,created_at', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ name, slug, address, lat, lng, is_active: false, is_paid: false, payment_status: 'inactive', admin_code: adminCode, pin_code: pin, stamp_goal: 5, bonus_mode: 'fixed', bonus_fixed_amount: 10, bonus_percent: 0, reward_text: 'BONUS' }) });
+      const restaurantData = { name, slug, address, is_active: false, is_paid: false, payment_status: 'inactive', admin_code: adminCode, pin_code: pin, stamp_goal: 5, bonus_mode: bonusMode, bonus_fixed_amount: bonusMode === 'fixed' ? bonusValue : 10, bonus_percent: bonusMode === 'percent' ? bonusValue : 0, reward_text: rewardText || '1 Kofe' };
+      if (bonusMode === 'text') restaurantData.bonus_mode_text = bonusModeText;
+      if (lat !== null) restaurantData.lat = lat;
+      if (lng !== null) restaurantData.lng = lng;
+      let rows;
+      for (let attempt = 0; attempt < 4; attempt += 1) {
+        try {
+          rows = await sbFetch(url, key, 'restaurants?select=id,slug,name,is_active,is_paid,payment_status,created_at', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(restaurantData) });
+          break;
+        } catch (error) {
+          if (error.code === '23514' && /restaurants_bonus_mode_check/i.test(error.message || '')) throw error;
+          const missingColumn = error.code === 'PGRST204'
+            ? error.message.match(/Could not find the '([^']+)' column/i)?.[1]
+            : error.code === '42703'
+              ? error.message.match(/column\s+"?([\w]+)"?/i)?.[1]
+              : null;
+          const optionalBlank = ['address', 'lat', 'lng'].includes(missingColumn)
+            && (restaurantData[missingColumn] === '' || restaurantData[missingColumn] === null || restaurantData[missingColumn] === undefined);
+          if (!optionalBlank) throw error;
+          delete restaurantData[missingColumn];
+        }
+      }
+      if (!rows?.[0]) throw new Error('Restoran bazaya yazılmadı.');
       return response(201, { restaurant: safe(rows?.[0] || {}), credentials: { admin_code: adminCode, pin_code: pin } });
     }
     if (body.action === 'credentials') {
@@ -68,8 +103,19 @@ exports.handler = secureHandler('super-admin', { limit: 20, windowSeconds: 60, m
     }
     return response(400, { error: 'Əməliyyat tanınmadı.' });
   } catch (error) {
-    console.error('super-admin error:', error.code || error.message);
+    console.error('super-admin error:', { code: error.code || null, message: error.message || null, details: error.details || null, hint: error.hint || null });
     const missing = ['42703', 'PGRST204'].includes(error.code);
-    return response(missing ? 503 : error.code === '23505' ? 409 : 500, { error: missing ? 'Əvvəl 20261202100000_restaurant_payment_and_bonus_text.sql migration-ını tətbiq edin.' : error.code === '23505' ? 'Bu slug artıq istifadə olunur.' : 'Super Admin əməliyyatı uğursuz oldu.', code: error.code || 'SERVER_ERROR' });
+    const bonusModeConstraint = error.code === '23514' && /restaurants_bonus_mode_check/i.test(error.message || '');
+    const notNullColumn = error.code === '23502' ? String(error.message || '').match(/column\s+"?([\w]+)"?/i)?.[1] : null;
+    const message = bonusModeConstraint
+      ? 'Restoran bazasının bonus rejimi məhdudiyyəti köhnədir. Supabase migration-ını tətbiq etdikdən sonra yenidən cəhd edin.'
+      : missing
+      ? 'Restoran cədvəlinin sxemi köhnədir. Lazım olan Supabase migration-ını tətbiq edin.'
+      : error.code === '23505'
+        ? 'Bu slug artıq istifadə olunur.'
+        : notNullColumn
+          ? `Verilənlər bazasında “${notNullColumn}” sahəsi boş qala bilməz.`
+          : error.message || 'Super Admin əməliyyatı uğursuz oldu.';
+    return response(missing || bonusModeConstraint ? 503 : error.code === '23505' ? 409 : error.code === '23502' ? 400 : 500, { error: message, code: error.code || 'SERVER_ERROR' });
   }
 });

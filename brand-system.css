@@ -367,6 +367,37 @@ body.daimi-customer #pushOptInBtn:hover:not(:disabled) { border-color: var(--tex
 .member-qr-card, #customerQr { border-radius: 16px; }
 .msg[role="alert"], .err { color: var(--daimi-danger); }
 
+@media (min-width: 1024px) {
+  body.daimi-customer .app:has(#customerCard:not(.hidden)) {
+    width: min(100%, 1180px);
+    max-width: 1180px;
+  }
+  body.daimi-customer #customerCard {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(360px, .8fr);
+    grid-template-areas:
+      "actions actions"
+      "loyalty qr"
+      "stats qr"
+      "description qr"
+      "message message";
+    align-items: stretch;
+    column-gap: 22px;
+    row-gap: 16px;
+    padding: 24px;
+  }
+  body.daimi-customer #customerCard > .customer-card-actions { grid-area: actions; margin-bottom: 0; }
+  body.daimi-customer #customerCard > .loyalty-card-top { grid-area: loyalty; margin: 0; min-height: 220px; display: flex; flex-direction: column; justify-content: center; }
+  body.daimi-customer #customerCard > .stats-row { grid-area: stats; align-self: start; gap: 12px; margin: 0; }
+  body.daimi-customer #customerCard > #bonusDescription { grid-area: description; margin: 0; }
+  body.daimi-customer #customerCard > .member-qr-card { grid-area: qr; align-self: stretch; justify-content: center; margin: 0; padding: 30px 22px; }
+  body.daimi-customer #customerCard > #mainMsg { grid-area: message; }
+  body.daimi-customer #customerCard .stat-box { padding: 16px; }
+  body.daimi-customer #customerCard .stat-box strong { font-size: clamp(16px, 1.4vw, 21px); }
+  body.daimi-customer #customerCard .qr-frame { padding: 16px; }
+  body.daimi-customer #customerCard #customerQr { min-width: 208px; min-height: 208px; }
+}
+
 /* Staff tools: roomy operator dashboard with touch-sized controls. */
 body:not(.daimi-customer) { padding: max(20px, env(safe-area-inset-top)) 22px 40px; }
 body:not(.daimi-customer) .app { width: min(100%, 820px); gap: 20px; }
@@ -547,6 +578,20 @@ body:not(.daimi-customer) select { min-width: 0; }
   body.daimi-customer .top-bar > .top-actions > .theme-appearance-switch { grid-area: theme; justify-self: end; width: max-content; min-width: 0; }
   body.daimi-customer .top-bar > .top-actions > .theme-language-switch { grid-area: language; justify-self: start; width: max-content; min-width: 0; }
   body.daimi-customer #cashierLink { grid-area: cashier; justify-self: start; width: max-content; white-space: nowrap; }
+}
+
+@media (min-width: 901px) {
+  body.daimi-customer .top-bar {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "brand theme language cashier";
+    gap: 10px 14px;
+    min-height: 88px;
+    padding: 12px 24px;
+  }
+  body.daimi-customer .top-bar > .top-actions > .theme-appearance-switch { grid-area: theme; justify-self: end; }
+  body.daimi-customer .top-bar > .top-actions > .theme-language-switch { grid-area: language; justify-self: end; }
+  body.daimi-customer #cashierLink { grid-area: cashier; justify-self: end; }
+  body.daimi-customer .app:has(#venueBadge:not(.hidden)) #authCard { margin: 0 auto; }
 }
 
 @media (max-width: 680px) {

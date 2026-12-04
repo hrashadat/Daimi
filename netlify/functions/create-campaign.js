@@ -200,7 +200,7 @@ exports.handler = async event => {
       restaurant_id: restaurant.id, campaign_id: campaignId, customer_id, channel: 'manual', message,
       status: 'prepared', expires_at: expiresAt, offer_type: offerType, offer_name: offerName, offer_code: offerCode
     })), logFieldMap);
-    if (logs.skippedOptional.length) warnings.push('Mesaj və kampaniya qeydə alındı; sxemdə olmayan əlavə metadata saxlanmadı. Migration-ı tətbiq edin.');
+    if (logs.skippedOptional.length) warnings.push('Kampaniya qeydə alındı, amma bəzi əlavə kampaniya detalları saxlanmadı.');
 
     return jsonResponse(201, { expires_at: expiresAt, count: validIds.length, campaign_id: campaignId, offer_type: offerType, offer_name: offerName, bonus_boost_active: offerType === 'double', warning: warnings.join(' ') || null });
   } catch (error) {

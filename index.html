@@ -991,7 +991,7 @@
     .account-restaurant-item { padding:20px; border:1px solid var(--border); border-radius:20px; background:linear-gradient(145deg,var(--surface),var(--surface-soft)); box-shadow:0 10px 26px rgba(24,24,27,.06); }
     .account-restaurant-item h2 { margin:0 0 14px; font-size:20px; }
     .account-restaurant-item h2 a { color:var(--text-main); text-decoration:none; }
-    .account-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+    .account-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr)); gap:10px; }
     .account-metric { min-width:0; padding:12px; border-radius:14px; background:var(--surface-soft); }
     .account-metric span { display:block; color:var(--text-muted); font-size:12px; margin-bottom:5px; }
     .account-metric strong { display:block; font-size:16px; overflow-wrap:anywhere; }
@@ -1022,6 +1022,7 @@
     body.global-home { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:0; padding:20px 16px 0; }
     body.global-home .app { width:min(760px,100%); max-width:760px; gap:0; padding-top:0; }
     body.global-home .global-home-content { width:min(760px,100%); overflow:hidden; border:1px solid color-mix(in srgb,var(--border) 82%,var(--accent)); border-radius:18px; background:var(--surface); box-shadow:0 14px 34px rgba(18,22,28,.09); }
+    @media (min-width: 681px) { body.global-home .global-home-content { margin-top: 80px; } }
     body.global-home .top-bar { width:100%; box-sizing:border-box; padding:8px 12px; border-radius:20px; }
     body.global-home .brand-pill img { width:60px; height:60px; }
     body.global-home .account-page-nav, body.global-home .directory-panel { width:100%; box-sizing:border-box; }
@@ -1043,7 +1044,7 @@
       body.global-home .top-bar { padding:8px 10px; }
       body.global-home .account-page-nav { margin:0 auto; gap:4px; }
       body.global-home .account-nav-button { min-height:52px; padding:8px 6px; font-size:13px; }
-      body.global-home .account-metrics { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+      body.global-home .account-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
       body.global-home .account-metric { padding:9px 8px; }
       body.global-home .account-metric span { font-size:10px; }
       body.global-home .account-metric strong { font-size:13px; }
@@ -1155,6 +1156,8 @@
       letter-spacing: .1px;
       box-shadow: 0 9px 20px color-mix(in srgb, var(--accent) 27%, transparent), inset 0 1px 0 rgba(255,255,255,.32);
     }
+
+    #authCard #registrationForm #registerBtn { margin-top: 14px; }
 
     #authCard .btn-primary:hover:not(:disabled) {
       transform: translateY(-2px);
@@ -1337,6 +1340,8 @@
       box-shadow: 0 12px 26px color-mix(in srgb, var(--accent) 34%, transparent), inset 0 1px 0 rgba(255,255,255,.42);
     }
 
+    #authCard #registrationForm #registerBtn { margin-top: 14px; }
+
     #authCard .btn-primary:hover:not(:disabled) {
       transform: translateY(-2px);
       box-shadow: 0 17px 32px color-mix(in srgb, var(--accent) 40%, transparent), inset 0 1px 0 rgba(255,255,255,.42);
@@ -1385,7 +1390,7 @@
     .sa-actions, .sa-row-actions, .sa-qr-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
     .sa-button { display:inline-flex; min-height:42px; align-items:center; justify-content:center; padding:9px 13px; border:1px solid var(--border); border-radius:12px; background:var(--surface); color:var(--text-main); font:700 13px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif; text-align:center; text-decoration:none; cursor:pointer; transition:transform .16s ease,border-color .16s ease,background .16s ease; }
     .sa-button:hover:not(:disabled) { transform:translateY(-1px); border-color:var(--accent); }
-    .sa-button:focus-visible, .sa-search:focus-visible, .sa-create-field input:focus-visible { outline:3px solid color-mix(in srgb,var(--accent) 48%,transparent); outline-offset:2px; }
+    .sa-button:focus-visible, .sa-search:focus-visible, .sa-create-field input:focus-visible, .sa-create-field select:focus-visible { outline:3px solid color-mix(in srgb,var(--accent) 48%,transparent); outline-offset:2px; }
     .sa-button-primary { border-color:var(--accent); background:var(--accent); color:var(--accent-text); }
     .sa-button-primary:hover:not(:disabled) { background:color-mix(in srgb,var(--accent) 88%,var(--text-main)); }
     .sa-button-danger { border-color:#a33d32; background:#a33d32; color:#fff; }
@@ -1393,9 +1398,10 @@
     .sa-button:disabled { cursor:wait; opacity:.6; }
     .sa-search { display:block; width:100%; min-height:48px; margin:0 0 14px; padding:11px 14px; border:1px solid var(--border); border-radius:13px; outline:none; background:var(--surface-soft); color:var(--text-main); font:15px system-ui,-apple-system,"Segoe UI",sans-serif; }
     .sa-search:focus, .sa-create-field input:focus { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent); }
-    .sa-create-form { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto auto; align-items:end; gap:10px; margin:0 0 14px; padding:15px; border:1px solid var(--border); border-radius:16px; background:var(--surface-soft); }
+    .sa-create-form { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:end; gap:10px; margin:0 0 14px; padding:15px; border:1px solid var(--border); border-radius:16px; background:var(--surface-soft); }
     .sa-create-field, .sa-credentials label { display:grid; min-width:0; gap:7px; color:var(--text-muted); font-size:13px; font-weight:700; }
     .sa-create-field input { width:100%; min-width:0; min-height:43px; padding:10px 12px; border:1px solid var(--border); border-radius:11px; outline:none; background:var(--surface); color:var(--text-main); font:15px system-ui,-apple-system,"Segoe UI",sans-serif; }
+    .sa-create-field select { width:100%; min-width:0; min-height:43px; padding:10px 12px; border:1px solid var(--border); border-radius:11px; outline:none; background:var(--surface); color:var(--text-main); font:15px system-ui,-apple-system,"Segoe UI",sans-serif; }
     .sa-notice { margin:0 0 14px; padding:12px 14px; border:1px solid color-mix(in srgb,var(--accent) 35%,var(--border)); border-radius:12px; background:var(--surface-soft); color:var(--text-main); font-size:14px; }
     .sa-list { display:grid; gap:10px; }
     .sa-row { display:grid; grid-template-columns:minmax(180px,1fr) auto; align-items:center; gap:14px; padding:15px; border:1px solid var(--border); border-radius:16px; background:var(--surface); }
@@ -1491,7 +1497,7 @@
       <form id="loginForm">
         <div class="field">
           <label for="loginPhoneInput">Telefon nömrəsi</label>
-          <div class="phone-prefix-wrap"><span aria-hidden="true">+994</span><input id="loginPhoneInput" class="input" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="14" placeholder="50-123-45-67" required /></div>
+          <div class="phone-prefix-wrap"><span aria-hidden="true">+994</span><input id="loginPhoneInput" class="input" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="18" placeholder="50-123-45-67" required /></div>
         </div>
         <div class="field">
           <label for="loginAccessCodeInput">Kod (4–32 simvol)</label>
@@ -1515,7 +1521,7 @@
         </div>
         <div class="field">
           <label for="customerPhoneInput">Telefon nömrəsi</label>
-          <div class="phone-prefix-wrap"><span aria-hidden="true">+994</span><input id="customerPhoneInput" class="input" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="14" placeholder="50-123-45-67" required /></div>
+          <div class="phone-prefix-wrap"><span aria-hidden="true">+994</span><input id="customerPhoneInput" class="input" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="18" placeholder="50-123-45-67" required /></div>
         </div>
         <div class="field">
           <label for="accessCodeInput">Öz kodunuz (4–32 simvol)</label>
@@ -1648,20 +1654,44 @@
             const nameField = makeField('Restoran adı', 'name', 'Məsələn, Daimi Cafe', 200);
             const slugField = makeField('Slug', 'slug', 'daimi-cafe', 80); slugField.input.pattern = '[a-z0-9-]+';
             const addressField = makeField('Ünvan', 'address', 'Küçə, bina, şəhər', 500);
-            const latField = makeField('Enlik (latitude)', 'lat', '40.4093', 30); latField.input.type = 'number'; latField.input.step = 'any'; latField.input.required = true;
-            const lngField = makeField('Uzunluq (longitude)', 'lng', '49.8671', 30); lngField.input.type = 'number'; lngField.input.step = 'any'; lngField.input.required = true;
+            addressField.input.required = false;
+            const latField = makeField('Enlik (latitude)', 'lat', '40.4093', 30); latField.input.type = 'number'; latField.input.step = 'any'; latField.input.required = false;
+            const lngField = makeField('Uzunluq (longitude)', 'lng', '49.8671', 30); lngField.input.type = 'number'; lngField.input.step = 'any'; lngField.input.required = false;
             const locate = document.createElement('button'); locate.type = 'button'; locate.className = 'sa-button'; locate.textContent = 'Konumumu götür'; locate.onclick = () => { if (!navigator.geolocation) { alert('Konum əlçatan deyil.'); return; } locate.disabled = true; navigator.geolocation.getCurrentPosition(p => { latField.input.value = p.coords.latitude.toFixed(6); lngField.input.value = p.coords.longitude.toFixed(6); locate.disabled = false; }, () => { locate.disabled = false; alert('Konumu almaq mümkün olmadı. Koordinatları əl ilə daxil edin.'); }, { enableHighAccuracy: true, timeout: 12000 }); };
             const adminField = makeField('Admin kodu', 'admin_code', 'Öz admin kodunuzu daxil edin', 256);
+            const rewardField = makeField('Qazanılacaq bonus', 'reward_text', 'Məsələn, 1 Kofe', 80); rewardField.input.value = '1 Kofe';
+            const bonusModeLabel = document.createElement('label'); bonusModeLabel.className = 'sa-create-field'; bonusModeLabel.append('Bonus rejimi');
+            const bonusModeSelect = document.createElement('select'); bonusModeSelect.name = 'bonus_mode';
+            [['fixed', 'Sabit məbləğ (AZN)'], ['percent', 'Faiz (%)'], ['text', 'Mətn']].forEach(([value, label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; bonusModeSelect.append(option); });
+            bonusModeSelect.value = 'percent'; bonusModeLabel.append(bonusModeSelect);
+            const bonusValueField = makeField('Bonus faizi (%)', 'bonus_value', '10', 16); bonusValueField.input.type = 'number'; bonusValueField.input.min = '0'; bonusValueField.input.max = '100'; bonusValueField.input.step = '0.01'; bonusValueField.input.value = '10';
+            bonusModeSelect.addEventListener('change', () => {
+              const isText = bonusModeSelect.value === 'text';
+              bonusValueField.label.firstChild.textContent = bonusModeSelect.value === 'fixed' ? 'Bonus məbləği (AZN)' : isText ? 'Bonus mətni' : 'Bonus faizi (%)';
+              bonusValueField.input.type = isText ? 'text' : 'number';
+              bonusValueField.input.min = isText ? '' : '0';
+              bonusValueField.input.max = isText ? '120' : bonusModeSelect.value === 'percent' ? '100' : '99999999.99';
+              bonusValueField.input.step = isText ? '' : '0.01';
+              if (isText) bonusValueField.input.maxLength = 120;
+              else bonusValueField.input.removeAttribute('maxlength');
+              bonusValueField.input.value = isText ? 'BONUS' : '10';
+              bonusValueField.input.placeholder = isText ? 'Bonus mətni' : '10';
+            });
             const submit = document.createElement('button'); submit.className = 'sa-button sa-button-primary'; submit.type = 'submit'; submit.textContent = 'Yarat';
             const cancel = document.createElement('button'); cancel.className = 'sa-button'; cancel.type = 'button'; cancel.textContent = 'Ləğv et'; cancel.onclick = () => { form.remove(); add.setAttribute('aria-expanded', 'false'); };
-            form.append(nameField.label, slugField.label, addressField.label, latField.label, lngField.label, locate, adminField.label, submit, cancel);
+            form.append(nameField.label, slugField.label, addressField.label, latField.label, lngField.label, locate, adminField.label, rewardField.label, bonusModeLabel, bonusValueField.label, submit, cancel);
             form.addEventListener('submit', async event => {
               event.preventDefault(); submit.disabled = true;
               try {
-                const result = await call({ action: 'create', name: nameField.input.value, slug: slugField.input.value, address: addressField.input.value, lat: latField.input.value, lng: lngField.input.value, admin_code: adminField.input.value });
+                const result = await call({ action: 'create', name: nameField.input.value, slug: slugField.input.value, address: addressField.input.value, lat: latField.input.value, lng: lngField.input.value, admin_code: adminField.input.value, reward_text: rewardField.input.value, bonus_mode: bonusModeSelect.value, bonus_value: bonusValueField.input.value, bonus_mode_text: bonusModeSelect.value === 'text' ? bonusValueField.input.value : '' });
                 form.remove(); add.setAttribute('aria-expanded', 'false');
-                notice.textContent = `Restoran yaradıldı. Kassir PİN kodu: ${result.credentials.pin_code}`; notice.classList.remove('hidden');
-                await renderRestaurants(true);
+                if (result.restaurant?.id && !restaurantRows.some(item => item.id === result.restaurant.id)) {
+                  restaurantRows.unshift(result.restaurant);
+                  restaurantsLoaded = true;
+                }
+                search.value = '';
+                notice.textContent = `Restoran yaradıldı, amma müştəri qeydiyyatında görünməsi üçün siyahıdan “Saytı aktiv et” düyməsini basın. Kassir PİN kodu: ${result.credentials.pin_code}`; notice.classList.remove('hidden');
+                await renderRestaurants();
               } catch (error) { alert(error.message); }
               finally { submit.disabled = false; }
             });
@@ -1791,6 +1821,32 @@
         window.history.replaceState(window.history.state, '', `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ''}${window.location.hash}`);
         openSuperAdmin();
       }
+      function formatCustomerPhoneInput(input) {
+        const previousValue = String(input.value || '');
+        const previousCaret = input.selectionStart ?? previousValue.length;
+        let digits = previousValue.replace(/\D/g, '');
+        let digitsBeforeCaret = previousValue.slice(0, previousCaret).replace(/\D/g, '').length;
+        if (digits.startsWith('994') && digits.length > 9) {
+          digits = digits.slice(3);
+          digitsBeforeCaret = Math.max(0, digitsBeforeCaret - 3);
+        } else if (digits.startsWith('0') && digits.length > 9) {
+          digits = digits.slice(1);
+          digitsBeforeCaret = Math.max(0, digitsBeforeCaret - 1);
+        }
+        digits = digits.slice(0, 9);
+        digitsBeforeCaret = Math.min(digitsBeforeCaret, digits.length);
+        const formatted = [digits.slice(0, 2), digits.slice(2, 5), digits.slice(5, 7), digits.slice(7, 9)].filter(Boolean).join('-');
+        const caret = digitsBeforeCaret + (digitsBeforeCaret > 2 ? 1 : 0) + (digitsBeforeCaret > 5 ? 1 : 0);
+        input.value = formatted;
+        try { input.setSelectionRange(caret, caret); } catch {}
+      }
+      ['loginPhoneInput', 'customerPhoneInput'].forEach(id => {
+        const input = document.getElementById(id);
+        input.addEventListener('input', () => formatCustomerPhoneInput(input));
+        input.addEventListener('change', () => formatCustomerPhoneInput(input));
+        input.addEventListener('blur', () => formatCustomerPhoneInput(input));
+      });
+
       function initGlobalHome() {
         const app = document.querySelector('.app');
         const auth = document.getElementById('authCard');
@@ -1806,6 +1862,9 @@
         const list = document.getElementById('restaurantDirectoryList');
         const accountList = document.getElementById('accountRestaurantList');
         const accountKey = 'daimi_customer_account';
+        const restaurantSelect = document.createElement('select'); restaurantSelect.className = 'input'; restaurantSelect.required = true;
+        const selectLabel = document.createElement('label'); selectLabel.className = 'field'; selectLabel.append('Restoran seçin', restaurantSelect);
+        registrationForm.insertBefore(selectLabel, registrationForm.querySelector('button[type="submit"]'));
         let restaurants = [];
         app.classList.remove('hidden');
         document.body.classList.add('global-home');
@@ -1820,9 +1879,6 @@
         document.getElementById('lightThemeBtn').onclick = () => setTheme('light'); document.getElementById('darkThemeBtn').onclick = () => setTheme('dark');
         setTheme(localStorage.getItem('daimi_display_theme') || 'light');
         document.querySelectorAll('.code-visibility-toggle').forEach(toggle => { toggle.onclick = () => { const input = document.getElementById(toggle.getAttribute('aria-controls')); input.type = input.type === 'password' ? 'text' : 'password'; }; });
-        const restaurantSelect = document.createElement('select'); restaurantSelect.className = 'input'; restaurantSelect.required = true;
-        const selectLabel = document.createElement('label'); selectLabel.className = 'field'; selectLabel.append('Restoran seçin', restaurantSelect);
-        registrationForm.insertBefore(selectLabel, registrationForm.querySelector('button[type="submit"]'));
         const setMode = login => { loginForm.classList.toggle('hidden', !login); registrationForm.classList.toggle('hidden', login); document.getElementById('loginModeBtn').classList.toggle('active', login); document.getElementById('registerModeBtn').classList.toggle('active', !login); authMsg.textContent = ''; };
         document.getElementById('loginModeBtn').onclick = () => setMode(true);
         document.getElementById('registerModeBtn').onclick = () => setMode(false);
@@ -1841,7 +1897,12 @@
           document.getElementById('discoverPlacesBtn').classList.toggle('active', discovering);
           document.getElementById('discoverPlacesBtn').toggleAttribute('aria-current', discovering);
         };
-        document.getElementById('registeredPlacesBtn').onclick = () => showAccountPage('registered');
+        document.getElementById('registeredPlacesBtn').onclick = () => {
+          let profile = null;
+          try { profile = JSON.parse(localStorage.getItem(accountKey) || 'null'); } catch {}
+          if (profile?.id) showAccount(profile);
+          else showAccountPage('registered');
+        };
         document.getElementById('discoverPlacesBtn').onclick = () => showAccountPage('discover');
         const showAccount = async profile => {
           localStorage.setItem(accountKey, JSON.stringify(profile)); auth.classList.add('hidden'); showAccountPage('registered'); accountList.replaceChildren();
@@ -1854,8 +1915,16 @@
               const heading = document.createElement('h2'); const enter = document.createElement('a'); enter.href = `?slug=${encodeURIComponent(restaurant.slug)}`; enter.textContent = restaurant.name || 'Restoran'; heading.append(enter);
               const goal = Math.max(1, Number(restaurant.stamp_goal || 5)); const stamps = Math.min(goal, Math.max(0, Number(card.stamps_count || 0)));
               const metrics = document.createElement('div'); metrics.className = 'account-metrics';
-              const currentBonus = restaurant.bonus_mode === 'text' ? String(restaurant.bonus_mode_text || '').trim() || 'Bonus' : `${Number(card.bonus_balance || 0).toFixed(2)} AZN`;
-              [[`${stamps} / ${goal}`, 'Dolu xana'], [`${Math.max(0, goal - stamps)} xana`, 'Bonusadək qalıb'], [currentBonus, 'Cari bonus']].forEach(([value, label]) => { const metric = document.createElement('div'); metric.className = 'account-metric'; const caption = document.createElement('span'); caption.textContent = label; const strong = document.createElement('strong'); strong.textContent = value; metric.append(caption, strong); metrics.append(metric); });
+              const bonusMode = String(restaurant.bonus_mode || 'fixed').trim().toLowerCase();
+              const currentBonus = `${Number(card.bonus_balance || 0).toFixed(2)} AZN`;
+              const percentValue = Number(restaurant.bonus_percent);
+              const fixedValue = Number(restaurant.bonus_fixed_amount);
+              const restaurantBonus = bonusMode === 'text'
+                ? String(restaurant.bonus_mode_text || '').trim() || 'Bonus'
+                : ['percent', 'percentage', 'faiz'].includes(bonusMode)
+                  ? `${Number.isFinite(percentValue) ? percentValue : 0}% bonus`
+                  : `${Number.isFinite(fixedValue) ? fixedValue : 0} AZN bonus`;
+              [[`${stamps} / ${goal}`, 'Dolu xana'], [`${Math.max(0, goal - stamps)} xana`, 'Bonusadək qalıb'], [currentBonus, 'Cari bonus'], [restaurantBonus, 'Restoranın bonusu']].forEach(([value, label]) => { const metric = document.createElement('div'); metric.className = 'account-metric'; const caption = document.createElement('span'); caption.textContent = label; const strong = document.createElement('strong'); strong.textContent = value; metric.append(caption, strong); metrics.append(metric); });
               const enterButton = document.createElement('a'); enterButton.className = 'btn-secondary account-bonus-link'; enterButton.href = `?slug=${encodeURIComponent(restaurant.slug)}`; enterButton.textContent = 'Bonus səhifəsinə keç';
               row.append(heading, metrics, enterButton); if (restaurant.address) { const address = document.createElement('p'); address.className = 'account-restaurant-place'; address.textContent = restaurant.address; row.append(address); } const map = mapLink(restaurant); if (map) { map.style.cssText = 'display:inline-block;margin-top:10px'; row.append(map); } accountList.append(row);
             });
@@ -1870,7 +1939,7 @@
             try {
               const accountResponse = await fetch(`/.netlify/functions/customer-restaurants?customerId=${encodeURIComponent(accountProfile.id)}`, { cache: 'no-store' });
               const accountData = await accountResponse.json();
-              if (accountResponse.ok) registeredSlugs = new Set((accountData.restaurants || []).map(item => item.restaurant?.slug).filter(Boolean));
+              if (accountResponse.ok) registeredSlugs = new Set(accountData.registered_slugs || (accountData.restaurants || []).map(item => item.restaurant?.slug).filter(Boolean));
             } catch {}
           }
           const placeholder = document.createElement('option'); placeholder.value = ''; placeholder.textContent = 'Restoran seçin'; placeholder.disabled = true; placeholder.selected = true; restaurantSelect.append(placeholder);
@@ -1883,7 +1952,7 @@
             const meta = document.createElement('div'); meta.className = 'directory-meta';
             if (place.address) { const address = document.createElement('span'); address.className = 'directory-tag'; address.textContent = place.address; meta.append(address); }
             if (place.phone) { const phone = document.createElement('span'); phone.className = 'directory-tag'; phone.textContent = place.phone; meta.append(phone); }
-            const bonus = document.createElement('span'); bonus.className = 'directory-tag'; bonus.textContent = place.bonus_mode === 'text' ? (place.bonus_mode_text || 'Bonus') : (place.bonus_mode === 'percent' ? `${place.bonus_percent || 0}% bonus` : `${place.bonus_fixed_amount || 0} AZN bonus`); meta.append(bonus);
+            const bonus = document.createElement('span'); bonus.className = 'directory-tag'; const bonusMode = String(place.bonus_mode || 'fixed').trim().toLowerCase(); const percentMode = ['percent', 'percentage', 'faiz'].includes(bonusMode); const percentValue = Number(place.bonus_percent); bonus.textContent = bonusMode === 'text' ? (place.bonus_mode_text || 'Bonus') : (percentMode ? `${Number.isFinite(percentValue) ? percentValue : 0}% bonus` : `${place.bonus_fixed_amount || 0} AZN bonus`); meta.append(bonus);
             const actions = document.createElement('div'); actions.className = 'directory-actions'; const map = mapLink(place); if (map) actions.append(map);
             const signup = document.createElement('button'); signup.type = 'button'; signup.className = 'btn-secondary';
             const signupStatus = document.createElement('small'); signupStatus.className = 'directory-signup-status'; signupStatus.setAttribute('role', 'status');
@@ -1993,14 +2062,6 @@
       fullNameInput.addEventListener('blur', event => {
         event.currentTarget.value = normalizeFullName(event.currentTarget.value);
       });
-      function formatCustomerPhoneInput(input) {
-        let digits = String(input.value || '').replace(/\D/g, '');
-        if (digits.startsWith('994') && digits.length > 9) digits = digits.slice(3);
-        else if (digits.startsWith('0') && digits.length > 9) digits = digits.slice(1);
-        digits = digits.slice(0, 9);
-        input.value = [digits.slice(0, 2), digits.slice(2, 5), digits.slice(5, 7), digits.slice(7, 9)].filter(Boolean).join('-');
-      }
-      ['loginPhoneInput', 'customerPhoneInput'].forEach(id => document.getElementById(id).addEventListener('input', event => formatCustomerPhoneInput(event.currentTarget)));
       let cardPollTimer = null;
       let cardRefreshPromise = null;
       let cardRefreshQueued = false;
@@ -2516,13 +2577,30 @@
       });
 
       try {
-        const stored = localStorage.getItem(localKey) || localStorage.getItem('daimi_customer_account');
+        const scopedStored = localStorage.getItem(localKey);
+        const accountStored = localStorage.getItem('daimi_customer_account');
+        const stored = scopedStored || accountStored;
         if (stored) {
           const parsed = JSON.parse(stored);
           if (parsed && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(parsed.id)) {
-            customer = parsed;
-            cashierLink.classList.add('hidden');
-            loadCustomerCard().catch(error => showMessage(authMsg, error.message, true));
+            if (scopedStored) {
+              customer = parsed;
+              cashierLink.classList.add('hidden');
+              loadCustomerCard().catch(error => showMessage(authMsg, error.message, true));
+            } else {
+              beginLoading();
+              requestJson('/.netlify/functions/customer-join-restaurant', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ customer_id: parsed.id, slug })
+              }, false).then(async () => {
+                customer = parsed;
+                localStorage.setItem(localKey, JSON.stringify(parsed));
+                cashierLink.classList.add('hidden');
+                await loadCustomerCard({ withLoading: false });
+                window.DaimiPush?.syncCustomer();
+              }).catch(error => showMessage(authMsg, error.message || 'Restoran kartına qoşulmaq alınmadı.', true))
+                .finally(endLoading);
+            }
           } else {
             localStorage.removeItem(localKey);
           }
