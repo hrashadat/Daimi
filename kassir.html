@@ -261,7 +261,12 @@
     .btn-danger { border-color: var(--danger); background: var(--danger); color: #fff; }
     .msg { min-height: 20px; margin-top: 10px; font-size: 13px; font-weight: 700; }
     .msg:empty { display: none; }
-    .scanner-warning-card { display:block; margin:14px 0; padding:18px; border:2px solid #c62828; border-radius:14px; background:#fff0f0; color:#8d1515; font-size:clamp(20px, 5vw, 30px); font-weight:900; line-height:1.3; text-align:center; box-shadow:0 8px 24px rgba(160, 20, 20, .18); }
+    .scanner-warning-card { display:grid; justify-items:center; gap:12px; margin:14px 0; padding:18px; border:2px solid #c62828; border-radius:14px; background:#fff0f0; color:#8d1515; font-size:clamp(20px, 5vw, 30px); font-weight:900; line-height:1.3; text-align:center; box-shadow:0 8px 24px rgba(160, 20, 20, .18); }
+    .wrong-restaurant-copy { margin:0; }
+    .wrong-restaurant-link { display:block; width:100%; max-width:520px; padding:15px 18px; border:0; border-radius:12px; background:#b42318; color:#fff; font-size:18px; font-weight:900; text-decoration:none; }
+    .wrong-restaurant-link:hover { background:#8f1d14; color:#fff; }
+    .wrong-restaurant-qr-panel { display:grid; justify-items:center; gap:6px; padding:10px; border-radius:12px; background:#fff; color:#333; font-size:14px; }
+    .wrong-restaurant-qr-canvas { width:180px; height:180px; }
     .err { color: var(--danger); }
     .ok { color: var(--success); }
     .field-error { display: block; margin-top: 5px; color: var(--danger); font-size: 12px; font-weight: 700; line-height: 1.4; }
@@ -1082,6 +1087,7 @@
 
   <script src="translations.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="pwa.js" defer></script>
   <script>
     (function () {
@@ -1113,6 +1119,52 @@
       const addStampBtn = document.getElementById('addStampBtn');
       const stampLockHint = document.getElementById('stampLockHint');
       const t = (text, replacements) => window.DaimiI18n.t(text, replacements);
+      const customerQrPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      function showWrongRestaurantWarning(message, scannedSlug = '') {
+        const customerPage = new URL('index.html', window.location.href);
+        customerPage.searchParams.set('slug', slug);
+        customerPage.searchParams.set('corrected', '1');
+        if (scannedSlug) customerPage.searchParams.set('fromSlug', scannedSlug);
+        message.replaceChildren();
+        const heading = document.createElement('p');
+        heading.className = 'wrong-restaurant-copy';
+        heading.textContent = t('SƏHV RESTORAN SƏHİFƏSİ');
+        const detail = document.createElement('p');
+        detail.className = 'wrong-restaurant-copy';
+        detail.textContent = `${t('Müştərinin slug-ı kassirin slug-ı ilə uyğun deyil.')} /${slug}`;
+        const link = document.createElement('a');
+        link.className = 'wrong-restaurant-link';
+        link.href = customerPage.toString();
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = t('Düzgün restoran səhifəsini aç');
+        const qrPanel = document.createElement('div');
+        qrPanel.className = 'wrong-restaurant-qr-panel';
+        const qrCaption = document.createElement('span');
+        qrCaption.textContent = t('Müştəri düzgün səhifəni açmaq üçün bu QR kodu telefonla oxusun.');
+        const qr = document.createElement('div');
+        qr.className = 'wrong-restaurant-qr-canvas';
+        qr.setAttribute('aria-label', t('Düzgün restoran səhifəsinin QR kodu'));
+        qrPanel.append(qrCaption, qr);
+        const resume = document.createElement('button');
+        resume.className = 'btn';
+        resume.type = 'button';
+        resume.textContent = t('Skanerə qayıt');
+        resume.addEventListener('click', () => {
+          message.textContent = '';
+          message.classList.remove('wrong-restaurant-qr', 'scanner-warning-card');
+          message.setAttribute('role', 'status');
+          startScanner();
+        });
+        message.append(heading, detail, link, qrPanel, resume);
+        message.classList.add('err', 'wrong-restaurant-qr', 'scanner-warning-card');
+        message.setAttribute('role', 'alert');
+        if (typeof window.QRCode === 'function') {
+          new window.QRCode(qr, { text: customerPage.toString(), width: 180, height: 180, correctLevel: window.QRCode.CorrectLevel.M });
+        } else {
+          qrPanel.classList.add('hidden');
+        }
+      }
       const formatSlug = value => {
         const clean = String(value || '').trim().replace(/^\/+/, '');
         return clean ? `/${clean}` : '';
@@ -1176,7 +1228,7 @@
             ? t('Bonus faizi (%)')
             : t('Bonus məbləği (AZN)');
         document.getElementById('adminSlug').textContent = t('Restoran kodu: {{slug}}', { slug: formatSlug(slug) });
-        document.querySelectorAll('.msg, .scanner-warning-card').forEach(element => {
+        document.querySelectorAll('.msg:not(.scanner-warning-card)').forEach(element => {
           if (element.textContent) element.textContent = t(element.textContent);
         });
         if (operationToastText.textContent) operationToastText.textContent = t(operationToastText.textContent);
@@ -1862,8 +1914,10 @@
               { fps: 10, qrbox: { width: 240, height: 240 } },
               async decodedText => {
                 if (generation !== scannerGeneration) return;
-                const id = decodedText.trim();
-                if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+                const rawQr = decodedText.trim();
+                const scopedQrMatch = /^DAIMI-CUSTOMER\|([a-z0-9-]{1,80})\|([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.exec(rawQr);
+                const id = scopedQrMatch ? scopedQrMatch[2] : rawQr;
+                if (!customerQrPattern.test(id)) {
                   showMessage(message, 'Bu QR kod Daimi müştəri kartına aid deyil.', true);
                   return;
                 }
@@ -1871,16 +1925,18 @@
                 scanLookupInProgress = true;
                 try {
                   await stopScanner();
+                  if (scopedQrMatch && scopedQrMatch[1].toLowerCase() !== slug) {
+                    showWrongRestaurantWarning(message, scopedQrMatch[1].toLowerCase());
+                    return;
+                  }
                   await lookupCustomer(id);
                 } catch (error) {
                   if (error.code === 'WRONG_RESTAURANT_QR') {
-                    message.textContent = `${t('SƏHV RESTORANIN QR KODU. Müştəri başqa restoranın QR kodunu açıb. Bu restoranda davam etmək üçün həmin restoranın öz səhifəsindəki QR kodu istifadə edin.')} Kassir restoranının slug-ı: /${slug}`;
-                    message.classList.add('wrong-restaurant-qr', 'scanner-warning-card');
-                    message.setAttribute('role', 'alert');
+                    showWrongRestaurantWarning(message);
                   } else {
                     showMessage(message, error.message || 'Müştəri kartı tapılmadı.', true);
+                    await startScanner();
                   }
-                  await startScanner();
                 } finally {
                   scanLookupInProgress = false;
                 }

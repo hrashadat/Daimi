@@ -290,6 +290,7 @@
     .venue-registration-status.is-visible { display:block; }
     .qr-payment-hint { margin:12px 0 0; color:var(--text-main); font-size:16px; font-weight:750; text-align:center; }
     .customer-restaurant-slug { display:block; width:100%; margin:0 0 12px; padding:13px 16px; border:2px solid var(--accent); border-radius:14px; background:var(--surface); color:var(--text-main); font-family:inherit; font-size:18px; font-weight:900; line-height:1.35; overflow-wrap:anywhere; }
+    .restaurant-mismatch-notice { margin:0 0 14px; padding:16px; border:2px solid #c62828; border-radius:14px; background:#fff0f0; color:#8d1515; font-size:18px; font-weight:900; line-height:1.4; text-align:center; }
 
     .card {
       width: 100%;
@@ -1494,6 +1495,7 @@
       <span id="venueBadgeName">Məkan</span>
     </div>
     <p id="venueRegistrationStatus" class="venue-registration-status" role="status">Qeydiyyatdasınız</p>
+    <div id="restaurantMismatchNotice" class="restaurant-mismatch-notice hidden" role="alert"></div>
 
     <section id="authCard" class="card">
       <div class="about-title">Müştəri hesabı</div>
@@ -1640,6 +1642,14 @@
       const slug = typeof requestedSlug === 'string' ? requestedSlug.trim().toLowerCase() : '';
       const customerRestaurantSlug = document.getElementById('customerRestaurantSlug');
       if (customerRestaurantSlug) customerRestaurantSlug.textContent = `RESTORAN SLUG-I: /${slug}`;
+      const restaurantMismatchNotice = document.getElementById('restaurantMismatchNotice');
+      if (restaurantMismatchNotice && params.get('corrected') === '1') {
+        const previousSlug = params.get('fromSlug');
+        restaurantMismatchNotice.textContent = previousSlug
+          ? window.DaimiI18n.t('Səhv restoran səhifəsindən ({{fromSlug}}) keçdiniz. Düzgün restoran: /{{slug}}', { fromSlug: previousSlug, slug })
+          : window.DaimiI18n.t('Səhv restoran QR-ı aşkarlanmışdı. Kassirin düzgün səhifəsi açıldı: /{{slug}}', { slug });
+        restaurantMismatchNotice.classList.remove('hidden');
+      }
       async function openSuperAdmin() {
         const code = prompt('Super Admin kodunu daxil edin');
         if (code === null) return;
@@ -2300,7 +2310,7 @@
           }
           customerQr.replaceChildren();
           new window.QRCode(customerQr, {
-            text: customer.id,
+            text: `DAIMI-CUSTOMER|${slug}|${customer.id}`,
             width: 180,
             height: 180,
             correctLevel: window.QRCode.CorrectLevel.M
