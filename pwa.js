@@ -1,24 +1,16 @@
 (function () {
-  const INSTALL_PROMPT_SHOWN_KEY = 'install_prompt_shown';
-  const INSTALL_PROMPT_DECLINED_KEY = 'install_prompt_declined';
-  const INSTALL_PROMPT_DECLINED_AT_KEY = 'install_prompt_declined_at';
-  const PUSH_PROMPT_DECLINED_KEY = 'push_prompt_declined';
-  const PUSH_PROMPT_DECLINED_AT_KEY = 'push_prompt_declined_at';
-  const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
   const PUSH_ENDPOINT = '/.netlify/functions/push-subscription';
   const COPY = {
     iosInstall: {
       title: 'Kartını telefonuna əlavə et',
       body: 'Bonusları qaçırmamaq üçün aşağıdakı addımları izlə',
       steps: ['Aşağıdakı Paylaş düyməsinə bas', '“Əsas Ekrana Əlavə Et” seç', '“Əlavə et” bas'],
-      primary: 'Başa düşdüm, əlavə edirəm',
-      secondary: 'İndi yox'
+      primary: 'Başa düşdüm, əlavə edirəm'
     },
     push: {
       title: 'Bildirişləri aktiv etmək istəyirsiniz?',
       body: 'Bonus və yeniliklər barədə vaxtında xəbər almaq üçün bildirişlərə icazə verin.',
-      primary: 'Bildirişləri aktiv et',
-      secondary: 'İndi yox'
+      primary: 'Bildirişləri aktiv et'
     },
     messages: {
       working: 'Bildirişlər aktivləşdirilir…',
@@ -38,12 +30,6 @@
     return window.DaimiI18n?.t(value) || value;
   }
 
-  function safeSet(key, value = 'true') {
-    try { localStorage.setItem(key, value); } catch (error) {
-      console.warn('PWA seçimi yadda saxlanmadı:', error);
-    }
-  }
-
   function getSlug() {
     const value = new URLSearchParams(window.location.search).get('slug') || '';
     return /^[a-z0-9-]{1,80}$/.test(value) ? value : '';
@@ -60,19 +46,6 @@
 
   function isStandalone() {
     return navigator.standalone === true || Boolean(window.matchMedia?.('(display-mode: standalone)').matches);
-  }
-
-  function isWithinSnooze(flagKey, timeKey) {
-    try {
-      if (localStorage.getItem(flagKey) !== 'true') return false;
-      const declinedAt = Number(localStorage.getItem(timeKey) || 0);
-      if (declinedAt && Date.now() - declinedAt >= SNOOZE_MS) {
-        localStorage.removeItem(flagKey);
-        localStorage.removeItem(timeKey);
-        return false;
-      }
-      return true;
-    } catch { return false; }
   }
 
   function createPrompt(kind) {
@@ -109,20 +82,9 @@
     overlay.querySelector('[data-primary]').addEventListener('click', async () => {
       if (kind === 'push') return enablePush(overlay);
       if (kind === 'iosInstall') {
-        safeSet(INSTALL_PROMPT_SHOWN_KEY);
         overlay.remove();
         return;
       }
-    });
-    if (secondary) secondary.addEventListener('click', () => {
-      if (kind === 'iosInstall') {
-        safeSet(INSTALL_PROMPT_DECLINED_KEY);
-        safeSet(INSTALL_PROMPT_DECLINED_AT_KEY, String(Date.now()));
-      } else if (kind === 'push') {
-        safeSet(PUSH_PROMPT_DECLINED_KEY);
-        safeSet(PUSH_PROMPT_DECLINED_AT_KEY, String(Date.now()));
-      }
-      overlay.remove();
     });
     document.body.append(overlay);
     overlay.querySelector('.daimi-pwa-dialog').focus({ preventScroll: true });
@@ -308,20 +270,10 @@
     },
     promptOnStartup() {
       if (!getSlug() || !getCustomerId()) return false;
-      if (!isPhone() || isWithinSnooze(PUSH_PROMPT_DECLINED_KEY, PUSH_PROMPT_DECLINED_AT_KEY)) return false;
+      if (!isPhone()) return false;
       if ('Notification' in window && Notification.permission === 'denied') return false;
       if ('Notification' in window && Notification.permission === 'granted') {
         this.syncCustomer();
-        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !window.isSecureContext) {
-          if (!document.getElementById('daimiPwaPrompt')) createPrompt('push');
-          return true;
-        }
-        navigator.serviceWorker.ready.then(registration => registration.pushManager.getSubscription()).then(subscription => {
-          if (!subscription && !document.getElementById('daimiPwaPrompt')) createPrompt('push');
-        }).catch(() => {
-          if (!document.getElementById('daimiPwaPrompt')) createPrompt('push');
-        });
-        return true;
       }
       if (!document.getElementById('daimiPwaPrompt')) createPrompt('push');
       return true;
