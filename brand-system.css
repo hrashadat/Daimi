@@ -510,7 +510,7 @@ body:not(.daimi-customer) select { min-width: 0; }
   body.daimi-customer .top-bar {
     display: grid;
     grid-template-columns: minmax(0,1fr) max-content max-content;
-    grid-template-areas: "brand theme ." "brand language cashier";
+    grid-template-areas: "brand theme ." "brand language ." "brand cashier .";
     align-items: center;
     gap: 10px 12px;
     min-height: 0;
@@ -530,14 +530,14 @@ body:not(.daimi-customer) select { min-width: 0; }
   body.daimi-customer .top-bar > .top-actions > .theme-language-switch { grid-area: language; justify-self: start; width: max-content; min-width: 0; gap: 2px; padding: 3px; }
   body.daimi-customer .top-actions .theme-appearance-switch .theme-btn { display: inline-flex; flex: 0 0 40px; align-items: center; justify-content: center; width: 40px; height: 38px; padding: 7px; font-size: 0; }
   body.daimi-customer .top-actions .theme-appearance-switch .theme-btn svg { width: 18px; height: 18px; flex: 0 0 18px; }
-  body.daimi-customer #cashierLink { grid-area: cashier; justify-self: end; width: auto; min-height: 40px; padding: 9px 12px; font-size: 12px; white-space: nowrap; }
+  body.daimi-customer #cashierLink { grid-area: cashier; justify-self: start; width: auto; min-height: 40px; padding: 9px 12px; font-size: 12px; white-space: nowrap; }
 }
 
 @media (min-width: 901px) {
   body.daimi-customer .top-bar {
     display: grid;
     grid-template-columns: minmax(0,1fr) max-content max-content;
-    grid-template-areas: "brand theme ." "brand language cashier";
+    grid-template-areas: "brand theme ." "brand language ." "brand cashier .";
     align-items: center;
     gap: 8px 10px;
     min-width: 0;
@@ -546,7 +546,7 @@ body:not(.daimi-customer) select { min-width: 0; }
   body.daimi-customer .brand-pill { grid-area: brand; min-width: 0; gap: 12px; }
   body.daimi-customer .top-bar > .top-actions > .theme-appearance-switch { grid-area: theme; justify-self: end; width: max-content; min-width: 0; }
   body.daimi-customer .top-bar > .top-actions > .theme-language-switch { grid-area: language; justify-self: start; width: max-content; min-width: 0; }
-  body.daimi-customer #cashierLink { grid-area: cashier; justify-self: end; width: max-content; white-space: nowrap; }
+  body.daimi-customer #cashierLink { grid-area: cashier; justify-self: start; width: max-content; white-space: nowrap; }
 }
 
 @media (max-width: 680px) {

@@ -23,9 +23,7 @@
       const validSlug = value => typeof value === 'string' && /^[a-z0-9-]{1,80}$/.test(value);
       const params = new URLSearchParams(window.location.search);
       let slug = params.get('slug');
-      const standalone = navigator.standalone === true || window.matchMedia?.('(display-mode: standalone)').matches;
       try {
-        if (!validSlug(slug) && standalone) slug = localStorage.getItem('daimi_pwa_last_slug');
         if (validSlug(slug)) {
           localStorage.setItem('daimi_pwa_last_slug', slug);
           if (params.get('slug') !== slug) {
@@ -365,22 +363,25 @@
     }
 
     .stamps-grid {
+      --stamp-max-size: 45px;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
+      flex-direction: column;
       align-items: center;
-      gap: 11px;
-      margin: 0 0 11px;
+      width: min(100%, 325px);
+      margin: 0 auto 11px;
+      gap: 8px;
     }
+
+    .stamps-row { display: flex; justify-content: center; gap: clamp(6px, 2vw, 11px); width: 100%; }
 
     .stamp-slot {
       position: relative;
-      top: -1px;
       box-sizing: border-box;
-      flex: 0 0 45px;
-      width: 45px;
-      height: 45px;
+      flex: 0 0 var(--stamp-size, 45px);
+      width: var(--stamp-size, 45px);
+      height: auto;
       aspect-ratio: 1 / 1;
+      justify-self: center;
       padding: 0;
       border-radius: 50%;
       border: 1px solid var(--stamp-empty-border);
@@ -402,7 +403,7 @@
       background: var(--stamp-filled, var(--accent));
       background-clip: border-box;
       color: var(--stamp-filled-ink, var(--accent-text));
-      font-size: 24px;
+      font-size: clamp(11px, 4vw, 20px);
       font-weight: 850;
       text-rendering: geometricPrecision;
       -webkit-font-smoothing: antialiased;
@@ -499,6 +500,17 @@
       line-height: 1.15;
       overflow-wrap: anywhere;
       word-break: break-word;
+    }
+
+    #bonusModeTextValue {
+      display: block;
+      min-width: 0;
+      max-width: 100%;
+      color: var(--bonus-ink);
+      font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+      font-weight: 800;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
     }
 
     #bonusCarryoverText {
@@ -665,6 +677,9 @@
       outline: none;
       transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
     }
+    .phone-prefix-wrap { position: relative; width: 100%; }
+    .phone-prefix-wrap > span { position: absolute; z-index: 1; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-weight: 750; pointer-events: none; }
+    .phone-prefix-wrap .input, #authCard .phone-prefix-wrap .input { min-width: 0; padding-left: 62px; }
 
     input, textarea, select {
       font-size: 16px;
@@ -759,7 +774,7 @@
       width: 22px;
       height: 22px;
       border: 3px solid var(--border);
-      border-top-color: var(--accent);
+      border-top-color: #64748b;
       border-radius: 50%;
       animation: loading-spin 0.8s linear infinite;
     }
@@ -966,14 +981,80 @@
       .loyalty-card-top { padding: 17px 12px 15px; }
       .merchant-heading { align-items: flex-start; }
       .rest-name { font-size: 16px; }
-      .stamps-grid { gap: 8px; }
-      .stamp-slot { flex-basis: 42px; width: 42px; height: 42px; }
+      .stamps-grid { --stamp-max-size: 42px; }
       .stat-box { padding: 11px 8px; }
     }
 
     .auth-modes { width: 100%; margin-bottom: 18px; }
     .auth-mode-btn { flex: 1; }
     .hidden { display: none !important; }
+    .account-restaurant-item { padding:20px; border:1px solid var(--border); border-radius:20px; background:linear-gradient(145deg,var(--surface),var(--surface-soft)); box-shadow:0 10px 26px rgba(24,24,27,.06); }
+    .account-restaurant-item h2 { margin:0 0 14px; font-size:20px; }
+    .account-restaurant-item h2 a { color:var(--text-main); text-decoration:none; }
+    .account-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+    .account-metric { min-width:0; padding:12px; border-radius:14px; background:var(--surface-soft); }
+    .account-metric span { display:block; color:var(--text-muted); font-size:12px; margin-bottom:5px; }
+    .account-metric strong { display:block; font-size:16px; overflow-wrap:anywhere; }
+    .account-bonus-link { display:flex; align-items:center; justify-content:center; width:fit-content; min-height:42px; margin-top:16px; padding:10px 16px; border-color:#f97316; background:#f97316; color:#fff; text-decoration:none; }
+    .account-bonus-link:hover { border-color:#ea580c; background:#ea580c; box-shadow:0 5px 14px rgba(249,115,22,.24); }
+    .account-restaurant-place { margin:12px 0 0; color:var(--text-muted); font-size:14px; line-height:1.5; }
+    .directory-panel { width:min(100% - 32px, 1120px); margin:32px auto; padding:clamp(20px,4vw,36px); border-radius:28px; }
+    .directory-kicker { display:inline-flex; align-items:center; gap:8px; color:var(--accent); font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; white-space:nowrap; }
+    .directory-title { margin:10px 0 8px; font-size:clamp(28px,4vw,40px); letter-spacing:-.04em; }
+    .directory-intro { max-width:620px; margin:0; color:var(--text-muted); line-height:1.65; }
+    .directory-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:16px; margin-top:26px; }
+    .directory-item { display:flex; flex-direction:column; min-height:220px; padding:22px; border:1px solid var(--border); border-radius:20px; background:linear-gradient(155deg,color-mix(in srgb,var(--surface-soft) 72%,var(--surface)),var(--surface)); box-shadow:0 8px 22px rgba(24,24,27,.045); transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease; }
+    .directory-item:hover { transform:translateY(-2px); border-color:color-mix(in srgb,var(--accent) 42%,var(--border)); box-shadow:0 13px 28px rgba(24,24,27,.09); }
+    .directory-item h2 { margin:0 0 8px; font-size:20px; letter-spacing:-.025em; }
+    .directory-item p { margin:0; color:var(--text-muted); line-height:1.55; }
+    .directory-item .directory-meta { display:flex; flex-wrap:wrap; gap:7px; margin-top:14px; }
+    .directory-tag { padding:6px 9px; border:1px solid color-mix(in srgb,var(--border) 78%,transparent); border-radius:999px; background:var(--surface-soft); color:var(--text-main); font-size:12px; font-weight:700; }
+    .directory-actions { display:flex; align-items:center; gap:12px; margin-top:auto; padding-top:18px; }
+    .directory-actions .btn-secondary { flex:1; }
+    .directory-signup-status { display:block; margin-top:8px; color:var(--accent); font-size:12px; line-height:1.4; }
+    .directory-signup-status:empty { display:none; }
+    .directory-item .btn-secondary:disabled { cursor:default; opacity:.82; }
+    .directory-item .btn-secondary.is-registered { border-color:color-mix(in srgb,#22a06b 48%,var(--border)); color:color-mix(in srgb,#22a06b 82%,var(--text-main)); }
+    .directory-page-heading { display:flex; justify-content:space-between; align-items:center; gap:14px; }
+    .account-page-nav { width:min(760px, 100%); min-height:54px; margin:0 auto; padding:0; display:flex; flex-direction:row; gap:0; border:0; border-bottom:1px solid var(--border); border-radius:0; background:var(--surface); position:relative; z-index:2; }
+    .account-nav-button { box-sizing:border-box; flex:1; min-width:0; min-height:54px; border:0; border-bottom:2px solid transparent; border-radius:0; background:transparent; color:var(--text-muted); font:inherit; font-weight:800; cursor:pointer; text-align:center; padding:8px 10px; }
+    .account-nav-button.active { background:var(--surface-soft); color:var(--text-main); border-bottom-color:var(--accent); box-shadow:none; }
+    body.global-home { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:0; padding:20px 16px 0; }
+    body.global-home .app { width:min(760px,100%); max-width:760px; gap:0; padding-top:0; }
+    body.global-home .global-home-content { width:min(760px,100%); overflow:hidden; border:1px solid color-mix(in srgb,var(--border) 82%,var(--accent)); border-radius:18px; background:var(--surface); box-shadow:0 14px 34px rgba(18,22,28,.09); }
+    body.global-home .top-bar { width:100%; box-sizing:border-box; padding:8px 12px; border-radius:20px; }
+    body.global-home .brand-pill img { width:60px; height:60px; }
+    body.global-home .account-page-nav, body.global-home .directory-panel { width:100%; box-sizing:border-box; }
+    body.global-home .account-page-nav { margin:0; overflow:hidden; border-bottom:1px solid var(--border); }
+    body.global-home .directory-panel { margin:0; min-height:0; padding:24px; border:0; border-radius:0; box-shadow:none; }
+    body.global-home .directory-title { font-size:clamp(24px,3vw,32px); }
+    body.global-home .directory-grid { gap:12px; margin-top:20px; }
+    body.global-home .directory-item { min-height:180px; padding:18px; }
+    body.global-home .directory-page-heading > div { flex:1 1 auto; min-width:0; }
+    body.global-home .directory-page-heading > button { width:auto; flex:0 0 auto; min-width:96px; white-space:nowrap; }
+    body.global-home .account-section-heading > div { flex:1 1 auto; min-width:0; }
+    body.global-home .account-section-heading > button { width:auto; flex:0 0 auto; min-width:96px; white-space:nowrap; }
+    @media(max-width:520px) {
+      body.global-home { padding:16px 12px 0; }
+      body.global-home .app { width:100%; padding-top:0; }
+      body.global-home .global-home-content { border-radius:16px; }
+      body.global-home .account-page-nav, body.global-home .directory-panel { width:100%; }
+      body.global-home .directory-panel { margin:0; padding:20px; border-radius:0; min-height:0; }
+      body.global-home .top-bar { padding:8px 10px; }
+      body.global-home .account-page-nav { margin:0 auto; gap:4px; }
+      body.global-home .account-nav-button { min-height:52px; padding:8px 6px; font-size:13px; }
+      body.global-home .account-metrics { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+      body.global-home .account-metric { padding:9px 8px; }
+      body.global-home .account-metric span { font-size:10px; }
+      body.global-home .account-metric strong { font-size:13px; }
+      body.global-home .account-bonus-link { width:100%; margin-top:14px; }
+      body.global-home .account-section-heading { align-items:center; gap:10px; }
+      body.global-home .account-section-heading .directory-title { font-size:clamp(24px,7vw,32px); }
+      body.global-home .account-section-heading > button { width:auto; min-width:90px; padding:8px 12px; }
+      body.global-home .directory-page-heading > button { min-width:90px; padding:8px 12px; }
+    }
+    .app { visibility: hidden; }
+    body.theme-ready .app { visibility: visible; }
 
     /* Customer sign-in and registration */
     #authCard {
@@ -1134,6 +1215,7 @@
       border-color: color-mix(in srgb, var(--border) 82%, var(--accent));
       box-shadow: 0 14px 34px rgba(18, 22, 28, .075), 0 3px 14px var(--accent-shadow-soft), inset 0 1px 0 rgba(255,255,255,.46);
     }
+    body.global-home .global-home-content > .directory-panel.card:not(#authCard) { border:0; border-radius:0; box-shadow:none; }
     .input:hover { border-color: color-mix(in srgb, var(--accent) 46%, var(--border)); }
     .input:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent), 0 5px 14px rgba(18, 22, 28, .05); }
     .btn-secondary:hover:not(:disabled), .btn-danger-ghost:hover:not(:disabled) {
@@ -1353,16 +1435,24 @@
   <link rel="stylesheet" href="./brand-system.css" />
 </head>
 <body class="daimi-customer">
-  <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="polite" aria-label="Yüklənir">
+  <div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite" aria-label="Görünüş yüklənir">
     <div class="loading-panel">
       <span class="loading-spinner" aria-hidden="true"></span>
-      <span>Yüklənir...</span>
+      <span>Restoran görünüşü yüklənir...</span>
     </div>
   </div>
   <section id="invalidRestaurantLink" class="card slug-error hidden" role="alert">
     <h1 class="about-title">Restoran linki tələb olunur</h1>
     <p class="about-desc">Səhifəyə daxil olmaq üçün restoranın linkində ?slug=restoran-kodu olmalıdır.</p>
   </section>
+  <div id="globalHomeContent" class="global-home-content hidden">
+  <nav id="accountPageNav" class="account-page-nav hidden" aria-label="Hesab bölmələri"><button id="registeredPlacesBtn" type="button" class="account-nav-button active" aria-current="page">Qeydiyyatda olanlar</button><button id="discoverPlacesBtn" type="button" class="account-nav-button">Məkan kəşf et</button></nav>
+  <section id="restaurantDirectory" class="card hidden directory-panel">
+    <div class="directory-page-heading"><div><span class="directory-kicker">DAIMI <span aria-hidden="true">·</span> MƏKANLAR</span><h1 class="directory-title">Məkanları kəşf et</h1></div><button id="directoryLogoutBtn" type="button" class="btn-secondary">Çıxış</button></div>
+    <p class="directory-intro">Yaxın məkanlara bax, bonuslarını müqayisə et və sevdiyin yerdə qeydiyyatdan keç.</p><div id="restaurantDirectoryList" class="directory-grid"></div>
+  </section>
+  <section id="accountRestaurants" class="card hidden directory-panel"><div class="directory-page-heading account-section-heading"><div><span class="directory-kicker">ŞƏXSİ HESAB</span><h1 class="directory-title">Obyektlərim</h1></div><button id="accountLogoutBtn" type="button" class="btn-secondary">Çıxış</button></div><p class="directory-intro">Kartların, möhür irəliləyişin və bonusların bir yerdə.</p><div id="accountRestaurantList" class="directory-grid"></div></section>
+  </div>
   <section id="servicePaused" class="card slug-error hidden" role="status"><h1 class="about-title">Xidmət müvəqqəti dayandırılıb</h1><p class="about-desc">Bu restoranın xidməti ödəniş gözlənildiyinə görə hazırda aktiv deyil. Zəhmət olmasa restoranla əlaqə saxlayın.</p></section>
   <div class="app">
     <div class="top-bar">
@@ -1395,13 +1485,13 @@
       <div class="about-title">Müştəri hesabı</div>
       <p class="about-desc">Davam etmək üçün giriş edin və ya yeni hesab yaradın.</p>
       <div class="theme-switch auth-modes" role="tablist" aria-label="Giriş və qeydiyyat">
-        <button id="loginModeBtn" type="button" class="theme-btn auth-mode-btn">Giriş</button>
-        <button id="registerModeBtn" type="button" class="theme-btn auth-mode-btn active">Qeydiyyat</button>
+        <button id="loginModeBtn" type="button" class="theme-btn auth-mode-btn active">Giriş</button>
+        <button id="registerModeBtn" type="button" class="theme-btn auth-mode-btn">Qeydiyyat</button>
       </div>
-      <form id="loginForm" class="hidden">
+      <form id="loginForm">
         <div class="field">
           <label for="loginPhoneInput">Telefon nömrəsi</label>
-          <input id="loginPhoneInput" class="input" type="tel" inputmode="tel" autocomplete="tel" maxlength="14" placeholder="50-123-45-67" required />
+          <div class="phone-prefix-wrap"><span aria-hidden="true">+994</span><input id="loginPhoneInput" class="input" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="14" placeholder="50-123-45-67" required /></div>
         </div>
         <div class="field">
           <label for="loginAccessCodeInput">Kod (4–32 simvol)</label>
@@ -1418,14 +1508,14 @@
         </div>
         <button id="loginBtn" type="submit" class="btn-primary">Giriş et</button>
       </form>
-      <form id="registrationForm">
+      <form id="registrationForm" class="hidden">
         <div class="field">
           <label for="fullNameInput">Ad və soyad</label>
           <input id="fullNameInput" class="input" type="text" minlength="3" maxlength="80" pattern="[\p{L} ]+" autocomplete="name" placeholder="Ad və soyad" aria-describedby="authMsg" required />
         </div>
         <div class="field">
           <label for="customerPhoneInput">Telefon nömrəsi</label>
-          <input id="customerPhoneInput" class="input" type="tel" inputmode="tel" autocomplete="tel" maxlength="14" placeholder="50-123-45-67" required />
+          <div class="phone-prefix-wrap"><span aria-hidden="true">+994</span><input id="customerPhoneInput" class="input" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="14" placeholder="50-123-45-67" required /></div>
         </div>
         <div class="field">
           <label for="accessCodeInput">Öz kodunuz (4–32 simvol)</label>
@@ -1468,6 +1558,7 @@
           <strong id="bonusBalanceText">
             <span id="bonusMainAmount">0.00 AZN</span>
             <span id="bonusCarryoverText">+ 0.00 AZN keçmişdən qalan</span>
+            <span id="bonusModeTextValue" class="hidden"></span>
           </strong>
         </div>
       </div>
@@ -1556,14 +1647,18 @@
             };
             const nameField = makeField('Restoran adı', 'name', 'Məsələn, Daimi Cafe', 200);
             const slugField = makeField('Slug', 'slug', 'daimi-cafe', 80); slugField.input.pattern = '[a-z0-9-]+';
+            const addressField = makeField('Ünvan', 'address', 'Küçə, bina, şəhər', 500);
+            const latField = makeField('Enlik (latitude)', 'lat', '40.4093', 30); latField.input.type = 'number'; latField.input.step = 'any'; latField.input.required = true;
+            const lngField = makeField('Uzunluq (longitude)', 'lng', '49.8671', 30); lngField.input.type = 'number'; lngField.input.step = 'any'; lngField.input.required = true;
+            const locate = document.createElement('button'); locate.type = 'button'; locate.className = 'sa-button'; locate.textContent = 'Konumumu götür'; locate.onclick = () => { if (!navigator.geolocation) { alert('Konum əlçatan deyil.'); return; } locate.disabled = true; navigator.geolocation.getCurrentPosition(p => { latField.input.value = p.coords.latitude.toFixed(6); lngField.input.value = p.coords.longitude.toFixed(6); locate.disabled = false; }, () => { locate.disabled = false; alert('Konumu almaq mümkün olmadı. Koordinatları əl ilə daxil edin.'); }, { enableHighAccuracy: true, timeout: 12000 }); };
             const adminField = makeField('Admin kodu', 'admin_code', 'Öz admin kodunuzu daxil edin', 256);
             const submit = document.createElement('button'); submit.className = 'sa-button sa-button-primary'; submit.type = 'submit'; submit.textContent = 'Yarat';
             const cancel = document.createElement('button'); cancel.className = 'sa-button'; cancel.type = 'button'; cancel.textContent = 'Ləğv et'; cancel.onclick = () => { form.remove(); add.setAttribute('aria-expanded', 'false'); };
-            form.append(nameField.label, slugField.label, adminField.label, submit, cancel);
+            form.append(nameField.label, slugField.label, addressField.label, latField.label, lngField.label, locate, adminField.label, submit, cancel);
             form.addEventListener('submit', async event => {
               event.preventDefault(); submit.disabled = true;
               try {
-                const result = await call({ action: 'create', name: nameField.input.value, slug: slugField.input.value, admin_code: adminField.input.value });
+                const result = await call({ action: 'create', name: nameField.input.value, slug: slugField.input.value, address: addressField.input.value, lat: latField.input.value, lng: lngField.input.value, admin_code: adminField.input.value });
                 form.remove(); add.setAttribute('aria-expanded', 'false');
                 notice.textContent = `Restoran yaradıldı. Kassir PİN kodu: ${result.credentials.pin_code}`; notice.classList.remove('hidden');
                 await renderRestaurants(true);
@@ -1696,11 +1791,133 @@
         window.history.replaceState(window.history.state, '', `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ''}${window.location.hash}`);
         openSuperAdmin();
       }
-      if (!/^[a-z0-9-]{1,80}$/.test(slug)) {
-        document.querySelector('.app').classList.add('hidden');
-        document.getElementById('invalidRestaurantLink').classList.remove('hidden');
-        return;
+      function initGlobalHome() {
+        const app = document.querySelector('.app');
+        const auth = document.getElementById('authCard');
+        const accountSection = document.getElementById('accountRestaurants');
+        const directory = document.getElementById('restaurantDirectory');
+        const accountPageNav = document.getElementById('accountPageNav');
+        const globalHomeContent = document.getElementById('globalHomeContent');
+        const loginForm = document.getElementById('loginForm');
+        const registrationForm = document.getElementById('registrationForm');
+        const loginBtn = document.getElementById('loginBtn');
+        const registerBtn = document.getElementById('registerBtn');
+        const authMsg = document.getElementById('authMsg');
+        const list = document.getElementById('restaurantDirectoryList');
+        const accountList = document.getElementById('accountRestaurantList');
+        const accountKey = 'daimi_customer_account';
+        let restaurants = [];
+        app.classList.remove('hidden');
+        document.body.classList.add('global-home');
+        document.body.classList.add('theme-ready');
+        document.getElementById('customerCard').classList.add('hidden');
+        document.getElementById('cashierLink').classList.add('hidden');
+        directory.classList.add('hidden');
+        document.body.append(globalHomeContent);
+        accountSection.classList.add('hidden');
+        document.getElementById('loadingOverlay').classList.add('hidden');
+        const setTheme = mode => { const light = mode !== 'dark'; document.body.classList.toggle('light-mode', light); document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#ffffff' : '#090b0e'); document.getElementById('lightThemeBtn').classList.toggle('active', light); document.getElementById('darkThemeBtn').classList.toggle('active', !light); try { localStorage.setItem('daimi_display_theme', light ? 'light' : 'dark'); } catch {} };
+        document.getElementById('lightThemeBtn').onclick = () => setTheme('light'); document.getElementById('darkThemeBtn').onclick = () => setTheme('dark');
+        setTheme(localStorage.getItem('daimi_display_theme') || 'light');
+        document.querySelectorAll('.code-visibility-toggle').forEach(toggle => { toggle.onclick = () => { const input = document.getElementById(toggle.getAttribute('aria-controls')); input.type = input.type === 'password' ? 'text' : 'password'; }; });
+        const restaurantSelect = document.createElement('select'); restaurantSelect.className = 'input'; restaurantSelect.required = true;
+        const selectLabel = document.createElement('label'); selectLabel.className = 'field'; selectLabel.append('Restoran seçin', restaurantSelect);
+        registrationForm.insertBefore(selectLabel, registrationForm.querySelector('button[type="submit"]'));
+        const setMode = login => { loginForm.classList.toggle('hidden', !login); registrationForm.classList.toggle('hidden', login); document.getElementById('loginModeBtn').classList.toggle('active', login); document.getElementById('registerModeBtn').classList.toggle('active', !login); authMsg.textContent = ''; };
+        document.getElementById('loginModeBtn').onclick = () => setMode(true);
+        document.getElementById('registerModeBtn').onclick = () => setMode(false);
+        const logout = () => { localStorage.removeItem(accountKey); accountSection.classList.add('hidden'); directory.classList.add('hidden'); accountPageNav.classList.add('hidden'); globalHomeContent.classList.add('hidden'); auth.classList.remove('hidden'); setMode(true); };
+        document.getElementById('accountLogoutBtn').onclick = logout;
+        document.getElementById('directoryLogoutBtn').onclick = logout;
+        const mapLink = place => { if (place.lat == null || place.lng == null) return null; const link = document.createElement('a'); link.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${place.lat},${place.lng}`)}`; link.target = '_blank'; link.rel = 'noopener'; link.textContent = 'Google Maps-də aç'; return link; };
+        const showAccountPage = page => {
+          const discovering = page === 'discover';
+          globalHomeContent.classList.remove('hidden');
+          accountPageNav.classList.remove('hidden');
+          accountSection.classList.toggle('hidden', discovering);
+          directory.classList.toggle('hidden', !discovering);
+          document.getElementById('registeredPlacesBtn').classList.toggle('active', !discovering);
+          document.getElementById('registeredPlacesBtn').toggleAttribute('aria-current', !discovering);
+          document.getElementById('discoverPlacesBtn').classList.toggle('active', discovering);
+          document.getElementById('discoverPlacesBtn').toggleAttribute('aria-current', discovering);
+        };
+        document.getElementById('registeredPlacesBtn').onclick = () => showAccountPage('registered');
+        document.getElementById('discoverPlacesBtn').onclick = () => showAccountPage('discover');
+        const showAccount = async profile => {
+          localStorage.setItem(accountKey, JSON.stringify(profile)); auth.classList.add('hidden'); showAccountPage('registered'); accountList.replaceChildren();
+          try {
+            const response = await fetch(`/.netlify/functions/customer-restaurants?customerId=${encodeURIComponent(profile.id)}`, { cache: 'no-store' });
+            const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Restoranlar yüklənmədi.');
+            if (!data.restaurants?.length) { const empty = document.createElement('p'); empty.textContent = 'Hesabınızda restoran kartı yoxdur. Aşağıdakı siyahıdan restoran kəşf edib qeydiyyatdan keçə bilərsiniz.'; accountList.append(empty); }
+            (data.restaurants || []).forEach(({ restaurant, card }) => {
+              const row = document.createElement('article'); row.className = 'account-restaurant-item';
+              const heading = document.createElement('h2'); const enter = document.createElement('a'); enter.href = `?slug=${encodeURIComponent(restaurant.slug)}`; enter.textContent = restaurant.name || 'Restoran'; heading.append(enter);
+              const goal = Math.max(1, Number(restaurant.stamp_goal || 5)); const stamps = Math.min(goal, Math.max(0, Number(card.stamps_count || 0)));
+              const metrics = document.createElement('div'); metrics.className = 'account-metrics';
+              const currentBonus = restaurant.bonus_mode === 'text' ? String(restaurant.bonus_mode_text || '').trim() || 'Bonus' : `${Number(card.bonus_balance || 0).toFixed(2)} AZN`;
+              [[`${stamps} / ${goal}`, 'Dolu xana'], [`${Math.max(0, goal - stamps)} xana`, 'Bonusadək qalıb'], [currentBonus, 'Cari bonus']].forEach(([value, label]) => { const metric = document.createElement('div'); metric.className = 'account-metric'; const caption = document.createElement('span'); caption.textContent = label; const strong = document.createElement('strong'); strong.textContent = value; metric.append(caption, strong); metrics.append(metric); });
+              const enterButton = document.createElement('a'); enterButton.className = 'btn-secondary account-bonus-link'; enterButton.href = `?slug=${encodeURIComponent(restaurant.slug)}`; enterButton.textContent = 'Bonus səhifəsinə keç';
+              row.append(heading, metrics, enterButton); if (restaurant.address) { const address = document.createElement('p'); address.className = 'account-restaurant-place'; address.textContent = restaurant.address; row.append(address); } const map = mapLink(restaurant); if (map) { map.style.cssText = 'display:inline-block;margin-top:10px'; row.append(map); } accountList.append(row);
+            });
+          } catch (error) { const message = document.createElement('p'); message.textContent = error.message; accountList.append(message); }
+        };
+        fetch('/.netlify/functions/public-restaurants').then(response => response.json()).then(async data => {
+          restaurants = data.restaurants || [];
+          let registeredSlugs = new Set();
+          let accountProfile = null;
+          try { accountProfile = JSON.parse(localStorage.getItem(accountKey) || 'null'); } catch {}
+          if (accountProfile?.id) {
+            try {
+              const accountResponse = await fetch(`/.netlify/functions/customer-restaurants?customerId=${encodeURIComponent(accountProfile.id)}`, { cache: 'no-store' });
+              const accountData = await accountResponse.json();
+              if (accountResponse.ok) registeredSlugs = new Set((accountData.restaurants || []).map(item => item.restaurant?.slug).filter(Boolean));
+            } catch {}
+          }
+          const placeholder = document.createElement('option'); placeholder.value = ''; placeholder.textContent = 'Restoran seçin'; placeholder.disabled = true; placeholder.selected = true; restaurantSelect.append(placeholder);
+          restaurants.forEach(place => { const option = document.createElement('option'); option.value = place.slug; option.textContent = place.name; restaurantSelect.append(option); });
+          if (!restaurants.length) { list.textContent = 'Hazırda aktiv restoran yoxdur.'; return; }
+          restaurants.forEach(place => {
+            const row = document.createElement('article'); row.className = 'directory-item';
+            const title = document.createElement('h2'); title.textContent = place.name || 'Restoran';
+            const info = document.createElement('p'); info.textContent = place.about || place.address || 'Daimi kartı ilə bonus qazan.';
+            const meta = document.createElement('div'); meta.className = 'directory-meta';
+            if (place.address) { const address = document.createElement('span'); address.className = 'directory-tag'; address.textContent = place.address; meta.append(address); }
+            if (place.phone) { const phone = document.createElement('span'); phone.className = 'directory-tag'; phone.textContent = place.phone; meta.append(phone); }
+            const bonus = document.createElement('span'); bonus.className = 'directory-tag'; bonus.textContent = place.bonus_mode === 'text' ? (place.bonus_mode_text || 'Bonus') : (place.bonus_mode === 'percent' ? `${place.bonus_percent || 0}% bonus` : `${place.bonus_fixed_amount || 0} AZN bonus`); meta.append(bonus);
+            const actions = document.createElement('div'); actions.className = 'directory-actions'; const map = mapLink(place); if (map) actions.append(map);
+            const signup = document.createElement('button'); signup.type = 'button'; signup.className = 'btn-secondary';
+            const signupStatus = document.createElement('small'); signupStatus.className = 'directory-signup-status'; signupStatus.setAttribute('role', 'status');
+            const setRegisteredState = () => { signup.textContent = 'Qeydiyyatdasınız'; signup.classList.add('is-registered'); signup.disabled = true; };
+            if (registeredSlugs.has(place.slug)) setRegisteredState();
+            else signup.textContent = 'Bu məkanda qeydiyyat';
+            signup.onclick = async () => {
+              let profile = null;
+              try { profile = JSON.parse(localStorage.getItem(accountKey) || 'null'); } catch {}
+              if (!profile?.id) { restaurantSelect.value = place.slug; setMode(false); auth.scrollIntoView({ behavior: 'smooth' }); return; }
+              signup.disabled = true; signup.textContent = 'Qeydiyyat edilir…'; signupStatus.textContent = '';
+              try {
+                const response = await fetch('/.netlify/functions/customer-join-restaurant', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ customer_id: profile.id, slug: place.slug }) });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || 'Qeydiyyatı tamamlamaq olmadı.');
+                registeredSlugs.add(place.slug); setRegisteredState();
+              } catch (error) { signup.disabled = false; signup.textContent = 'Bu məkanda qeydiyyat'; signupStatus.textContent = error.message; }
+            };
+            actions.append(signup); row.append(title, info, meta, actions, signupStatus); list.append(row);
+          });
+        }).catch(() => { list.textContent = 'Restoran siyahısını yükləmək mümkün olmadı.'; });
+        loginForm.addEventListener('submit', async event => {
+          event.preventDefault(); loginBtn.disabled = true; authMsg.textContent = '';
+          try { const response = await fetch('/.netlify/functions/customer-account-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: document.getElementById('loginPhoneInput').value, access_code: document.getElementById('loginAccessCodeInput').value }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Giriş alınmadı.'); await showAccount(data.customer); }
+          catch (error) { authMsg.textContent = error.message; authMsg.className = 'msg err'; } finally { loginBtn.disabled = false; }
+        });
+        registrationForm.addEventListener('submit', async event => {
+          event.preventDefault(); registerBtn.disabled = true; authMsg.textContent = '';
+          try { if (!restaurantSelect.value) throw new Error('Qeydiyyat üçün restoran seçin.'); const response = await fetch('/.netlify/functions/customer-register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: restaurantSelect.value, full_name: document.getElementById('fullNameInput').value, phone: document.getElementById('customerPhoneInput').value, access_code: document.getElementById('accessCodeInput').value }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Qeydiyyat tamamlanmadı.'); await showAccount(data.customer); }
+          catch (error) { authMsg.textContent = error.message; authMsg.className = 'msg err'; } finally { registerBtn.disabled = false; }
+        });
+        try { const profile = JSON.parse(localStorage.getItem(accountKey) || 'null'); if (profile?.id) showAccount(profile); } catch { localStorage.removeItem(accountKey); }
       }
+      if (!/^[a-z0-9-]{1,80}$/.test(slug)) { initGlobalHome(); return; }
       const localKey = `daimi_customer_${slug}`;
       const authCard = document.getElementById('authCard');
       const customerCard = document.getElementById('customerCard');
@@ -1709,6 +1926,7 @@
       const loginBtn = document.getElementById('loginBtn');
       const registerBtn = document.getElementById('registerBtn');
       const authMsg = document.getElementById('authMsg');
+      setAuthMode(params.get('mode') === 'register' ? 'register' : 'login');
       const mainMsg = document.getElementById('mainMsg');
       const customerQr = document.getElementById('customerQr');
       const cashierLink = document.getElementById('cashierLink');
@@ -1805,8 +2023,13 @@
       const applyRestaurantTheme = theme => {
         const selected = restaurantThemeNames.includes(theme) ? theme : legacyRestaurantThemeNames[theme] || 'solar-amber';
         document.body.dataset.restaurantTheme = selected;
+        try { localStorage.setItem(`daimi_restaurant_theme_${slug}`, selected); } catch {}
         return selected;
       };
+      try {
+        const cachedTheme = localStorage.getItem(`daimi_restaurant_theme_${slug}`);
+        if (cachedTheme) applyRestaurantTheme(cachedTheme);
+      } catch {}
       document.getElementById('darkThemeBtn').addEventListener('click', () => applyTheme('dark'));
       document.getElementById('lightThemeBtn').addEventListener('click', () => applyTheme('light'));
       try { applyTheme(localStorage.getItem('daimi_display_theme') || 'light'); } catch { applyTheme('light'); }
@@ -1926,6 +2149,9 @@
       function renderCard(restaurant, card) {
         renderedRestaurant = restaurant;
         renderedCard = card;
+        authCard.classList.add('hidden');
+        customerCard.classList.remove('hidden');
+        cashierLink.classList.add('hidden');
         const venueName = restaurant.name || formatSlug(slug);
         document.getElementById('restName').textContent = venueName;
         document.getElementById('venueBadgeName').textContent = venueName || t('Məkan');
@@ -1947,14 +2173,30 @@
         const stamps = Number.isFinite(stampsValue) ? Math.max(0, Math.floor(stampsValue)) : 0;
         const grid = document.getElementById('stampsGrid');
         grid.replaceChildren();
+        grid.style.width = 'min(100%, 325px)';
+        const rowCounts = goal <= 5 ? [goal] : [Math.ceil(goal / 2), Math.floor(goal / 2)];
+        const maximumRowCount = rowCounts[0];
+        const horizontalGap = Math.min(11, Math.max(6, window.innerWidth * 0.02));
+        const availableWidth = Math.min(325, grid.clientWidth || window.innerWidth - 100);
+        const maximumSlotSize = Number.parseFloat(getComputedStyle(grid).getPropertyValue('--stamp-max-size')) || 45;
+        const slotSize = Math.max(12, Math.min(maximumSlotSize,
+          (availableWidth - horizontalGap * (maximumRowCount - 1)) / maximumRowCount));
+        grid.style.setProperty('--stamp-size', `${slotSize}px`);
         const stampMarks = { amber: '✓', midnight: '✦', citrus: '✿', terracotta: '◆', forest: '❧', ocean: '≈', rose: '✿', plum: '✧' };
-        for (let index = 1; index <= goal; index += 1) {
-          const slot = document.createElement('div');
-          slot.className = `stamp-slot${index <= stamps ? ' filled' : ''}`;
-          slot.textContent = index <= stamps ? (stampMarks[cardTheme] || '✓') : String(index);
-          slot.setAttribute('aria-label', `${index} / ${goal} möhür${index <= stamps ? ' tamamlanıb' : ' boşdur'}`);
-          grid.appendChild(slot);
-        }
+        let stampIndex = 1;
+        rowCounts.forEach(rowCount => {
+          const row = document.createElement('div');
+          row.className = 'stamps-row';
+          for (let inRow = 0; inRow < rowCount; inRow += 1) {
+            const index = stampIndex++;
+            const slot = document.createElement('div');
+            slot.className = `stamp-slot${index <= stamps ? ' filled' : ''}`;
+            slot.textContent = index <= stamps ? (stampMarks[cardTheme] || '✓') : String(index);
+            slot.setAttribute('aria-label', `${index} / ${goal} möhür${index <= stamps ? ' tamamlanıb' : ' boşdur'}`);
+            row.appendChild(slot);
+          }
+          grid.appendChild(row);
+        });
         document.getElementById('progressText').textContent = t('{{current}} / {{goal}} möhür', {
           current: Math.min(stamps, goal),
           goal
@@ -1967,10 +2209,16 @@
           '+ {{amount}} AZN keçmişdən qalan',
           { amount: carryover.toFixed(2) }
         );
+        const textBonusMode = restaurant.bonus_mode === 'text';
+        const bonusModeTextValue = document.getElementById('bonusModeTextValue');
+        bonusModeTextValue.textContent = textBonusMode ? String(restaurant.bonus_mode_text || '').trim() : '';
+        bonusModeTextValue.classList.toggle('hidden', !textBonusMode || !bonusModeTextValue.textContent);
+        document.getElementById('bonusMainAmount').classList.toggle('hidden', textBonusMode);
+        document.getElementById('bonusCarryoverText').classList.toggle('hidden', textBonusMode);
 
         document.getElementById('customerName').textContent =
           normalizeFullName([customer.first_name, customer.last_name].filter(Boolean).join(' ') || customer.account_name) || 'Müştəri';
-        document.getElementById('customerId').textContent = t('Müştəri ID: {{id}}', { id: customer.id });
+        document.getElementById('customerId').textContent = '';
         customerQr.replaceChildren();
         customerQr.dataset.customerId = customer.id;
         window.qrCodeLibraryReady.then(loaded => {
@@ -2003,9 +2251,6 @@
             line.append(key, detail);
             meta.appendChild(line);
           });
-        authCard.classList.add('hidden');
-        customerCard.classList.remove('hidden');
-        cashierLink.classList.add('hidden');
         document.getElementById('aboutBox').classList.remove('hidden');
       }
 
@@ -2159,7 +2404,9 @@
           phone: profile.phone
         };
         localStorage.setItem(localKey, JSON.stringify(customer));
+        localStorage.setItem('daimi_customer_account', JSON.stringify(customer));
         cashierLink.classList.add('hidden');
+        document.getElementById('accountRestaurants').classList.add('hidden');
         await loadCustomerCard({ withLoading });
         window.DaimiPush?.syncCustomer();
       }
@@ -2245,11 +2492,13 @@
       document.getElementById('logoutBtn').addEventListener('click', () => {
         try {
           localStorage.removeItem(localKey);
+          localStorage.removeItem('daimi_customer_account');
         } catch {
           showMessage(mainMsg, 'Çıxış məlumatını bu cihazdan silmək mümkün olmadı.', true);
           return;
         }
         customer = null;
+        document.getElementById('accountRestaurants').classList.add('hidden');
         cashierLink.classList.remove('hidden');
         lastCardSnapshot = '';
         if (cardPollTimer !== null) {
@@ -2267,7 +2516,7 @@
       });
 
       try {
-        const stored = localStorage.getItem(localKey);
+        const stored = localStorage.getItem(localKey) || localStorage.getItem('daimi_customer_account');
         if (stored) {
           const parsed = JSON.parse(stored);
           if (parsed && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(parsed.id)) {
@@ -2283,8 +2532,18 @@
       }
 
       requestJson(`/.netlify/functions/get-card?slug=${encodeURIComponent(slug)}`, {}, false)
-        .then(data => { if (data.restaurant) applyRestaurantTheme(data.restaurant.stamp_card_theme); })
-        .catch(error => console.warn('Restoran rəng mövzusu yüklənmədi:', error));
+        .then(data => {
+          if (data.restaurant) applyRestaurantTheme(data.restaurant.stamp_card_theme);
+          else if (!document.body.dataset.restaurantTheme) applyRestaurantTheme('slate-minimal');
+          document.body.classList.add('theme-ready');
+          document.getElementById('loadingOverlay').classList.add('hidden');
+        })
+        .catch(error => {
+          console.warn('Restoran rəng mövzusu yüklənmədi:', error);
+          if (!document.body.dataset.restaurantTheme) applyRestaurantTheme('slate-minimal');
+          document.body.classList.add('theme-ready');
+          document.getElementById('loadingOverlay').classList.add('hidden');
+        });
 
       window.addEventListener('pagehide', () => {
         if (cardPollTimer !== null) {

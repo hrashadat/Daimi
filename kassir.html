@@ -315,6 +315,40 @@
       box-shadow: 0 7px 20px rgba(18,22,28,.045), 0 2px 8px color-mix(in srgb,var(--accent) 6%,transparent);
     }
     .customer-filters .field { min-width: 0; margin-bottom: 12px; }
+    #adminReportsSection { --report-card: color-mix(in srgb,var(--surface) 96%,var(--accent)); }
+    .report-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:18px; margin-bottom:22px; }
+    .report-eyebrow { display:block; margin-bottom:7px; color:var(--bonus-gold); font-size:11px; font-weight:850; letter-spacing:.14em; text-transform:uppercase; }
+    .report-heading .title { margin-bottom:5px; font-size:clamp(24px,3vw,32px); letter-spacing:-.7px; }
+    .report-heading .sub { margin:0; }
+    .report-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:0 0 18px; }
+    .report-kpi { min-width:0; padding:17px; border:1px solid var(--border); border-radius:17px; background:var(--report-card); box-shadow:0 8px 22px rgba(18,22,28,.045); }
+    .report-kpi span { display:block; color:var(--muted); font-size:12px; font-weight:650; }
+    .report-kpi strong { display:block; margin-top:9px; font-size:clamp(21px,3vw,29px); line-height:1.1; letter-spacing:-.5px; overflow-wrap:anywhere; }
+    .report-kpi small { display:block; margin-top:7px; color:var(--muted); font-size:11px; }
+    .report-panel { min-width:0; margin:0 0 16px; padding:20px; border:1px solid var(--border); border-radius:19px; background:var(--report-card); box-shadow:0 8px 22px rgba(18,22,28,.04); }
+    .report-panel-head { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin-bottom:16px; }
+    .report-panel h3 { margin:0; font-size:17px; letter-spacing:-.2px; }
+    .report-panel-head p { margin:5px 0 0; color:var(--muted); font-size:12px; }
+    .report-chart-wrap { width:100%; overflow:hidden; }
+    #reportTrendChart { display:block; width:100%; height:auto; min-height:210px; overflow:visible; }
+    .report-chart-grid { stroke:var(--border); stroke-width:1; }
+    .report-chart-bar { fill:var(--accent); opacity:.82; transition:opacity .15s ease; }
+    .report-chart-bar:hover { opacity:1; }
+    .report-chart-label { fill:var(--muted); font:11px system-ui,sans-serif; }
+    .report-chart-value { fill:var(--text); font:10px system-ui,sans-serif; }
+    .report-chart-legend { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:12px; }
+    .report-chart-legend::before { content:""; width:9px; height:9px; border-radius:3px; background:var(--accent); }
+    .report-periods { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .report-period { min-width:0; padding:19px; border:1px solid var(--border); border-radius:19px; background:var(--report-card); }
+    .report-period h3 { margin:0; font-size:18px; }
+    .report-period-sub { margin:5px 0 15px; color:var(--muted); font-size:12px; }
+    .report-period-kpis { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:18px; }
+    .report-period-kpi { min-width:0; padding:11px; border-radius:13px; background:var(--soft); }
+    .report-period-kpi span { display:block; color:var(--muted); font-size:10px; }
+    .report-period-kpi strong { display:block; margin-top:5px; font-size:15px; overflow-wrap:anywhere; }
+    #reportGeneratedAt { display:block; margin-top:14px; color:var(--muted); font-size:11px; }
+    @media(max-width:760px) { .report-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .report-periods { grid-template-columns:1fr; } }
+    @media(max-width:520px) { .report-heading { align-items:flex-start; flex-direction:column; gap:6px; } .report-kpi { padding:14px; } .report-panel,.report-period { padding:15px; } .report-period-kpis { gap:6px; } .report-period-kpi { padding:9px 7px; } #reportTrendChart { min-height:170px; } }
     .range-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .customer-search-field { max-width: none; margin: 0 0 12px; }
     .customer-selection {
@@ -664,7 +698,7 @@
       .customer { padding: 17px; }
       .customer-filters { padding: 14px 12px 2px; }
       .customer-selection-toolbar { align-items: stretch; }
-      .customer-selection-actions { display: grid; grid-template-columns: 1fr 1fr; }
+      .customer-selection-actions { display: grid; grid-template-columns: 1fr; }
       .customer-selection-actions .btn { width: 100%; }
       .stamp-theme-options { grid-template-columns: repeat(2,minmax(0,1fr)); }
       .campaign-panel-heading { align-items: center; }
@@ -748,6 +782,12 @@
             <button id="openBonusRedeemBtn" class="btn btn-primary" type="button">Bonus istifadə et</button>
             <small id="bonusRedeemHint"></small>
           </section>
+          <form id="campaignCodeForm" class="field">
+            <label for="campaignCodeInput">Müştərinin kampaniya kodu</label>
+            <input id="campaignCodeInput" class="input" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="4 rəqəmli kod" required />
+            <button class="btn" type="submit">Kodu yoxla</button>
+            <small id="campaignCodeStatus" role="status" aria-live="polite"></small>
+          </form>
           <button id="scanNextBtn" class="btn scan-next" type="button">Başqa müştərini skan et</button>
           <div id="operationMsg" class="msg" role="status"></div>
           <details class="danger-zone">
@@ -778,8 +818,8 @@
             </div>
             <button id="adminLogoutBtn" class="btn" type="button">Admin çıxışı</button>
           </div>
-          <nav class="tabs" aria-label="Admin bölmələri"><button class="tab active" data-admin-section="settings" type="button">Admin ayarları</button><button class="tab" data-admin-section="customers" type="button">Müştəri ilə əlaqə</button></nav>
-          <section id="adminSettingsSection"><form id="settingsForm" novalidate>
+          <nav class="tabs" aria-label="Admin bölmələri"><button class="tab active" data-admin-section="settings" type="button">Admin ayarları</button><button class="tab" data-admin-section="customers" type="button">Müştəri ilə əlaqə</button><button class="tab" data-admin-section="reports" type="button">Hesabatlar</button></nav>
+          <section id="adminSettingsSection" class="hidden"><form id="settingsForm" novalidate>
             <div class="field">
               <label for="stampGoalInput">Möhür sayı (hədəf, 1–20)</label>
               <input id="stampGoalInput" class="input" type="number" min="1" max="20" required aria-describedby="stampGoalInputError" />
@@ -867,8 +907,8 @@
           </form>
           <div id="settingsMsg" class="msg" role="status"></div>
 
-          </section><section id="adminCustomersSection" class="hidden">
-          <h2 class="title">Müştəri ilə əlaqə</h2>
+          </section><section id="adminCustomersSection" class="hidden" aria-labelledby="adminCustomersTitle">
+          <h2 id="adminCustomersTitle" class="title">Müştəri ilə əlaqə</h2>
           <p class="sub">Son 500 qeydiyyatdan keçmiş müştəri və onların cari kart balansı.</p>
           <div class="customer-filters">
             <div class="field customer-search-field">
@@ -894,7 +934,7 @@
           </div>
           <div class="customer-selection-toolbar">
             <strong id="customerRecipientCount" role="status" aria-live="polite">Seçilmiş: 0 müştəri</strong>
-            <div class="customer-selection-actions"><button id="selectVisibleCustomers" class="btn" type="button">Görünənlərin hamısını seç</button><button id="clearCustomerSelection" class="btn" type="button">Seçimi təmizlə</button></div>
+            <div class="customer-selection-actions"><button id="selectVisibleCustomers" class="btn" type="button">Görünənlərin hamısını seç</button><button id="selectAllCustomers" class="btn" type="button">Bütün müştəriləri seç</button><button id="clearCustomerSelection" class="btn" type="button">Seçimi təmizlə</button></div>
           </div>
           <section class="campaign-panel" aria-labelledby="campaignPanelTitle">
             <div class="campaign-panel-heading"><div><span class="section-kicker">MÜŞTƏRİ ÜÇÜN TƏKLİF</span><h3 id="campaignPanelTitle" class="title">Seçilmiş müştərilərə kampaniya mesajı</h3><p class="sub">Təklifi, mətni və etibarlılıq müddətini seçilmiş müştərilərə birbaşa göndərin.</p></div><span class="campaign-recipient-count" id="campaignSubscribedCount">0 aktiv bildiriş</span></div>
@@ -920,6 +960,7 @@
               <div class="field campaign-message-field">
                 <label for="campaignText">Mesaj mətni</label>
                 <textarea id="campaignText" class="input" rows="3" maxlength="500" placeholder="Müştərilərinizə göndəriləcək mesajı yazın."></textarea>
+                <small>Kampaniya üçün hər müştəriyə eyni 4 rəqəmli kod əlavə ediləcək.</small>
               </div>
               <div class="campaign-actions">
                 <button id="sendCampaignMessageBtn" class="btn btn-primary" type="submit">Seçilmiş müştərilərə mesaj göndər</button>
@@ -935,6 +976,27 @@
               <tbody id="customerRows"></tbody>
             </table>
           </div>
+          </section>
+          <section id="adminReportsSection" class="hidden" aria-labelledby="adminReportsTitle">
+            <header class="report-heading"><div><span class="report-eyebrow">Biznes göstəriciləri</span><h2 id="adminReportsTitle" class="title">Hesabat mərkəzi</h2><p class="sub">Satışları, ziyarətləri və orta hesabı bir yerdə izləyin.</p></div><button id="refreshAdminReportBtn" class="btn" type="button">Yenilə</button></header>
+            <div id="reportStatus" class="msg" role="status" aria-live="polite">Hesabat yüklənir...</div>
+            <div id="reportContent" class="hidden">
+              <div class="report-kpis">
+                <article class="report-kpi"><span>Ümumi müştəri</span><strong id="reportCustomerCount">0</strong><small>Qeydiyyatdan keçənlər</small></article>
+                <article class="report-kpi"><span>Bu ay satış</span><strong id="reportMonthSpend">0 AZN</strong><small id="reportMonthChange">Cari ay üzrə</small></article>
+                <article class="report-kpi"><span>Bu ay ziyarət</span><strong id="reportMonthVisits">0</strong><small id="reportMonthCustomers">0 aktiv müştəri</small></article>
+                <article class="report-kpi"><span>Orta hesab</span><strong id="reportAverageCheck">0 AZN</strong><small>Son 30 gün</small></article>
+              </div>
+              <section class="report-panel" aria-labelledby="reportTrendTitle">
+                <div class="report-panel-head"><div><h3 id="reportTrendTitle">Son 30 günün satışı</h3><p>Günlük kassada qeydə alınmış məbləğ</p></div><span class="report-chart-legend">Satış · AZN</span></div>
+                <div class="report-chart-wrap"><svg id="reportTrendChart" viewBox="0 0 900 240" role="img" aria-label="Son 30 gün üzrə günlük satış qrafiki"><title>Son 30 günün günlük satış qrafiki</title><desc>Hər sütun bir günün satış məbləğini göstərir.</desc></svg></div>
+              </section>
+              <div class="report-periods">
+                <section class="report-period" aria-labelledby="reportWeekTitle"><h3 id="reportWeekTitle">Bu həftə</h3><p class="report-period-sub" id="reportWeekSummary"></p><div class="report-period-kpis"><div class="report-period-kpi"><span>Satış</span><strong id="reportWeekSpend">0 AZN</strong></div><div class="report-period-kpi"><span>Ziyarət</span><strong id="reportWeekVisits">0</strong></div><div class="report-period-kpi"><span>Aktiv müştəri</span><strong id="reportWeekCustomers">0</strong></div></div></section>
+                <section class="report-period" aria-labelledby="reportMonthTitle"><h3 id="reportMonthTitle">Bu ay</h3><p class="report-period-sub" id="reportMonthSummary"></p><div class="report-period-kpis"><div class="report-period-kpi"><span>Satış</span><strong id="reportPeriodMonthSpend">0 AZN</strong></div><div class="report-period-kpi"><span>Ziyarət</span><strong id="reportPeriodMonthVisits">0</strong></div><div class="report-period-kpi"><span>Aktiv müştəri</span><strong id="reportPeriodMonthCustomers">0</strong></div></div></section>
+              </div>
+              <small id="reportGeneratedAt"></small>
+            </div>
           </section>
         </div>
       </section>
@@ -1324,6 +1386,30 @@
         document.getElementById('openBonusRedeemBtn').focus();
       }
 
+      async function redeemTextBonusImmediately() {
+        if (!selectedCustomer || !isRewardReady(lastScannedCard)) return;
+        const button = document.getElementById('openBonusRedeemBtn');
+        button.disabled = true;
+        try {
+          const data = await requestJson('/.netlify/functions/redeem-bonus', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ slug, pin: cashierPin, customer_id: selectedCustomer.id, amount: 0 })
+          });
+          if (!data?.card) throw new Error(data?.error || 'Bonus əməliyyatı tamamlanmadı.');
+          const customerId = selectedCustomer.id;
+          renderScannedCustomer(data.card);
+          notifyCustomerCardUpdated(customerId);
+          const message = `${String(restaurant.bonus_mode_text || 'Bonus').trim()} istifadə edildi.`;
+          showMessage(document.getElementById('operationMsg'), message, false);
+          showToast(message);
+        } catch (error) {
+          showMessage(document.getElementById('operationMsg'), error.message || 'Bonus əməliyyatı tamamlanmadı.', true);
+        } finally {
+          button.disabled = stampSubmissionInProgress || !selectedCustomer || !isRewardReady(lastScannedCard);
+        }
+      }
+
       pinInput.addEventListener('input', () => { pinInput.value = pinInput.value.replace(/\D/g, '').slice(0, 4); });
       pinForm.addEventListener('submit', async event => {
         event.preventDefault();
@@ -1357,16 +1443,93 @@
 
       const adminSectionPanels = {
         settings: document.getElementById('adminSettingsSection'),
-        customers: document.getElementById('adminCustomersSection')
+        customers: document.getElementById('adminCustomersSection'),
+        reports: document.getElementById('adminReportsSection')
       };
-      document.querySelectorAll('[data-admin-section]').forEach(button => {
-        button.addEventListener('click', () => {
-          Object.entries(adminSectionPanels).forEach(([name, section]) => {
-            section.classList.toggle('hidden', button.dataset.adminSection !== name);
-          });
-          document.querySelectorAll('[data-admin-section]').forEach(tab => tab.classList.toggle('active', tab === button));
+      let adminCustomersLoaded = false;
+      function showAdminSection(name) {
+        Object.entries(adminSectionPanels).forEach(([sectionName, section]) => {
+          section.classList.toggle('hidden', sectionName !== name);
         });
+        document.querySelectorAll('[data-admin-section]').forEach(tab => {
+          const selected = tab.dataset.adminSection === name;
+          tab.classList.toggle('active', selected);
+          tab.setAttribute('aria-current', selected ? 'page' : 'false');
+        });
+        if (name === 'reports') loadAdminReport();
+        if (name === 'customers') loadCustomers();
+      }
+      document.querySelectorAll('[data-admin-section]').forEach(button => {
+        button.addEventListener('click', () => showAdminSection(button.dataset.adminSection));
       });
+
+      let adminReportLoaded = false;
+      async function loadAdminReport() {
+        if (adminReportLoaded) return;
+        const status = document.getElementById('reportStatus');
+        showMessage(status, 'Hesabat yüklənir...', false);
+        try {
+          const data = await requestJson('/.netlify/functions/admin-report', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ slug, accessCode: adminCode })
+          });
+          const money = value => `${Number(value || 0).toLocaleString('az-AZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AZN`;
+          const renderTrend = days => {
+            const svg = document.getElementById('reportTrendChart');
+            svg.replaceChildren();
+            const ns = 'http://www.w3.org/2000/svg';
+            const make = (tag, attrs = {}) => { const node = document.createElementNS(ns, tag); Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value)); return node; };
+            const width = 900, height = 240, left = 52, right = 12, top = 16, bottom = 34;
+            const chartWidth = width - left - right, chartHeight = height - top - bottom;
+            const max = Math.max(1, ...days.map(day => Number(day.spend) || 0));
+            for (let line = 0; line <= 3; line += 1) {
+              const y = top + chartHeight * line / 3;
+              svg.append(make('line', { x1:left, y1:y, x2:width-right, y2:y, class:'report-chart-grid' }));
+              const label = make('text', { x:left-8, y:y+4, 'text-anchor':'end', class:'report-chart-label' });
+              label.textContent = (max * (1 - line / 3)).toLocaleString('az-AZ', { maximumFractionDigits:0 }); svg.append(label);
+            }
+            const step = chartWidth / Math.max(days.length, 1), barWidth = Math.max(4, step * .62);
+            days.forEach((day, index) => {
+              const amount = Number(day.spend) || 0;
+              const barHeight = amount ? Math.max(2, chartHeight * amount / max) : 1;
+              const x = left + index * step + (step - barWidth) / 2, y = top + chartHeight - barHeight;
+              const bar = make('rect', { x, y, width:barWidth, height:barHeight, rx:Math.min(4,barWidth/2), class:'report-chart-bar' });
+              const date = new Date(`${day.date}T12:00:00`);
+              const title = make('title'); title.textContent = `${date.toLocaleDateString('az-AZ',{day:'numeric',month:'long'})}: ${money(amount)} · ${day.visits} ziyarət`; bar.append(title); svg.append(bar);
+              if (index % 5 === 0 || index === days.length - 1) { const tick = make('text', { x:x+barWidth/2, y:height-10, 'text-anchor':'middle', class:'report-chart-label' }); tick.textContent = date.toLocaleDateString('az-AZ',{day:'numeric',month:'short'}); svg.append(tick); }
+            });
+            if (!days.some(day => Number(day.spend) > 0)) { const empty = make('text', { x:width/2, y:height/2, 'text-anchor':'middle', class:'report-chart-label' }); empty.textContent = 'Son 30 gündə satış qeydə alınmayıb'; svg.append(empty); }
+          };
+          document.getElementById('reportCustomerCount').textContent = String(data.customer_count || 0);
+          document.getElementById('reportMonthSpend').textContent = money(data.monthly.spend);
+          document.getElementById('reportMonthVisits').textContent = String(data.monthly.visits || 0);
+          document.getElementById('reportMonthCustomers').textContent = `${data.monthly.active_customers || 0} aktiv müştəri`;
+          const last30Total = (data.daily_trend || []).reduce((sum, day) => sum + Number(day.spend || 0), 0);
+          const last30Visits = (data.daily_trend || []).reduce((sum, day) => sum + Number(day.visits || 0), 0);
+          document.getElementById('reportAverageCheck').textContent = money(last30Visits ? last30Total / last30Visits : 0);
+          const previousSpend = Number(data.previous_month?.spend || 0), currentSpend = Number(data.monthly.spend || 0);
+          const difference = currentSpend - previousSpend;
+          document.getElementById('reportMonthChange').textContent = previousSpend > 0
+            ? `${difference >= 0 ? '↑' : '↓'} ${money(Math.abs(difference))} (${difference >= 0 ? '+' : '−'}${Math.abs(difference / previousSpend * 100).toFixed(1)}%) · əvvəlki ayla müqayisə`
+            : 'Əvvəlki ayla müqayisə üçün satış yoxdur';
+          document.getElementById('reportWeekSummary').textContent = 'Bazar ertəsindən bu günədək';
+          document.getElementById('reportMonthSummary').textContent = 'Cari təqvim ayı';
+          document.getElementById('reportWeekSpend').textContent = money(data.weekly.spend);
+          document.getElementById('reportWeekVisits').textContent = String(data.weekly.visits || 0);
+          document.getElementById('reportWeekCustomers').textContent = String(data.weekly.active_customers || 0);
+          document.getElementById('reportPeriodMonthSpend').textContent = money(data.monthly.spend);
+          document.getElementById('reportPeriodMonthVisits').textContent = String(data.monthly.visits || 0);
+          document.getElementById('reportPeriodMonthCustomers').textContent = String(data.monthly.active_customers || 0);
+          renderTrend(data.daily_trend || []);
+          document.getElementById('reportGeneratedAt').textContent = `Yenilənib: ${new Date(data.generated_at).toLocaleString('az-AZ')}`;
+          document.getElementById('reportContent').classList.remove('hidden');
+          showMessage(status, '', false);
+          adminReportLoaded = true;
+        } catch (error) {
+          showMessage(status, error.message || 'Hesabat yüklənmədi.', true);
+        }
+      }
+      document.getElementById('refreshAdminReportBtn').addEventListener('click', () => { adminReportLoaded = false; loadAdminReport(); });
 
       document.getElementById('entryAdminForm').addEventListener('submit', event => {
         event.preventDefault();
@@ -1405,6 +1568,8 @@
           body: JSON.stringify({ slug, pin: cashierPin, customer_id: customerId })
         });
         selectedCustomer = data.customer;
+        document.getElementById('campaignCodeInput').value = '';
+        document.getElementById('campaignCodeStatus').textContent = '';
         renderScannedCustomer(data.card);
         showMessage(document.getElementById('scannerMsg'), '', false);
       }
@@ -1683,7 +1848,10 @@
           confirmRemoveStampBtn.disabled = false;
         }
       });
-      document.getElementById('openBonusRedeemBtn').addEventListener('click', openBonusRedeemDialog);
+      document.getElementById('openBonusRedeemBtn').addEventListener('click', () => {
+        if (restaurant?.bonus_mode === 'text') redeemTextBonusImmediately();
+        else openBonusRedeemDialog();
+      });
       document.getElementById('cancelBonusRedeemBtn').addEventListener('click', closeBonusRedeemDialog);
       document.getElementById('bonusRedeemForm').addEventListener('submit', async event => {
         event.preventDefault();
@@ -1866,6 +2034,10 @@
         document.querySelectorAll('#customerRows tr:not([hidden]) .customer-select').forEach(box => { box.checked = true; });
         updateCustomerSelectionSummary();
       });
+      document.getElementById('selectAllCustomers').addEventListener('click', () => {
+        document.querySelectorAll('#customerRows .customer-select').forEach(box => { box.checked = true; });
+        updateCustomerSelectionSummary();
+      });
       document.getElementById('clearCustomerSelection').addEventListener('click', () => {
         document.querySelectorAll('#customerRows .customer-select:checked').forEach(box => { box.checked = false; });
         document.getElementById('selectVisibleCustomers').disabled = !document.querySelector('#customerRows tr:not([hidden])');
@@ -1883,6 +2055,24 @@
       });
       document.getElementById('campaignType').addEventListener('change', updateCustomOfferVisibility);
       document.getElementById('campaignCustomOffer').addEventListener('input', updateCampaignMessage);
+      document.getElementById('campaignCodeInput').addEventListener('input', event => { event.currentTarget.value = event.currentTarget.value.replace(/\D/g, '').slice(0, 4); });
+      document.getElementById('campaignCodeForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        const status = document.getElementById('campaignCodeStatus');
+        try {
+          const result = await requestJson('/.netlify/functions/verify-campaign-code', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ slug, accessCode: adminCode, customer_id: selectedCustomer?.id, offer_code: document.getElementById('campaignCodeInput').value })
+          });
+          status.textContent = `Kod aktivdir: ${result.offer_name || 'Xüsusi təklif'}.`;
+          status.classList.add('ok');
+          status.classList.remove('err');
+        } catch (error) {
+          status.textContent = error.message || 'Kod yoxlanmadı.';
+          status.classList.add('err');
+          status.classList.remove('ok');
+        }
+      });
       document.getElementById('campaignMessageForm').addEventListener('submit', async event => {
         event.preventDefault();
         const status = document.getElementById('campaignMessageStatus');
@@ -1894,7 +2084,13 @@
           : ({ double: '2 qat bonus fürsəti', free_item: 'Pulsuz içki / şirniyyat', discount: 'Xüsusi endirim' })[offerType];
         const selected = getSelectedCustomerIds();
         const message = document.getElementById('campaignText').value.trim();
-        const notificationMessage = `${offerName}\n${message}\n\nEtibarlıdır: ${hours} saat`;
+        const randomCode = new Uint32Array(1);
+        const secureRandom = window.crypto || window.msCrypto;
+        if (secureRandom?.getRandomValues) secureRandom.getRandomValues(randomCode);
+        else randomCode[0] = Math.floor(Math.random() * 0xffffffff);
+        const offerCode = String(1000 + (randomCode[0] % 9000));
+        const campaignMessage = `${message}\n\nKampaniya kodu: ${offerCode}`;
+        const notificationMessage = `${offerName}\n${campaignMessage}\n\nEtibarlıdır: ${hours} saat`;
         if (!Number.isInteger(hours) || hours < 1 || hours > 720) { showMessage(status, 'Kampaniya müddəti 1–720 saat aralığında olmalıdır.', true); return; }
         if (!offerName) { showMessage(status, 'Təklifin adını yazın.', true); return; }
         if (!message) { showMessage(status, 'Müştərilərə göndəriləcək mesajı yazın.', true); return; }
@@ -1904,23 +2100,35 @@
         showMessage(status, '', false);
         let campaignSaved = false;
         try {
-          const campaign = await requestJson('/.netlify/functions/create-campaign', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ slug, accessCode: adminCode, hours, customer_ids: selected, message, offer_type: offerType, offer_name: offerName })
-          });
-          campaignSaved = true;
-          const delivery = await requestJson('/.netlify/functions/broadcast-push', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ slug, accessCode: adminCode, customer_ids: selected, title: offerName, message: notificationMessage })
-          });
+          const deliveries = [];
+          let campaignWarning = null;
+          const chunks = [];
+          for (let offset = 0; offset < selected.length; offset += 500) {
+            const customer_ids = selected.slice(offset, offset + 500);
+            chunks.push(customer_ids);
+            const campaign = await requestJson('/.netlify/functions/create-campaign', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ slug, accessCode: adminCode, hours, customer_ids, message: campaignMessage, offer_code: offerCode, offer_type: offerType, offer_name: offerName })
+            });
+            campaignSaved = true;
+            campaignWarning = campaign.warning || campaignWarning;
+          }
+          for (const customer_ids of chunks) {
+            deliveries.push(await requestJson('/.netlify/functions/broadcast-push', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ slug, accessCode: adminCode, customer_ids, title: offerName, message: notificationMessage })
+            }));
+          }
+          const delivery = deliveries.reduce((sum, result) => ({
+            total: sum.total + Number(result.total || 0), sent: sum.sent + Number(result.sent || 0), failed: sum.failed + Number(result.failed || 0)
+          }), { total: 0, sent: 0, failed: 0 });
           let resultText = delivery.total === 0
             ? t('Kampaniya yaradıldı, amma seçilmiş müştərilərin aktiv bildiriş abunəsi yoxdur.')
             : t('Mesaj çatdırıldı: {{sent}} / {{total}} cihaz. Təklif {{hours}} saat aktivdir.', { sent: delivery.sent, total: delivery.total, hours });
           if (Number(delivery.failed) > 0) resultText += ` ${t('Çatdırılmadı: {{count}}', { count: delivery.failed })}`;
-          if (campaign.warning) resultText += ` ${campaign.warning}`;
-          showMessage(status, resultText, Number(delivery.failed) > 0 || delivery.total === 0 || Boolean(campaign.warning));
+          resultText += ` Kod: ${offerCode}.`;
+          if (campaignWarning) resultText += ` ${campaignWarning}`;
+          showMessage(status, resultText, Number(delivery.failed) > 0 || delivery.total === 0 || Boolean(campaignWarning));
         } catch (error) {
           const prefix = campaignSaved ? t('Kampaniya qeydə alındı, ancaq mesaj göndərilmədi: ') : '';
           showMessage(status, `${prefix}${error.message || 'Kampaniya mesajını göndərmək alınmadı.'}`, true);
@@ -1930,6 +2138,7 @@
       });
 
       async function loadCustomers() {
+        if (adminCustomersLoaded) return;
         const message = document.getElementById('customerListMsg');
         showMessage(message, 'Müştəri siyahısı yüklənir...', false);
         try {
@@ -1987,7 +2196,9 @@
           });
           filterCustomerRows();
           updateCustomerSelectionSummary();
+          adminCustomersLoaded = true;
         } catch (error) {
+          adminCustomersLoaded = false;
           document.getElementById('customerRows').replaceChildren();
           showMessage(message, error.message || 'Müştəri siyahısı yüklənmədi.', true);
         }
@@ -2017,8 +2228,8 @@
           fillSettings(restaurant);
           if (data.warning) showMessage(document.getElementById('settingsMsg'), data.warning, true);
           document.getElementById('adminLogin').classList.add('hidden');
+          showAdminSection('settings');
           document.getElementById('adminContent').classList.remove('hidden');
-          await loadCustomers();
         } catch (error) {
           showMessage(message, error.message || 'Admin panelinə giriş alınmadı.', true);
         } finally {

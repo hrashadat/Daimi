@@ -4,6 +4,15 @@ const { constantTimeEqual, isBoundedString, isValidRestaurantSlug, parseJsonObje
 const { getSupabaseConfig, getSupabaseErrorMessage, sbFetch } = require('../lib/supabase');
 const { secureHandler } = require('../lib/security');
 
+async function loadAll(url, key, resource, query, pageSize = 500) {
+  const rows = [];
+  for (let offset = 0; ; offset += pageSize) {
+    const page = await sbFetch(url, key, `${resource}?${query}&limit=${pageSize}&offset=${offset}`);
+    rows.push(...(page || []));
+    if (!page || page.length < pageSize) return rows;
+  }
+}
+
 exports.handler = async event => {
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Method Not Allowed' }) };
@@ -37,23 +46,20 @@ exports.handler = async event => {
       return { statusCode: 401, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Admin giriş kodu yanlışdır.' }) };
     }
 
-    const customers = await sbFetch(
-      url,
-      key,
-      `customers?restaurant_id=eq.${encodeURIComponent(restaurant.id)}&select=id,account_name,first_name,last_name,phone,created_at&order=created_at.desc&limit=500`
-    );
-    const cards = await sbFetch(
-      url,
-      key,
-      `loyalty_cards?restaurant_id=eq.${encodeURIComponent(restaurant.id)}&select=visitor_token,stamps_count,reward_unlocked,bonus_balance,bonus_carryover,total_spent,last_stamped_at&limit=500`
-    );
+    const [customers, cards] = await Promise.all([
+      loadAll(url, key, 'customers', `restaurant_id=eq.${encodeURIComponent(restaurant.id)}&select=id,account_name,first_name,last_name,phone,created_at&order=created_at.desc,id.desc`),
+      loadAll(url, key, 'loyalty_cards', `restaurant_id=eq.${encodeURIComponent(restaurant.id)}&select=visitor_token,stamps_count,reward_unlocked,bonus_balance,bonus_carryover,total_spent,last_stamped_at&order=id.asc`)
+    ]);
     const customerIds = (customers || []).map(customer => customer.id).filter(Boolean);
     let subscribedCustomerIds = new Set();
     if (customerIds.length) {
       try {
-        const subscriptions = await sbFetch(url, key,
-          `push_subscriptions?restaurant_id=eq.${encodeURIComponent(restaurant.id)}&customer_id=in.(${customerIds.join(',')})&select=customer_id&limit=5000`);
-        subscribedCustomerIds = new Set((subscriptions || []).map(subscription => subscription.customer_id).filter(Boolean));
+        for (let offset = 0; offset < customerIds.length; offset += 200) {
+          const batch = customerIds.slice(offset, offset + 200);
+          const subscriptions = await sbFetch(url, key,
+            `push_subscriptions?restaurant_id=eq.${encodeURIComponent(restaurant.id)}&customer_id=in.(${batch.join(',')})&select=customer_id&limit=5000`);
+          for (const subscription of subscriptions || []) if (subscription.customer_id) subscribedCustomerIds.add(subscription.customer_id);
+        }
       } catch (pushStatusError) {
         console.warn('Customer push subscription status unavailable:', pushStatusError.code || pushStatusError.message);
       }

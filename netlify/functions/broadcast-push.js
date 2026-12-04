@@ -24,7 +24,7 @@ async function loadSubscriptions(url, key, restaurantId, customerIds) {
 }
 
 exports.handler = secureHandler('broadcast-push', {
-  limit: 10,
+  limit: 40,
   windowSeconds: 300,
   maxBodyBytes: 65536,
   preserveServerErrorResponse: true

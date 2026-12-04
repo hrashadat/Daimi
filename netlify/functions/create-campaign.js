@@ -146,7 +146,8 @@ const logFieldMap = {
   status: { columns: ['status'], required: false },
   expires_at: { columns: ['expires_at', 'ends_at', 'valid_until'], required: false },
   offer_type: { columns: ['offer_type'], required: false },
-  offer_name: { columns: ['offer_name'], required: false }
+  offer_name: { columns: ['offer_name'], required: false },
+  offer_code: { columns: ['offer_code'], required: true }
 };
 
 exports.handler = async event => {
@@ -165,6 +166,7 @@ exports.handler = async event => {
       ? [...new Set(body.customer_ids)].filter(id => typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id)).slice(0, 500)
       : [];
     const message = typeof body.message === 'string' ? body.message.trim() : '';
+    const offerCode = typeof body.offer_code === 'string' && /^\d{4}$/.test(body.offer_code) ? body.offer_code : null;
     if (!isValidRestaurantSlug(slug) || !code || !isBoundedString(code, 256) || !Number.isInteger(hours) || hours < 1 || hours > 720 || !customerIds.length || !message || message.length > 2000) {
       return jsonResponse(400, { error: 'Admin kodu, seçilmiş müştərilər, mesaj və 1–720 saat müddət tələb olunur.' });
     }
@@ -196,7 +198,7 @@ exports.handler = async event => {
     }
     const logs = await insertCompatible(url, key, 'campaign_logs', validIds.map(customer_id => ({
       restaurant_id: restaurant.id, campaign_id: campaignId, customer_id, channel: 'manual', message,
-      status: 'prepared', expires_at: expiresAt, offer_type: offerType, offer_name: offerName
+      status: 'prepared', expires_at: expiresAt, offer_type: offerType, offer_name: offerName, offer_code: offerCode
     })), logFieldMap);
     if (logs.skippedOptional.length) warnings.push('Mesaj və kampaniya qeydə alındı; sxemdə olmayan əlavə metadata saxlanmadı. Migration-ı tətbiq edin.');
 
@@ -230,4 +232,4 @@ exports.handler = async event => {
   }
 };
 
-exports.handler = secureHandler('create-campaign', { limit: 10, preserveServerErrorResponse: true }, exports.handler);
+exports.handler = secureHandler('create-campaign', { limit: 40, windowSeconds: 300, preserveServerErrorResponse: true }, exports.handler);

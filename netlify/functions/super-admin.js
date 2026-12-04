@@ -22,12 +22,15 @@ exports.handler = secureHandler('super-admin', { limit: 20, windowSeconds: 60, m
       const name = typeof body.name === 'string' ? body.name.trim() : '';
       const slug = typeof body.slug === 'string' ? body.slug.trim().toLowerCase() : '';
       const adminCode = typeof body.admin_code === 'string' ? body.admin_code.trim() : '';
-      if (name.length < 2 || name.length > 200 || !isValidRestaurantSlug(slug) || adminCode.length < 4 || adminCode.length > 256) {
-        return response(400, { error: 'Restoran adı, slug və 4–256 simvolluq admin kodu tələb olunur.' });
+      const address = typeof body.address === 'string' ? body.address.trim() : '';
+      const lat = body.lat === '' || body.lat === null || body.lat === undefined ? null : Number(body.lat);
+      const lng = body.lng === '' || body.lng === null || body.lng === undefined ? null : Number(body.lng);
+      if (name.length < 2 || name.length > 200 || !isValidRestaurantSlug(slug) || adminCode.length < 4 || adminCode.length > 256 || address.length < 3 || address.length > 500 || lat === null || lng === null || !Number.isFinite(lat) || lat < -90 || lat > 90 || !Number.isFinite(lng) || lng < -180 || lng > 180) {
+        return response(400, { error: 'Restoran adı, slug, ünvan və 4–256 simvolluq admin kodu tələb olunur. Konum koordinatları da düzgün olmalıdır.' });
       }
       let pin;
       do { pin = String(randomBytes(2).readUInt16BE(0) % 9000 + 1000); } while (isWeakPin(pin));
-      const rows = await sbFetch(url, key, 'restaurants?select=id,slug,name,is_active,is_paid,payment_status,created_at', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ name, slug, is_active: false, is_paid: false, payment_status: 'inactive', admin_code: adminCode, pin_code: pin, stamp_goal: 5, bonus_mode: 'fixed', bonus_fixed_amount: 10, bonus_percent: 0, reward_text: 'BONUS' }) });
+      const rows = await sbFetch(url, key, 'restaurants?select=id,slug,name,is_active,is_paid,payment_status,created_at', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ name, slug, address, lat, lng, is_active: false, is_paid: false, payment_status: 'inactive', admin_code: adminCode, pin_code: pin, stamp_goal: 5, bonus_mode: 'fixed', bonus_fixed_amount: 10, bonus_percent: 0, reward_text: 'BONUS' }) });
       return response(201, { restaurant: safe(rows?.[0] || {}), credentials: { admin_code: adminCode, pin_code: pin } });
     }
     if (body.action === 'credentials') {
