@@ -289,6 +289,7 @@
     .venue-registration-status { display:none; align-self:center; margin:-2px 0 2px; color:#16834d; font-size:13px; font-weight:800; }
     .venue-registration-status.is-visible { display:block; }
     .qr-payment-hint { margin:12px 0 0; color:var(--text-main); font-size:16px; font-weight:750; text-align:center; }
+    .customer-restaurant-slug { display:block; width:100%; margin:0 0 12px; padding:13px 16px; border:2px solid var(--accent); border-radius:14px; background:var(--surface); color:var(--text-main); font-family:inherit; font-size:18px; font-weight:900; line-height:1.35; overflow-wrap:anywhere; }
 
     .card {
       width: 100%;
@@ -1581,6 +1582,7 @@
       <p id="bonusDescription" class="about-desc"></p>
       <div class="about-card member-qr-card">
         <div class="about-title">Şəxsi QR kodunuz</div>
+        <button id="customerRestaurantSlug" class="customer-restaurant-slug" type="button" disabled></button>
         <div class="qr-name-label">Ad və soyad</div>
         <div id="customerName" class="about-desc"></div>
         <div class="qr-frame" aria-label="Şəxsi QR kod">
@@ -1636,6 +1638,8 @@
       const params = new URLSearchParams(window.location.search);
       const requestedSlug = params.get('slug');
       const slug = typeof requestedSlug === 'string' ? requestedSlug.trim().toLowerCase() : '';
+      const customerRestaurantSlug = document.getElementById('customerRestaurantSlug');
+      if (customerRestaurantSlug) customerRestaurantSlug.textContent = `RESTORAN SLUG-I: /${slug}`;
       async function openSuperAdmin() {
         const code = prompt('Super Admin kodunu daxil edin');
         if (code === null) return;
