@@ -232,42 +232,40 @@
 
   async function initialize() {
     initializeEntryPrompts();
-    if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
-
     let registration;
-    try {
-      registration = await navigator.serviceWorker.register('./service-worker.js', { scope: './' });
-      await navigator.serviceWorker.ready;
-    } catch (error) {
-      console.warn('Daimi service worker qeydiyyatı alınmadı:', error);
-      return;
+    if ('serviceWorker' in navigator && window.isSecureContext) {
+      try {
+        registration = await navigator.serviceWorker.register('./service-worker.js', { scope: './' });
+        await navigator.serviceWorker.ready;
+      } catch (error) {
+        console.warn('Daimi service worker qeydiyyatı alınmadı:', error);
+      }
     }
+    await promptIfNotificationsInactive(registration);
+  }
 
-    if (!getSlug()) return;
-
-    if (isIosDevice() && !isStandalone()) {
-      return;
+  async function promptIfNotificationsInactive(registration) {
+    if (!document.body.classList.contains('daimi-customer') || !getSlug() || !isPhone()) return false;
+    if ('Notification' in window && Notification.permission === 'granted' && registration?.pushManager) {
+      try {
+        const subscription = await registration.pushManager.getSubscription();
+        if (subscription) {
+          const customerId = getCustomerId();
+          if (customerId) saveSubscription(subscription, customerId).catch(error => console.warn('Bildiriş abunəliyi müştəri ilə əlaqələndirilmədi:', error));
+          return false;
+        }
+      } catch (error) {
+        console.warn('Bildiriş abunəliyi yoxlanmadı:', error);
+      }
     }
-
-    if (!('Notification' in window) || !registration.pushManager) return;
-    const customerId = getCustomerId();
-    if (!customerId) return;
-    if (Notification.permission !== 'granted') return;
-    try {
-      const subscription = await registration.pushManager.getSubscription();
-      if (subscription) await saveSubscription(subscription, customerId);
-    } catch (error) {
-      console.warn('Bildiriş abunəliyi müştəri ilə əlaqələndirilmədi:', error);
-    }
+    if (!pushPromptShownThisPage && !document.getElementById('daimiPwaPrompt')) createPrompt('push');
+    return true;
   }
 
   function initializeEntryPrompts() {
     window.addEventListener('beforeinstallprompt', event => {
       if (/Android/i.test(navigator.userAgent || '') && !isStandalone()) event.preventDefault();
     });
-    if (document.body.classList.contains('daimi-customer') && getSlug() && isPhone()) {
-      createPrompt('push');
-    }
   }
 
   window.DaimiPush = {
@@ -275,14 +273,13 @@
       if (!getSlug() || !getCustomerId()) return false;
       return true;
     },
-    promptOnStartup() {
+    async promptOnStartup() {
       if (!getSlug()) return false;
-      if (!isPhone()) return false;
-      if ('Notification' in window && Notification.permission === 'granted') {
-        this.syncCustomer();
+      let registration;
+      if ('serviceWorker' in navigator && window.isSecureContext) {
+        try { registration = await navigator.serviceWorker.ready; } catch {}
       }
-      if (!pushPromptShownThisPage && !document.getElementById('daimiPwaPrompt')) createPrompt('push');
-      return true;
+      return promptIfNotificationsInactive(registration);
     },
     requestPermissionAndSubscribe,
     canRequestPermission() {
