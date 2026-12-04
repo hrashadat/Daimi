@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="./pwa.css" />
   <link rel="icon" type="image/png" href="./logo/erasebg-transformed.png" />
   <link rel="apple-touch-icon" href="./logo/erasebg-transformed.png" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#090b0e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Daimi" />
@@ -295,7 +295,7 @@
     #adminPanel #menuInput { min-height: 160px; }
     #adminPanel .btn { padding: 11px 15px; font-size: 14px; }
     #adminPanel .field-error { font-size: 12px; }
-    #settingsForm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+    #settingsForm { display: grid; min-width: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
     #settingsForm .field { margin-bottom: 14px; }
     #settingsForm .settings-menu-field,
     #settingsForm #saveSettingsBtn { grid-column: 1 / -1; }
@@ -674,19 +674,19 @@
     #adminPanel th { background: color-mix(in srgb, var(--soft) 80%, var(--accent)); font-size: 12px; }
     #adminPanel td { padding-top: 13px; padding-bottom: 13px; }
     #adminPanel .tabs .tab { flex: 1 1 0; }
-    #adminPanel .tabs .tab.active { box-shadow: 0 7px 16px color-mix(in srgb, var(--toggle-active) 24%, transparent); }
+    #adminPanel .tabs .tab.active { box-shadow: none; }
     body:not(.light-mode) #settingsForm .field { background: color-mix(in srgb, var(--surface) 86%, var(--accent)); box-shadow: 0 8px 18px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.035); }
     body:not(.light-mode) #settingsForm .input { background: color-mix(in srgb, var(--surface) 74%, var(--soft)); }
     body:not(.light-mode) #adminPanel .campaign-panel { box-shadow: 0 16px 34px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.035); }
     body:not(.light-mode) #adminPanel .customer-selection-toolbar { background: color-mix(in srgb, var(--surface) 90%, var(--accent)); box-shadow: 0 12px 28px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.035); }
-    .settings-theme-field { grid-column: 1 / -1; min-width: 0; }
+    .settings-theme-field { grid-column: 1 / -1; min-width: 0; min-inline-size: 0; width: 100%; box-sizing: border-box; }
     .settings-theme-field { margin: 0; padding: 19px !important; border: 1px solid color-mix(in srgb, var(--border) 70%, var(--accent)); border-radius: 20px; }
-    .settings-theme-field legend { padding: 0 8px; color: var(--text); font-size: 15px; font-weight: 850; }
+    .settings-theme-field legend { max-width: 100%; padding: 0 8px; color: var(--text); font-size: 15px; font-weight: 850; }
     .field-help { display: block; margin: 2px 0 14px; color: var(--muted); font-size: 12px; line-height: 1.55; }
-    .stamp-theme-options { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
+    .stamp-theme-options { display: grid; min-width: 0; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
     .stamp-theme-option { position: relative; display: grid; gap: 7px; min-width: 0; margin: 0; cursor: pointer; }
     .stamp-theme-option > input { position: absolute; z-index: 2; top: 8px; left: 8px; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
-    .stamp-theme-preview { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 132px; padding: 14px; overflow: hidden; border: 2px solid transparent; border-radius: 19px; box-shadow: 0 10px 22px rgba(18,22,28,.12), inset 0 1px 0 rgba(255,255,255,.35); transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+    .stamp-theme-preview { position: relative; display: flex; width: 100%; min-width: 0; box-sizing: border-box; flex-direction: column; justify-content: space-between; min-height: 132px; padding: 14px; overflow: hidden; border: 2px solid transparent; border-radius: 19px; box-shadow: 0 10px 22px rgba(18,22,28,.12), inset 0 1px 0 rgba(255,255,255,.35); transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
     .stamp-theme-preview::after { content: ''; position: absolute; width: 112px; height: 112px; right: -48px; top: -57px; border: 1px solid currentColor; border-radius: 50%; opacity: .18; box-shadow: 0 0 0 9px color-mix(in srgb,currentColor 9%,transparent),0 0 0 20px color-mix(in srgb,currentColor 6%,transparent); }
     .stamp-theme-option:hover .stamp-theme-preview { transform: translateY(-2px); }
     .stamp-theme-option:has(input:checked) .stamp-theme-preview { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 19%, transparent), 0 12px 22px rgba(18,22,28,.15); }
@@ -722,6 +722,8 @@
       .card { padding: 23px 19px; border-radius: 24px; }
       #pinScreen { padding: 26px 21px; }
       #adminPanel { padding: 24px 18px; }
+      #adminPanel, #settingsForm, .settings-theme-field { min-width: 0; max-width: 100%; }
+      .settings-theme-field { padding: 16px !important; }
       #settingsForm .field { padding: 14px; }
       #adminPanel .campaign-panel { padding: 17px; }
       .customer { padding: 17px; }
@@ -729,13 +731,14 @@
       .customer-selection-toolbar { align-items: stretch; }
       .customer-selection-actions { display: grid; grid-template-columns: 1fr; }
       .customer-selection-actions .btn { width: 100%; }
-      .stamp-theme-options { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .stamp-theme-options { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+      .stamp-theme-preview { padding: 10px; }
       .campaign-panel-heading { align-items: center; }
     }
   </style>
   <link rel="stylesheet" href="./brand-system.css" />
 </head>
-<body class="daimi-operations">
+<body class="daimi-operations light-mode">
   <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="polite" aria-label="Yüklənir">
     <div class="loading-panel">
       <span class="loading-spinner" aria-hidden="true"></span>
@@ -759,8 +762,8 @@
           <button type="button" class="theme-btn" data-language="en" aria-pressed="false">EN</button>
         </div>
         <div class="theme-switch" role="group" aria-label="Tema seçimi">
-          <button id="lightThemeBtn" type="button" class="theme-btn" aria-pressed="false">İşıqlı</button>
-          <button id="darkThemeBtn" type="button" class="theme-btn active" aria-pressed="true">Qaranlıq</button>
+          <button id="lightThemeBtn" type="button" class="theme-btn active" aria-pressed="true">İşıqlı</button>
+          <button id="darkThemeBtn" type="button" class="theme-btn" aria-pressed="false">Qaranlıq</button>
         </div>
         <a id="customerPageLink" class="btn" href="index.html">Müştəri səhifəsi</a>
       </div>
@@ -1145,7 +1148,7 @@
         const isLight = mode !== 'dark';
         document.body.classList.toggle('light-mode', isLight);
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isLight ? '#ffffff' : '#090b0e');
-        try { localStorage.setItem('daimi_display_theme', isLight ? 'light' : 'dark'); } catch {}
+        try { localStorage.setItem('daimi_admin_display_theme', isLight ? 'light' : 'dark'); } catch {}
         document.getElementById('lightThemeBtn').classList.toggle('active', isLight);
         document.getElementById('darkThemeBtn').classList.toggle('active', !isLight);
         document.getElementById('lightThemeBtn').setAttribute('aria-pressed', String(isLight));
@@ -1160,7 +1163,7 @@
       };
       document.getElementById('lightThemeBtn').addEventListener('click', () => applyTheme('light'));
       document.getElementById('darkThemeBtn').addEventListener('click', () => applyTheme('dark'));
-      try { applyTheme(localStorage.getItem('daimi_display_theme') || 'light'); } catch { applyTheme('light'); }
+      try { applyTheme(localStorage.getItem('daimi_admin_display_theme') || 'light'); } catch { applyTheme('light'); }
       requestJson(`/.netlify/functions/get-card?slug=${encodeURIComponent(slug)}`, {}, false)
         .then(data => { if (data.restaurant && !restaurant) applyRestaurantTheme(data.restaurant.stamp_card_theme); })
         .catch(error => console.warn('Restoran rəng mövzusu yüklənmədi:', error));

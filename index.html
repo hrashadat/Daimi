@@ -14,7 +14,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./pwa.css" />
   <link rel="apple-touch-icon" href="./logo/erasebg-transformed.png" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#090b0e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Daimi" />
@@ -286,6 +286,9 @@
     .venue-badge svg, .venue-pin svg { width: 16px; height: 16px; fill: currentColor; }
     .venue-badge svg { color: #D97706; }
     .venue-badge span { min-width: 0; overflow-wrap: anywhere; }
+    .venue-registration-status { display:none; align-self:center; margin:-2px 0 2px; color:#16834d; font-size:13px; font-weight:800; }
+    .venue-registration-status.is-visible { display:block; }
+    .qr-payment-hint { margin:12px 0 0; color:var(--text-main); font-size:16px; font-weight:750; text-align:center; }
 
     .card {
       width: 100%;
@@ -575,7 +578,9 @@
       cursor: pointer;
       transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background .16s ease;
     }
-    .customer-card-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 9px; margin-bottom: 14px; }
+    .customer-card-actions { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 9px; margin-bottom: 14px; }
+    .push-opt-in-group { display:flex; min-width:0; flex-direction:column; align-items:flex-start; gap:6px; }
+    #pushStatus { margin:0; padding:0 3px; border:0; background:transparent; font-size:12px; line-height:1.4; }
     .customer-card-actions .btn-secondary { width: auto; min-width: 142px; }
     #pushOptInBtn { margin-right: auto; border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); background: color-mix(in srgb, var(--surface) 88%, var(--accent)); }
 
@@ -1019,15 +1024,15 @@
     .account-page-nav { width:min(760px, 100%); min-height:54px; margin:0 auto; padding:0; display:flex; flex-direction:row; gap:0; border:0; border-bottom:1px solid var(--border); border-radius:0; background:var(--surface); position:relative; z-index:2; }
     .account-nav-button { box-sizing:border-box; flex:1; min-width:0; min-height:54px; border:0; border-bottom:2px solid transparent; border-radius:0; background:transparent; color:var(--text-muted); font:inherit; font-weight:800; cursor:pointer; text-align:center; padding:8px 10px; }
     .account-nav-button.active { background:var(--surface-soft); color:var(--text-main); border-bottom-color:var(--accent); box-shadow:none; }
-    body.global-home { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:0; padding:20px 16px 0; }
+    body.global-home { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:14px; padding:20px 16px 0; }
     body.global-home .app { width:min(760px,100%); max-width:760px; gap:0; padding-top:0; }
-    body.global-home .global-home-content { width:min(760px,100%); overflow:hidden; border:1px solid color-mix(in srgb,var(--border) 82%,var(--accent)); border-radius:18px; background:var(--surface); box-shadow:0 14px 34px rgba(18,22,28,.09); }
+    body.global-home .global-home-content { display:flex; flex-direction:column; gap:12px; width:min(760px,100%); overflow:visible; border:0; border-radius:0; background:transparent; box-shadow:none; }
     @media (min-width: 681px) { body.global-home .global-home-content { margin-top: 80px; } }
     body.global-home .top-bar { width:100%; box-sizing:border-box; padding:8px 12px; border-radius:20px; }
     body.global-home .brand-pill img { width:60px; height:60px; }
     body.global-home .account-page-nav, body.global-home .directory-panel { width:100%; box-sizing:border-box; }
-    body.global-home .account-page-nav { margin:0; overflow:hidden; border-bottom:1px solid var(--border); }
-    body.global-home .directory-panel { margin:0; min-height:0; padding:24px; border:0; border-radius:0; box-shadow:none; }
+    body.global-home .account-page-nav { margin:0; overflow:hidden; border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow); }
+    body.global-home .directory-panel { margin:0; min-height:0; padding:24px; border:1px solid var(--border); border-radius:18px; box-shadow:var(--shadow); }
     body.global-home .directory-title { font-size:clamp(24px,3vw,32px); }
     body.global-home .directory-grid { gap:12px; margin-top:20px; }
     body.global-home .directory-item { min-height:180px; padding:18px; }
@@ -1038,11 +1043,12 @@
     @media(max-width:520px) {
       body.global-home { padding:16px 12px 0; }
       body.global-home .app { width:100%; padding-top:0; }
-      body.global-home .global-home-content { border-radius:16px; }
+      body.global-home .global-home-content { gap:12px; }
       body.global-home .account-page-nav, body.global-home .directory-panel { width:100%; }
       body.global-home .directory-panel { margin:0; padding:20px; border-radius:0; min-height:0; }
       body.global-home .top-bar { padding:8px 10px; }
       body.global-home .account-page-nav { margin:0 auto; gap:4px; }
+      body.global-home .directory-panel { border-radius:16px; }
       body.global-home .account-nav-button { min-height:52px; padding:8px 6px; font-size:13px; }
       body.global-home .account-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
       body.global-home .account-metric { padding:9px 8px; }
@@ -1218,7 +1224,7 @@
       border-color: color-mix(in srgb, var(--border) 82%, var(--accent));
       box-shadow: 0 14px 34px rgba(18, 22, 28, .075), 0 3px 14px var(--accent-shadow-soft), inset 0 1px 0 rgba(255,255,255,.46);
     }
-    body.global-home .global-home-content > .directory-panel.card:not(#authCard) { border:0; border-radius:0; box-shadow:none; }
+    body.global-home .global-home-content > .directory-panel.card:not(#authCard) { border:1px solid var(--border); border-radius:18px; box-shadow:var(--shadow); }
     .input:hover { border-color: color-mix(in srgb, var(--accent) 46%, var(--border)); }
     .input:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent), 0 5px 14px rgba(18, 22, 28, .05); }
     .btn-secondary:hover:not(:disabled), .btn-danger-ghost:hover:not(:disabled) {
@@ -1486,6 +1492,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.1 7-13a7 7 0 1 0-14 0c0 6.9 7 13 7 13Zm0-9.5A3.5 3.5 0 1 1 12 5.5a3.5 3.5 0 0 1 0 7Z"/></svg>
       <span id="venueBadgeName">Məkan</span>
     </div>
+    <p id="venueRegistrationStatus" class="venue-registration-status" role="status">Qeydiyyatdasınız</p>
 
     <section id="authCard" class="card">
       <div class="about-title">Müştəri hesabı</div>
@@ -1497,7 +1504,7 @@
       <form id="loginForm">
         <div class="field">
           <label for="loginPhoneInput">Telefon nömrəsi</label>
-          <div class="phone-prefix-wrap"><span aria-hidden="true">+994</span><input id="loginPhoneInput" class="input" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="18" placeholder="50-123-45-67" required /></div>
+          <div class="phone-prefix-wrap"><span aria-hidden="true">+994</span><input id="loginPhoneInput" class="input" type="text" inputmode="numeric" autocomplete="tel-national" maxlength="18" placeholder="50-123-45-67" required /></div>
         </div>
         <div class="field">
           <label for="loginAccessCodeInput">Kod (4–32 simvol)</label>
@@ -1521,7 +1528,7 @@
         </div>
         <div class="field">
           <label for="customerPhoneInput">Telefon nömrəsi</label>
-          <div class="phone-prefix-wrap"><span aria-hidden="true">+994</span><input id="customerPhoneInput" class="input" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="18" placeholder="50-123-45-67" required /></div>
+          <div class="phone-prefix-wrap"><span aria-hidden="true">+994</span><input id="customerPhoneInput" class="input" type="text" inputmode="numeric" autocomplete="tel-national" maxlength="18" placeholder="50-123-45-67" required /></div>
         </div>
         <div class="field">
           <label for="accessCodeInput">Öz kodunuz (4–32 simvol)</label>
@@ -1543,7 +1550,10 @@
 
     <main id="customerCard" class="card hidden">
       <div class="customer-card-actions">
-        <button id="pushOptInBtn" type="button" class="btn-secondary">Bildirişləri aktiv et</button>
+        <div class="push-opt-in-group">
+          <button id="pushOptInBtn" type="button" class="btn-secondary">Bildirişləri aktiv et</button>
+          <div id="pushStatus" class="msg push-status" role="status" aria-live="polite"></div>
+        </div>
         <button id="logoutBtn" type="button" class="btn-secondary">Çıxış et</button>
       </div>
       <div class="loyalty-card-top">
@@ -1578,6 +1588,7 @@
           <span class="qr-corner bl" aria-hidden="true"></span><span class="qr-corner br" aria-hidden="true"></span>
           <div id="customerQr"></div>
         </div>
+        <p class="qr-payment-hint">Hesab ödəyərkən göstərin</p>
         <div id="customerId" class="about-desc customer-id"></div>
       </div>
       <div id="mainMsg" class="msg" role="status"></div>
@@ -1836,13 +1847,17 @@
         digits = digits.slice(0, 9);
         digitsBeforeCaret = Math.min(digitsBeforeCaret, digits.length);
         const formatted = [digits.slice(0, 2), digits.slice(2, 5), digits.slice(5, 7), digits.slice(7, 9)].filter(Boolean).join('-');
-        const caret = digitsBeforeCaret + (digitsBeforeCaret > 2 ? 1 : 0) + (digitsBeforeCaret > 5 ? 1 : 0);
+        const caret = digitsBeforeCaret
+          + (digitsBeforeCaret > 2 ? 1 : 0)
+          + (digitsBeforeCaret > 5 ? 1 : 0)
+          + (digitsBeforeCaret > 7 ? 1 : 0);
         input.value = formatted;
         try { input.setSelectionRange(caret, caret); } catch {}
       }
       ['loginPhoneInput', 'customerPhoneInput'].forEach(id => {
         const input = document.getElementById(id);
-        input.addEventListener('input', () => formatCustomerPhoneInput(input));
+        input.addEventListener('input', () => { if (!input.isComposing) formatCustomerPhoneInput(input); });
+        input.addEventListener('compositionend', () => formatCustomerPhoneInput(input));
         input.addEventListener('change', () => formatCustomerPhoneInput(input));
         input.addEventListener('blur', () => formatCustomerPhoneInput(input));
       });
@@ -1877,7 +1892,7 @@
         document.getElementById('loadingOverlay').classList.add('hidden');
         const setTheme = mode => { const light = mode !== 'dark'; document.body.classList.toggle('light-mode', light); document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#ffffff' : '#090b0e'); document.getElementById('lightThemeBtn').classList.toggle('active', light); document.getElementById('darkThemeBtn').classList.toggle('active', !light); try { localStorage.setItem('daimi_display_theme', light ? 'light' : 'dark'); } catch {} };
         document.getElementById('lightThemeBtn').onclick = () => setTheme('light'); document.getElementById('darkThemeBtn').onclick = () => setTheme('dark');
-        setTheme(localStorage.getItem('daimi_display_theme') || 'light');
+        setTheme(localStorage.getItem('daimi_display_theme') || 'dark');
         document.querySelectorAll('.code-visibility-toggle').forEach(toggle => { toggle.onclick = () => { const input = document.getElementById(toggle.getAttribute('aria-controls')); input.type = input.type === 'password' ? 'text' : 'password'; }; });
         const setMode = login => { loginForm.classList.toggle('hidden', !login); registrationForm.classList.toggle('hidden', login); document.getElementById('loginModeBtn').classList.toggle('active', login); document.getElementById('registerModeBtn').classList.toggle('active', !login); authMsg.textContent = ''; };
         document.getElementById('loginModeBtn').onclick = () => setMode(true);
@@ -1997,6 +2012,8 @@
       const authMsg = document.getElementById('authMsg');
       setAuthMode(params.get('mode') === 'register' ? 'register' : 'login');
       const mainMsg = document.getElementById('mainMsg');
+      const pushStatus = document.getElementById('pushStatus');
+      window.addEventListener('daimi-push-enabled', () => showMessage(pushStatus, 'Bildirişlər aktivdir.', false));
       const customerQr = document.getElementById('customerQr');
       const cashierLink = document.getElementById('cashierLink');
       const venueAboutToggle = document.getElementById('venueAboutToggle');
@@ -2007,6 +2024,7 @@
         if (pendingLoadingRequests > 0 || !customer || customerCard.classList.contains('hidden') || customer.id === autoPushRequestForCustomer || !window.DaimiPush) return;
         autoPushRequestForCustomer = customer.id;
         window.DaimiPush.promptOnStartup?.();
+        if ('Notification' in window && Notification.permission === 'granted') showMessage(pushStatus, 'Bildirişlər aktivdir.', false);
       }
       window.addEventListener('daimi-pwa-ready', requestAutomaticNotifications);
       venueAboutToggle.addEventListener('click', () => {
@@ -2081,7 +2099,7 @@
       } catch {}
       document.getElementById('darkThemeBtn').addEventListener('click', () => applyTheme('dark'));
       document.getElementById('lightThemeBtn').addEventListener('click', () => applyTheme('light'));
-      try { applyTheme(localStorage.getItem('daimi_display_theme') || 'light'); } catch { applyTheme('light'); }
+      try { applyTheme(localStorage.getItem('daimi_display_theme') || 'dark'); } catch { applyTheme('dark'); }
       cashierLink.href = `kassir.html?slug=${encodeURIComponent(slug)}`;
 
       function bindCodeVisibilityToggle(toggle) {
@@ -2524,16 +2542,16 @@
       document.getElementById('pushOptInBtn').addEventListener('click', async event => {
         const button = event.currentTarget;
         if (!customer || !window.DaimiPush?.open()) {
-          showMessage(mainMsg, 'Bildirişləri aktivləşdirmək üçün əvvəl hesabınıza daxil olun.', true);
+          showMessage(pushStatus, 'Bildirişləri aktivləşdirmək üçün əvvəl hesabınıza daxil olun.', true);
           return;
         }
         button.disabled = true;
         try {
           await window.DaimiPush.requestPermissionAndSubscribe();
-          showMessage(mainMsg, 'Bildirişlər aktivdir.', false);
+          showMessage(pushStatus, 'Bildirişlər aktivdir.', false);
         } catch (error) {
           console.error('Push bildirişlərini aktivləşdirmək alınmadı:', error);
-          showMessage(mainMsg, error.message || 'Bildirişləri aktivləşdirmək alınmadı. Yenidən cəhd edin.', true);
+          showMessage(pushStatus, error.message || 'Bildirişləri aktivləşdirmək alınmadı. Yenidən cəhd edin.', true);
         } finally {
           button.disabled = false;
         }
@@ -2575,13 +2593,15 @@
             if (scopedStored) {
               customer = parsed;
               cashierLink.classList.add('hidden');
+              document.getElementById('venueRegistrationStatus').classList.add('is-visible');
               loadCustomerCard().catch(error => showMessage(authMsg, error.message, true));
             } else {
               beginLoading();
               requestJson('/.netlify/functions/customer-join-restaurant', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ customer_id: parsed.id, slug })
-              }, false).then(async () => {
+              }, false).then(async result => {
+                if (result.already_registered) document.getElementById('venueRegistrationStatus').classList.add('is-visible');
                 customer = parsed;
                 localStorage.setItem(localKey, JSON.stringify(parsed));
                 cashierLink.classList.add('hidden');

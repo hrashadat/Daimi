@@ -85,6 +85,20 @@ body[data-restaurant-theme="slate-minimal"] { --daimi-accent: #536a7e; --daimi-a
 body[data-restaurant-theme="neon-violet"] { --daimi-accent: #d2b1ff; --daimi-accent-strong: #8154b5; --daimi-accent-ink: #2a1645; --daimi-focus: #9666cc; --accent-soft: #eee5f8; }
 body[data-restaurant-theme] { --accent: var(--daimi-accent); --accent-text: var(--daimi-accent-ink); --gold: var(--daimi-accent); --bonus-gold: var(--daimi-accent-strong); --toggle-active: var(--daimi-accent); --toggle-active-text: var(--daimi-accent-ink); }
 
+/* Keep accent colors while removing tinted glows around controls. */
+body { --accent-shadow: transparent !important; --accent-shadow-soft: transparent !important; }
+body button, body .btn, body .theme-btn, body .tab, body .stamp-slot.filled,
+body .stamp-theme-option:has(input:checked) .stamp-theme-preview { box-shadow: none !important; }
+body .input:focus, body .input:focus-visible, body input:focus, body select:focus, body textarea:focus {
+  box-shadow: 0 0 0 3px rgba(180, 190, 200, .16) !important;
+}
+body:not(.light-mode) input, body:not(.light-mode) textarea, body:not(.light-mode) select,
+body:not(.light-mode) input:-webkit-autofill, body:not(.light-mode) textarea:-webkit-autofill {
+  color: #f6f3ec !important;
+  -webkit-text-fill-color: #f6f3ec !important;
+  caret-color: #f6f3ec;
+}
+
 html { min-height: 100%; background: var(--daimi-bg); }
 body {
   min-height: 100vh;

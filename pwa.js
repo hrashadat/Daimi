@@ -1,19 +1,27 @@
 (function () {
-  const INSTALL_DISMISSED_KEY = 'daimi_pwa_install_dismissed_v1';
+  const INSTALL_PROMPT_SHOWN_KEY = 'install_prompt_shown';
+  const INSTALL_PROMPT_DECLINED_KEY = 'install_prompt_declined';
+  const INSTALL_PROMPT_DECLINED_AT_KEY = 'install_prompt_declined_at';
+  const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
   const PUSH_ENDPOINT = '/.netlify/functions/push-subscription';
   const COPY = {
-    install: {
-      title: 'Daimi-ni ana ekrana əlavə edin',
-      body: 'Safari-də Paylaş düyməsinə toxunun, sonra “Ana ekrana əlavə et” seçin. Daimi ayrıca tətbiq kimi açılacaq və bildirişləri qəbul edə biləcək.',
-      primary: 'Bağla',
-      close: 'Bağla'
+    iosInstall: {
+      title: 'Kartını telefonuna əlavə et',
+      body: 'Bonusları qaçırmamaq üçün aşağıdakı addımları izlə',
+      steps: ['Aşağıdakı Paylaş düyməsinə bas', '“Əsas Ekrana Əlavə Et” seç', '“Əlavə et” bas'],
+      primary: 'Başa düşdüm, əlavə edirəm',
+      secondary: 'İndi yox'
     },
     push: {
-      title: 'Daimi bildirişlərini aktiv edin',
-      body: 'Yeni bonuslar, kampaniyalar və kart yenilikləri barədə vaxtında xəbər alın.',
-      primary: 'Bildirişləri aktiv et',
-      secondary: 'İndi yox',
-      close: 'Bağla'
+      title: 'Bonuslardan xəbərdar olmaq üçün bildirişləri aç',
+      body: 'Davam etmək üçün bildiriş icazəsini ver və abunəliyi aktiv et.',
+      primary: 'İcazə ver'
+    },
+    androidInstall: {
+      title: 'Daimi-ni telefonuna əlavə et',
+      body: 'Bonuslarına və kartına daha tez keçmək üçün tətbiqi telefona quraşdır.',
+      primary: 'Tətbiqi telefona əlavə et',
+      secondary: 'İndi yox'
     },
     messages: {
       working: 'Bildirişlər aktivləşdirilir…',
@@ -33,8 +41,8 @@
     return window.DaimiI18n?.t(value) || value;
   }
 
-  function safeSet(key) {
-    try { localStorage.setItem(key, '1'); } catch (error) {
+  function safeSet(key, value = 'true') {
+    try { localStorage.setItem(key, value); } catch (error) {
       console.warn('PWA seçimi yadda saxlanmadı:', error);
     }
   }
@@ -52,8 +60,34 @@
     return appleMobile && safari;
   }
 
+  function isAndroidChrome() {
+    const ua = navigator.userAgent || '';
+    return /Android/i.test(ua) && /Chrome\//i.test(ua) && !/(EdgA|OPR|SamsungBrowser|Firefox|DuckDuckGo)/i.test(ua);
+  }
+
   function isStandalone() {
     return navigator.standalone === true || Boolean(window.matchMedia?.('(display-mode: standalone)').matches);
+  }
+
+  function isWithinSnooze(flagKey, timeKey) {
+    try {
+      if (localStorage.getItem(flagKey) !== 'true') return false;
+      const declinedAt = Number(localStorage.getItem(timeKey) || 0);
+      if (declinedAt && Date.now() - declinedAt >= SNOOZE_MS) {
+        localStorage.removeItem(flagKey);
+        localStorage.removeItem(timeKey);
+        return false;
+      }
+      return true;
+    } catch { return false; }
+  }
+
+  let deferredInstallPrompt = null;
+  let notificationPromptSettled = false;
+
+  function showAndroidInstallPrompt() {
+    if (!deferredInstallPrompt || !isAndroidChrome() || isStandalone() || document.getElementById('daimiPwaPrompt')) return;
+    createPrompt('androidInstall');
   }
 
   function createPrompt(kind) {
@@ -61,16 +95,16 @@
     const copy = COPY[kind];
     const overlay = document.createElement('div');
     overlay.id = 'daimiPwaPrompt';
-    overlay.className = `daimi-pwa-overlay${kind === 'install' ? ' is-sheet' : ''}`;
+    overlay.className = `daimi-pwa-overlay${kind === 'iosInstall' ? ' is-ios-install' : kind === 'push' ? ' is-sheet' : ''}`;
     overlay.innerHTML = `
       <section class="daimi-pwa-dialog" role="dialog" aria-modal="true" aria-labelledby="daimiPwaTitle" aria-describedby="daimiPwaDescription" tabindex="-1">
-        <button class="daimi-pwa-close" type="button" data-dismiss aria-label="${copy.close}">×</button>
-        <div class="daimi-pwa-icon" aria-hidden="true">${kind === 'install' ? '↥' : '♧'}</div>
+        <div class="daimi-pwa-icon" aria-hidden="true">${kind === 'iosInstall' || kind === 'androidInstall' ? '↥' : '♧'}</div>
         <h2 id="daimiPwaTitle"></h2>
         <p id="daimiPwaDescription"></p>
+        ${kind === 'iosInstall' ? '<ol class="daimi-pwa-steps"></ol>' : ''}
         <div class="daimi-pwa-actions">
           <button class="daimi-pwa-primary" type="button" data-primary></button>
-          ${kind === 'push' ? '<button class="daimi-pwa-secondary" type="button" data-dismiss></button>' : ''}
+          ${copy.secondary ? '<button class="daimi-pwa-secondary" type="button" data-secondary></button>' : ''}
         </div>
         <p class="daimi-pwa-status" role="status" aria-live="polite"></p>
       </section>`;
@@ -78,29 +112,35 @@
     overlay.querySelector('#daimiPwaTitle').textContent = translate(copy.title);
     overlay.querySelector('#daimiPwaDescription').textContent = translate(copy.body);
     overlay.querySelector('[data-primary]').textContent = translate(copy.primary);
-    overlay.querySelectorAll('[data-dismiss]').forEach(button => {
-      button.setAttribute('aria-label', translate(copy.close));
-      if (button.classList.contains('daimi-pwa-secondary')) button.textContent = translate(copy.secondary);
-      button.addEventListener('click', () => {
-        if (kind === 'install') safeSet(INSTALL_DISMISSED_KEY);
-        overlay.remove();
-      });
-    });
-
-    if (kind === 'install') {
-      overlay.querySelector('[data-primary]').addEventListener('click', () => {
-        safeSet(INSTALL_DISMISSED_KEY);
-        overlay.remove();
-      });
-    } else {
-      overlay.querySelector('[data-primary]').addEventListener('click', () => enablePush(overlay));
+    const secondary = overlay.querySelector('[data-secondary]');
+    if (secondary) secondary.textContent = translate(copy.secondary);
+    if (kind === 'iosInstall') {
+      const steps = overlay.querySelector('.daimi-pwa-steps');
+      copy.steps.forEach(step => { const item = document.createElement('li'); item.textContent = translate(step); steps.append(item); });
     }
-
-    overlay.addEventListener('keydown', event => {
-      if (event.key === 'Escape') {
-        if (kind === 'install') safeSet(INSTALL_DISMISSED_KEY);
+    overlay.addEventListener('keydown', event => { if (event.key === 'Escape') event.preventDefault(); });
+    overlay.addEventListener('click', event => { if (event.target === overlay) event.preventDefault(); });
+    overlay.addEventListener('touchmove', event => { if (event.target === overlay) event.preventDefault(); }, { passive: false });
+    overlay.querySelector('[data-primary]').addEventListener('click', async () => {
+      if (kind === 'push') return enablePush(overlay);
+      if (kind === 'iosInstall') {
+        safeSet(INSTALL_PROMPT_SHOWN_KEY);
         overlay.remove();
+        return;
       }
+      const prompt = deferredInstallPrompt;
+      if (!prompt) { overlay.remove(); return; }
+      deferredInstallPrompt = null;
+      await prompt.prompt();
+      await prompt.userChoice.catch(() => null);
+      overlay.remove();
+    });
+    if (secondary) secondary.addEventListener('click', () => {
+      if (kind === 'iosInstall') {
+        safeSet(INSTALL_PROMPT_DECLINED_KEY);
+        safeSet(INSTALL_PROMPT_DECLINED_AT_KEY, String(Date.now()));
+      }
+      overlay.remove();
     });
     document.body.append(overlay);
     overlay.querySelector('.daimi-pwa-dialog').focus({ preventScroll: true });
@@ -173,26 +213,22 @@
       const permission = Notification.permission === 'granted'
         ? 'granted'
         : await Notification.requestPermission();
-      if (permission !== 'granted') {
-        setStatus(overlay, COPY.messages.denied, 'error');
+      if (permission === 'granted') {
+        const [config, registration] = await Promise.all([getPushConfig(), navigator.serviceWorker.ready]);
+        let subscription = await registration.pushManager.getSubscription();
+        if (!subscription) subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: decodeApplicationServerKey(config.publicKey) });
+        if (getSlug() && getCustomerId()) await saveSubscription(subscription);
+        window.dispatchEvent(new Event('daimi-push-enabled'));
+      } else {
+        setStatus(overlay, permission === 'denied'
+          ? 'Bildirişlər brauzer ayarlarında bloklanıb. Sayt ayarlarından bildirişlərə icazə ver, sonra yenidən bas.'
+          : 'İcazə pəncərəsi tamamlanmadı. Davam etmək üçün “İcazə ver” düyməsinə yenidən bas.', 'error');
         button.disabled = false;
         return;
       }
-
-      const [config, registration] = await Promise.all([
-        getPushConfig(),
-        navigator.serviceWorker.ready
-      ]);
-      let subscription = await registration.pushManager.getSubscription();
-      if (!subscription) {
-        subscription = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: decodeApplicationServerKey(config.publicKey)
-        });
-      }
-      await saveSubscription(subscription);
-      setStatus(overlay, COPY.messages.saved, 'success');
-      window.setTimeout(() => overlay.remove(), 900);
+      notificationPromptSettled = true;
+      overlay.remove();
+      showAndroidInstallPrompt();
     } catch (error) {
       const text = error.message === COPY.messages.missingKeys
         ? COPY.messages.missingKeys
@@ -201,6 +237,7 @@
           : error.message === COPY.messages.missingCustomer
             ? COPY.messages.missingCustomer
           : COPY.messages.failed;
+      console.warn('Bildiriş abunəliyi qurulmadı:', text);
       setStatus(overlay, text, 'error');
       button.disabled = false;
     }
@@ -237,10 +274,12 @@
       });
     }
     await saveSubscription(subscription);
+    window.dispatchEvent(new Event('daimi-push-enabled'));
     return true;
   }
 
   async function initialize() {
+    initializeEntryPrompts();
     if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
 
     let registration;
@@ -270,10 +309,36 @@
     }
   }
 
+  function initializeEntryPrompts() {
+    window.addEventListener('beforeinstallprompt', event => {
+      if (!isAndroidChrome() || isStandalone()) return;
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      if (notificationPromptSettled) showAndroidInstallPrompt();
+    });
+
+    if (isIosSafari() && !isStandalone()) {
+      if (localStorage.getItem(INSTALL_PROMPT_SHOWN_KEY) === 'true' || isWithinSnooze(INSTALL_PROMPT_DECLINED_KEY, INSTALL_PROMPT_DECLINED_AT_KEY)) return;
+      window.setTimeout(() => createPrompt('iosInstall'), 0);
+      return;
+    }
+
+    if (!isAndroidChrome() || isStandalone()) return;
+    window.setTimeout(() => {
+      if (!window.isSecureContext || !('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator)) return;
+      if (Notification.permission === 'granted') {
+        navigator.serviceWorker.ready.then(registration => registration.pushManager.getSubscription()).then(subscription => {
+          if (subscription) { notificationPromptSettled = true; showAndroidInstallPrompt(); }
+          else createPrompt('push');
+        }).catch(() => createPrompt('push'));
+      } else createPrompt('push');
+    }, 3000);
+  }
+
   window.DaimiPush = {
     open() {
       if (!getSlug() || !getCustomerId()) return false;
-      if (isIosSafari() && !isStandalone()) createPrompt('install');
+      if (isIosSafari() && !isStandalone()) createPrompt('iosInstall');
       return true;
     },
     promptOnStartup() {
@@ -283,10 +348,7 @@
         this.syncCustomer();
         return true;
       }
-      if (Notification.permission !== 'default') return false;
-      if (isIosSafari() && !isStandalone()) createPrompt('install');
-      else createPrompt('push');
-      return true;
+      return false;
     },
     requestPermissionAndSubscribe,
     canRequestPermission() {
@@ -311,13 +373,15 @@
   window.addEventListener('daimi-language-change', () => {
     const overlay = document.getElementById('daimiPwaPrompt');
     if (!overlay) return;
-    const install = overlay.classList.contains('is-sheet');
-    const copy = COPY[install ? 'install' : 'push'];
+    const kind = overlay.classList.contains('is-ios-install') ? 'iosInstall' : overlay.classList.contains('is-sheet') ? 'push' : 'androidInstall';
+    const copy = COPY[kind];
     overlay.querySelector('#daimiPwaTitle').textContent = translate(copy.title);
     overlay.querySelector('#daimiPwaDescription').textContent = translate(copy.body);
     overlay.querySelector('[data-primary]').textContent = translate(copy.primary);
-    const secondary = overlay.querySelector('.daimi-pwa-secondary');
+    const secondary = overlay.querySelector('[data-secondary]');
     if (secondary) secondary.textContent = translate(copy.secondary);
+    const steps = overlay.querySelector('.daimi-pwa-steps');
+    if (steps) [...steps.children].forEach((item, index) => { item.textContent = translate(copy.steps[index]); });
   });
 
   if (document.readyState === 'loading') {
