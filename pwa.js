@@ -25,6 +25,7 @@
       failed: 'Bildirişləri aktivləşdirmək alınmadı. Yenidən cəhd edin.'
     }
   };
+  let pushPromptShownThisPage = false;
 
   function translate(value) {
     return window.DaimiI18n?.t(value) || value;
@@ -50,6 +51,7 @@
 
   function createPrompt(kind) {
     document.getElementById('daimiPwaPrompt')?.remove();
+    if (kind === 'push') pushPromptShownThisPage = true;
     const copy = COPY[kind];
     const overlay = document.createElement('div');
     overlay.id = 'daimiPwaPrompt';
@@ -173,6 +175,7 @@
           ? 'Bildirişlər brauzer ayarlarında bloklanıb. Sayt ayarlarından bildirişlərə icazə ver, sonra yenidən bas.'
           : 'İcazə pəncərəsi tamamlanmadı. Davam etmək üçün “İcazə ver” düyməsinə yenidən bas.', 'error');
         button.disabled = false;
+        window.setTimeout(() => { if (overlay.isConnected && !button.disabled) overlay.remove(); }, 5000);
         return;
       }
       overlay.remove();
@@ -187,6 +190,7 @@
       console.warn('Bildiriş abunəliyi qurulmadı:', text);
       setStatus(overlay, text, 'error');
       button.disabled = false;
+      window.setTimeout(() => { if (overlay.isConnected && !button.disabled) overlay.remove(); }, 5000);
     }
   }
 
@@ -261,6 +265,9 @@
     window.addEventListener('beforeinstallprompt', event => {
       if (/Android/i.test(navigator.userAgent || '') && !isStandalone()) event.preventDefault();
     });
+    if (document.body.classList.contains('daimi-customer') && getSlug() && isPhone()) {
+      createPrompt('push');
+    }
   }
 
   window.DaimiPush = {
@@ -269,13 +276,12 @@
       return true;
     },
     promptOnStartup() {
-      if (!getSlug() || !getCustomerId()) return false;
+      if (!getSlug()) return false;
       if (!isPhone()) return false;
-      if ('Notification' in window && Notification.permission === 'denied') return false;
       if ('Notification' in window && Notification.permission === 'granted') {
         this.syncCustomer();
       }
-      if (!document.getElementById('daimiPwaPrompt')) createPrompt('push');
+      if (!pushPromptShownThisPage && !document.getElementById('daimiPwaPrompt')) createPrompt('push');
       return true;
     },
     requestPermissionAndSubscribe,
